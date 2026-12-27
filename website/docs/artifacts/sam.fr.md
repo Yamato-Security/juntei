@@ -79,12 +79,12 @@ juntei parse-registry sam -d evidence/ -t jsonl \
 | `FailedLogonCount`, `LogonCount` | Compteurs cumulatifs/d'état dont le comportement de mise à jour est propre à Windows ; à utiliser comme contexte, et non comme décompte exact d'événements. |
 | `PasswordHint` | Indication sensible fournie par l'utilisateur ; peut révéler des schémas de mots de passe. À manipuler avec les précautions appropriées. |
 | `InternetUserName` | Identité du compte Microsoft lié, le cas échéant. |
-| `HiddenFromLogonUI` | État de masquage dans l'interface. Examinez les RID élevés et les comptes personnalisés inattendus ; ne signifie pas désactivé. |
+| `HiddenFromLogonUI` | État de masquage dans l'interface (`HiddenFromLogonUi` dans le JSON). Examinez les RID élevés et les comptes personnalisés inattendus ; ne signifie pas désactivé. |
 | `HomeDirectory`, `HomeDrive`, `ProfilePath`, `LogonScript` | Configuration de l'environnement/de l'ouverture de session du compte local ; des scripts ou chemins UNC inhabituels peuvent indiquer une persistance. |
 | `KeyLastWrittenUTC` | Heure de modification de la clé de compte du RID. Au niveau de la clé, et non propre à un champ. |
 | `NamesKeyLastWrittenUTC` | Heure de modification de la clé de correspondance du nom d'utilisateur ; approximation utile du cycle de vie du compte. |
 | `LastLogonFiletime`, `PasswordLastSetFiletime`, `AccountExpirationFiletime`, `LastFailedLogonFiletime` | Valeurs FILETIME 64 bits brutes conservées pour la validation et la gestion des valeurs sentinelles particulières. |
-| `TransactionLogStatus`, `LogsApplied` | Contexte de relecture du Registre. |
+| `TransactionLogStatus`, `LogsApplied` | Contexte du rejeu des journaux du Registre. |
 | `Problems` | Désaccord entre F/V/Names, entrées manquantes, décalages mal formés ou dommages de décodage. |
 
 ## Stratégie d'investigation { #investigation-strategy }

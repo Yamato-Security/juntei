@@ -23,7 +23,7 @@ juntei auto-parse -d <EVIDENCE> -o <OUTPUT> -j <OUTPUT>/timeline.jsonl
 
 ## Imágenes de disco VHDX { #vhdx-disk-images }
 
-En volúmenes NTFS de imágenes VHDX, E01 y Ex01, Juntei lee por bloques los archivos locales de Windows Overlay Filter (WOF) en formato XPRESS4K, XPRESS8K, XPRESS16K o LZX. Examina el contenido descomprimido, omite los alias de ejecución de aplicaciones y las uniones de directorios e indica los archivos ilegibles en `ImageErrors`. Los archivos descargados de OneDrive y las carpetas de OneDrive se leen como cualquier otro archivo o carpeta. Los enlaces simbólicos y los archivos solo en línea no tienen datos locales: quedan como marcadores vacíos y solo se indican en `ImageErrors` cuando un parser los leería.
+En volúmenes NTFS de imágenes VHDX, E01 y Ex01, Juntei lee por bloques los archivos locales de Windows Overlay Filter (WOF) en formato XPRESS4K, XPRESS8K, XPRESS16K o LZX. Examina el contenido descomprimido, omite los alias de ejecución de aplicaciones y las uniones de directorios e indica los archivos ilegibles en `ImageErrors`. Los archivos descargados de OneDrive y las carpetas de OneDrive se leen como cualquier otro archivo o carpeta. Los enlaces simbólicos y los archivos solo en línea no tienen datos locales: quedan como marcadores vacíos y solo se indican en `ImageErrors` cuando un analizador los leería.
 
 Con `--vhdx`, `auto-parse` lee VHDX de forma nativa en **Linux, macOS y Windows** mediante [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser). No requiere montaje del sistema, FUSE ni privilegios de administrador.
 
@@ -34,11 +34,13 @@ juntei auto-parse -d /cases/vhdx --vhdx -o parsed
 juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 ```
 
-Con `--image-layout auto`, Juntei reconoce un disco por la carpeta `Windows` en la raíz sin marcas de recopilación. Para recopilaciones lógicas, incluidas las de estructura plana, `--image-layout collection` solo lee índices exportados. `--image-layout disk` lee índices nativos cuya ruta termina en `:$INDEX_ALLOCATION:$I30`.
+Con `--image-layout auto`, un volumen con `Windows` en su raíz y sin marcas de recopilación se trata como un disco para recuperar los índices de directorio. Use `--image-layout collection` para una recopilación lógica, sobre todo si se ha aplanado en la raíz del volumen; así solo se leen los índices exportados. Use `--image-layout disk` para recuperar explícitamente los índices nativos. Las fuentes nativas terminan en `:$INDEX_ALLOCATION:$I30`.
 
-Los parsers necesitan rutas: Juntei copia los archivos que leen los parsers a un espacio temporal privado con búferes limitados: hives del registro y sus registros de transacciones, archivos de metadatos NTFS, bases de datos, archivos de prefetch, accesos directos, Jump Lists, archivos de Outlook, archivos de historial de PSReadLine, archivos de índice de la Papelera de reciclaje, cachés de mapas de bits de RDP, registros de herramientas de acceso remoto, archivos del historial de detecciones de Defender y carpetas de cuarentena de Defender. Los registros de transacciones y los archivos de punto de control que están junto a una base de datos ESE se copian con ella, para que una base de datos sucia se lea con sus registros reproducidos (consulte [Reproducción de registros de ESE](ese-recover.md)). Cualquier otro archivo queda como un marcador vacío con su fecha de modificación original, de modo que directorios y rutas se ven como en el disco. persistence-hunter lee el contenido de un marcador desde la imagen solo cuando lo necesita, por ejemplo un ejecutable al que apunta una entrada de persistencia. **Reserve espacio para los archivos copiados**, además de los resultados. Las regiones nulas se escriben como huecos cuando se admite. Se conservan nombres, estructura, enlaces físicos y fechas de modificación. Las fechas de origen de LNK y Jump Lists provienen de los metadatos NTFS originales, nunca de las copias temporales. La finalización normal, incluso con errores de parser, elimina las copias; una terminación forzada puede dejarlas. La fuente es solo lectura y los registros VHDX pendientes se aplican únicamente en memoria.
+Juntei copia los archivos que necesita para el análisis desde los volúmenes NTFS de la imagen a un espacio de trabajo privado. Algunos ejemplos son los subárboles del Registro, los metadatos NTFS, las bases de datos, los registros de IIS y otros servidores web, los del Firewall de Windows, las transcripciones de PowerShell, los historiales de comandos y las tareas programadas. Para las bases de datos ESE, Juntei también copia los registros de transacciones y los archivos de punto de control de la misma carpeta para la [Reproducción de registros de ESE](ese-recover.md). Los demás archivos normales suelen representarse mediante archivos vacíos con la fecha de modificación original. Cuando `persistence-hunter` necesita el contenido de un archivo, por ejemplo un programa de inicio automático, lo lee directamente de la imagen.
 
-La detección de hosts, CSV/JSON/JSONL y `-j` usan el flujo habitual. `Image` en `manifest.json` identifica la imagen original; `EvidenceRoot`, la ruta relativa interna. Los errores de lectura y nombres inseguros se registran en `ImageErrors` y filas fallidas de `manifest.csv`. Se conservan los resultados legibles; una entrada incompleta devuelve 1. No se renombran nombres peligrosos o ambiguos. Salvo los índices de directorio indicados arriba, los flujos NTFS con nombre, como el flujo de datos alternativo `Zone.Identifier`, no se extraen; los artefactos recogidos como archivos normales siguen disponibles.
+**Reserve suficiente espacio temporal en disco para los archivos copiados**, además del que ocupan los resultados. Las lecturas usan búferes limitados; las regiones llenas de ceros se escriben como huecos cuando el sistema de archivos del equipo lo admite. Se conservan los nombres de archivo originales, la estructura de directorios, los vínculos físicos y las fechas de modificación de los archivos. Las fechas de modificación de origen del historial de PowerShell y las fechas de creación, modificación y acceso de origen de LNK y Jump Lists proceden de una copia de los metadatos NTFS originales, nunca de los archivos temporales. El espacio de trabajo se elimina al terminar con normalidad, aunque se hayan notificado errores de los analizadores; una terminación forzada puede dejar archivos temporales. La imagen de origen se abre en modo de solo lectura, y las actualizaciones pendientes del registro de VHDX se aplican solo en memoria.
+
+La detección de equipos, la salida por host, CSV/JSON/JSONL y `-j` usan el mismo flujo de análisis que los directorios de evidencias normales. `Image` en `manifest.json` identifica la imagen original, y `EvidenceRoot`, la ruta relativa dentro del árbol de la imagen preparada. Las imágenes, los volúmenes y los archivos ilegibles, y los nombres de archivo que no se pueden representar de forma segura, se notifican en `ImageErrors` y en filas fallidas de `manifest.csv`. Las evidencias legibles se siguen analizando, y el proceso termina con el estado 1 si alguna imagen de entrada estaba incompleta. Los nombres peligrosos o ambiguos se rechazan en lugar de renombrarse sin avisar. Salvo los índices de directorio que se preparan como se describe arriba, los flujos NTFS con nombre, como el flujo de datos alternativo `Zone.Identifier`, no se extraen; los artefactos ya recopilados que se guardan como archivos normales dentro de una imagen de triaje siguen disponibles.
 
 El [`mount` independiente](mount.md) expone un sistema de archivos a otros programas y sigue necesitando Linux FUSE. `auto-parse --vhdx` no lo utiliza.
 
@@ -56,7 +58,7 @@ juntei auto-parse --vhdx -d evidence.vhdx -o parsed --temp-dir /large-disk/work
 
 Indique el primer segmento de una imagen dividida. Mantenga todos los archivos asociados, incluido `.E02`, junto a él con sus nombres originales. Se admiten discos completos (MBR/GPT) y volúmenes NTFS individuales. Use `--vhdx --e01` para directorios mixtos.
 
-Se aplican los mismos requisitos de espacio temporal y metadatos de origen. Las imágenes E01 suelen contener discos completos y todas las imágenes se preparan antes de empezar el análisis, pero solo se copian los archivos que leen los parsers, normalmente una pequeña parte del espacio usado. Las imágenes son de solo lectura. Los huecos de adquisición y los daños detectados al abrir o leer se indican en `ImageErrors` y `manifest.csv`; se conservan los resultados legibles y se devuelve el código 1. Se comprueban los datos consultados, no todos los bloques ni el hash del medio completo. Se rechazan los archivos lógicos `.L01` y `.Lx01`; no hay opción de contraseña.
+Se aplican los mismos requisitos de espacio temporal y metadatos de origen. Las imágenes E01 suelen contener discos completos y todas las imágenes se preparan antes de empezar el análisis, pero solo se copian los archivos que leen los analizadores, normalmente una pequeña parte del espacio usado. Las imágenes son de solo lectura. Los huecos de adquisición y los daños detectados al abrir o leer se indican en `ImageErrors` y `manifest.csv`; se conservan los resultados legibles y se devuelve el código 1. Se comprueban los datos consultados, no todos los bloques ni el hash del medio completo. Se rechazan los archivos lógicos `.L01` y `.Lx01`; no hay opción de contraseña.
 
 El comando independiente `mount` sigue necesitando Linux FUSE; el análisis nativo automático no.
 
@@ -66,9 +68,9 @@ juntei auto-parse --e01 -d disk.E01 -o parsed
 juntei auto-parse --vhdx --e01 -d evidence -o parsed -j timeline.jsonl
 ```
 
-En las imágenes VHDX y E01, Juntei compara `SYSTEM\MountedDevices` con los GUID de las particiones GPT o con las firmas de disco MBR y los desplazamientos en bytes. Solo asigna letras si la correspondencia es única. Esto ayuda a localizar la base de datos de Active Directory y sus registros en volúmenes distintos. Consulta `ImageDriveMappings` en `manifest.json` para ver cada asignación y su origen.
+En las imágenes VHDX y E01, Juntei compara `SYSTEM\MountedDevices` con los GUID de las particiones GPT o con las firmas de disco MBR y los desplazamientos en bytes. Solo asigna letras si la correspondencia es única. Esto ayuda a localizar la base de datos de Active Directory y sus registros en volúmenes distintos. Consulte `ImageDriveMappings` en `manifest.json` para ver cada asignación y su origen.
 
-Si analizas una sola imagen y otras pruebas identifican el tercer volumen NTFS legible como unidad D, comprueba el desplazamiento en bytes indicado y usa `--map-drive D=Volume-3`. Repite la opción para otras unidades sin repetir letras ni volúmenes. Las asignaciones manuales tienen prioridad.
+En una sola imagen, use `--map-drive D=Volume-3` si otras evidencias identifican el tercer volumen NTFS legible como la unidad D. Compruebe antes el desplazamiento en bytes que se muestra para ese volumen. Repita la opción para otras unidades. Cada letra y cada volumen solo pueden aparecer una vez. Las asignaciones manuales tienen prioridad.
 
 ```bash
 juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
@@ -250,7 +252,7 @@ Registro incluye los datos sin procesar y una interpretación FILETIME de los va
 La salida JSON y JSONL de SRUM incluye metadatos del estado de los valores. Los archivos de
 Defender y los flujos residentes de `$MFT` **no se extraen** automáticamente.
 
-Con `--mft-slack`, la salida de `$MFT` también incluye los nombres de archivo que quedan en el slack de los registros FILE, tal como los escribe [`parse-ntfs mft -x`](../artifacts/mft.md): filas marcadas con `FromSlack` en CSV y `SlackFileNames` en JSON y JSONL. `--code-page` se aplica a los archivos LNK, las Jump Lists, ShellBags y OpenSaveMRU.
+Con `--mft-slack`, la salida de `$MFT` también incluye los nombres de archivo que quedan en el espacio residual (slack) de los registros FILE, tal como los escribe [`parse-ntfs mft -x`](../artifacts/mft.md): filas marcadas con `FromSlack` en CSV y `SlackFileNames` en JSON y JSONL. `--code-page` se aplica a los archivos LNK, las Jump Lists, ShellBags y OpenSaveMRU.
 
 Un artefacto que no se recopiló es una tarea `skipped` normal, no un fallo.
 
@@ -353,6 +355,9 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
 │   │   ├── FirewallLogs-logs.txt
+│   │   ├── IIS-Requests.csv  # when IIS logs are found
+│   │   ├── IIS-SigmaAlerts.csv  # with --sigma or --sigma-rules
+│   │   ├── IIS-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -378,6 +383,8 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 │   │   ├── UAL-SystemIdentity.csv
 │   │   └── UAL-logs.txt
 │   ├── Persistence/
+│   │   ├── PersistenceHunter.csv
+│   │   ├── PersistenceHunter-logs.txt
 │   │   ├── Registry-BCD.csv
 │   │   ├── Registry-BCD-logs.txt
 │   │   ├── Registry-Persistence.csv
@@ -456,13 +463,13 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 | `FileAndFolderOpening` | Jump Lists, accesos directos LNK, Microsoft Office, listas MRU, cuadros de diálogo Abrir y Guardar como, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Papelera de reciclaje, ShimCache, índice de Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Diario USN |
-| `NetworkActivity` | Trabajos BITS (descargas y subidas en cola); caché de URL de CryptoAPI (descargas de `certutil -urlcache`, CRL y respuestas OCSP); registros del Firewall de Windows (conexiones permitidas y paquetes descartados); perfiles de red, interfaces, recursos compartidos, proxies de puertos y rutas; conexiones, tráfico y notificaciones push de SRUM; registros de acceso de Apache, Nginx y Tomcat con sus alertas de Sigma |
+| `NetworkActivity` | Trabajos BITS (descargas y subidas en cola); caché de URL de CryptoAPI (descargas de `certutil -urlcache`, CRL y respuestas OCSP); registros del Firewall de Windows (conexiones permitidas y paquetes descartados); solicitudes de IIS y, con `--sigma`, sus alertas Sigma; perfiles de red, interfaces, recursos compartidos, proxies de puertos y rutas; conexiones, tráfico y notificaciones push de SRUM; registros de acceso de Apache, Nginx y Tomcat con sus alertas de Sigma |
 | `LateralMovement` | Conexiones salientes de Escritorio remoto, PuTTY y WinSCP de los usuarios, unidades asignadas y recursos compartidos; registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect; cachés de mapas de bits de RDP (las teselas de las pantallas remotas); registro de acceso de usuarios (los clientes de los roles de un servidor); directivas de grupo a partir del `ntds.dit` y de SYSVOL de un controlador de dominio; cuentas, equipos y grupos de Active Directory a partir del `ntds.dit` |
-| `Persistence` | Configuración de arranque (BCD), inicios automáticos del Registro, servicios, TaskCache, archivos de tareas programadas (`Windows\System32\Tasks` y `Windows\Tasks\*.job`) |
+| `Persistence` | Hallazgos de Persistence Hunter, configuración de arranque (BCD), inicios automáticos del Registro, servicios, TaskCache, archivos de tareas programadas (`Windows\System32\Tasks` y `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Compatibilidad de aplicaciones, BAM y DAM, FeatureUsage y elementos anclados, MuiCache, Prefetch, línea de tiempo de Prefetch, actividad de aplicaciones/CPU de SRUM, UserAssist, Escala de tiempo de Windows (`ActivitiesCache.db`) |
 | `Registry` | Claves y valores generales de los hives, incluidos los registros recuperados |
 | `SecurityProducts` | Historial de detecciones de Defender; metadatos de la cuarentena de Defender y contenido extraído opcional; configuración de seguridad (Defender, UAC, protección de credenciales, RDP, cortafuegos, registro) |
-| `ShellHistory` | Historial de comandos de PowerShell PSReadLine; la fecha de modificación del archivo es metadatos, sin horas de ejecución de comandos; historiales de los shells de Unix (Git Bash y WSL) y de los prompts de Python y Node.js |
+| `ShellHistory` | Historial de comandos de PowerShell PSReadLine (la fecha de modificación del archivo es un metadato; no hay horas de ejecución de comandos); historiales de los shells de Unix (Git Bash y WSL) y de los prompts de Python y Node.js |
 | `SystemInformation` | Nombres, versión de Windows, zona horaria, último apagado, perfiles, SID y directiva de auditoría; energía/capacidad de SRUM, mapas de identidades y proveedores desconocidos |
 
 Las categorías ayudan a organizar las investigaciones; no son una prueba de una actividad
@@ -479,25 +486,31 @@ en `NetworkActivity`, `ProcessExecution` y `SystemInformation`, con un archivo c
 
 Los nombres de archivo CSV predeterminados son `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
+`PersistenceHunter.csv`,
 `PCA.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
+`PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
-`Registry-SecuritySettings.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` y
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Las tablas derivadas del Registro usan el prefijo `Registry-`, incluidas
+`Registry-LsaSecrets.csv`,
+`GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` y `ActivitiesCache.csv`. Las tablas derivadas del Registro usan el prefijo `Registry-`, incluidas
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` y `Registry-SystemInfo.csv`.
 Las claves y valores generales de los hives están en `Registry-Dump.csv`. Las tablas de Amcache son
-`FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
-Registry-Amcache-Files.csv y `Registry-Amcache-Summary.csv`. Las Jump Lists usan
+`FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`
+y `Registry-Amcache-Summary.csv`. Las Jump Lists usan
 `FileAndFolderOpening/JumpLists-AutomaticDestinations.csv` y
 `JumpLists-CustomDestinations.csv`. No hay subdirectorios de Amcache ni de Jump Lists.
 Las tablas de SRUM usan nombres de archivo `SRUM-` directamente bajo su categoría, por ejemplo
 `NetworkActivity/SRUM-NetworkConnections.csv`.
+Las solicitudes de IIS están en `NetworkActivity/IIS-Requests.csv`, junto con `IIS-logs.txt`. Con `--sigma` o
+`--sigma-rules`, las coincidencias con las reglas están en `IIS-SigmaAlerts.csv`; consulte
+[Registros W3C de IIS y HTTPERR](execution.md#parse-file-iis).
 Las tablas del registro de acceso de usuarios están en `LateralMovement`, un archivo por tabla, como
 `UAL-Clients.csv` y `UAL-SystemIdentity.csv`, junto con `UAL-logs.txt`; consulte
 [Registro de acceso de usuarios (UAL)](../artifacts/ual.md#automatic-parsing).
@@ -764,14 +777,14 @@ revisión a nivel de evidencia.
 
 ## Historial de PowerShell { #powershell-history }
 
-Los archivos `<Host>_history.txt` directamente dentro de una carpeta `PSReadLine` se descubren recursivamente y se copian durante el staging de VHDX/E01. Se excluyen los archivos con el mismo sufijo fuera de esa carpeta; analice explícitamente las copias renombradas o en ubicaciones personalizadas con `parse-file powershell-history -f <FILE>`.
+Los archivos `<Host>_history.txt` directamente dentro de una carpeta `PSReadLine` se descubren recursivamente y se copian durante la preparación de las imágenes VHDX/E01. Se excluyen los archivos con el mismo sufijo fuera de esa carpeta; analice explícitamente las copias renombradas o en ubicaciones personalizadas con `parse-file powershell-history -f <FILE>`.
 
-Los resultados se guardan como `ShellHistory/PowerShellHistory.csv` (o `.json`/`.jsonl` según el formato elegido), con las entradas habituales del manifiesto y del registro del parser. `FileLastWriteTime` es la fecha de modificación del archivo de origen, incluidos los metadatos originales de la imagen, nunca la hora de ejecución de un comando. `auto-parse -Z` cambia su desfase mostrado junto con las otras horas de salida; el parser independiente no tiene opción `-Z`. La línea de tiempo combinada `-j` incluye las filas del historial. No tienen horas, por lo que `super-timeline` no genera eventos a partir de ellas y las cuenta como registros sin hora. Véase [Historial de PowerShell](../artifacts/powershell-history.md).
+Los resultados se guardan como `ShellHistory/PowerShellHistory.csv` (o `.json`/`.jsonl` según el formato elegido), con las entradas habituales del manifiesto y del registro del analizador. `FileLastWriteTime` es la fecha de modificación del archivo de origen, incluidos los metadatos originales de la imagen, nunca la hora de ejecución de un comando. `auto-parse -Z` cambia el desfase con que se muestra, junto con las demás horas de la salida; el analizador independiente no tiene opción `-Z`. La línea de tiempo combinada `-j` incluye las filas del historial. No tienen horas, por lo que `super-timeline` no genera eventos a partir de ellas y las cuenta como registros sin hora. Véase [Historial de PowerShell](../artifacts/powershell-history.md).
 
 ## Transcripciones de PowerShell { #powershell-transcripts }
 
-Los archivos llamados `PowerShell_transcript.*.txt` se encuentran en cualquier carpeta y se copian durante el staging de VHDX/E01. Los resultados se guardan como `ShellHistory/PowerShellTranscripts.csv` (o `.json`/`.jsonl` según el formato elegido). Las horas son la hora local del equipo sin desfase, por lo que `-Z` las deja tal como están escritas y `super-timeline` necesita `--assume-offset` para situarlas. Los comandos sin hora de inicio quedan solo en los resultados del análisis. Véase [Transcripciones de PowerShell](../artifacts/powershell-transcripts.md).
+Los archivos llamados `PowerShell_transcript.*.txt` se encuentran en cualquier carpeta y se copian durante la preparación de las imágenes VHDX/E01. Los resultados se guardan como `ShellHistory/PowerShellTranscripts.csv` (o `.json`/`.jsonl` según el formato elegido). Las horas son la hora local del equipo sin desfase, por lo que `-Z` las deja tal como están escritas y `super-timeline` necesita `--assume-offset` para situarlas. Los comandos sin hora de inicio quedan solo en los resultados del análisis. Véase [Transcripciones de PowerShell](../artifacts/powershell-transcripts.md).
 
 ## Historiales de shells Unix y REPL { #unix-shell-and-repl-histories }
 
-`.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` y `.node_repl_history` se encuentran en los perfiles de usuario, de servicio y del sistema y en las carpetas personales de las distribuciones de WSL (`rootfs\home\<user>` y `rootfs\root`, y, en la primera versión de WSL, `lxss\home\<user>` y `lxss\root`), y se copian durante el staging de VHDX/E01. Los mismos nombres en otras carpetas se omiten. Los resultados se guardan como `ShellHistory/ShellHistory.csv` (o `.json`/`.jsonl` según el formato elegido). Las horas están en UTC, por lo que `-Z` las muestra con su desfase, y `super-timeline` genera un evento por cada entrada con hora. La mayoría de las entradas no tienen hora y quedan solo en los resultados del análisis. Véase [Historial de shells Unix y REPL](../artifacts/shell-history.md).
+`.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` y `.node_repl_history` se encuentran en los perfiles de usuario, de servicio y del sistema y en las carpetas personales de las distribuciones de WSL (`rootfs\home\<user>` y `rootfs\root`, y, en la primera versión de WSL, `lxss\home\<user>` y `lxss\root`), y se copian durante la preparación de las imágenes VHDX/E01. Los mismos nombres en otras carpetas se omiten. Los resultados se guardan como `ShellHistory/ShellHistory.csv` (o `.json`/`.jsonl` según el formato elegido). Las horas están en UTC, por lo que `-Z` las muestra con su desfase, y `super-timeline` genera un evento por cada entrada con hora. La mayoría de las entradas no tienen hora y quedan solo en los resultados del análisis. Véase [Historial de shells Unix y REPL](../artifacts/shell-history.md).

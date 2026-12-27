@@ -156,7 +156,7 @@ und den dekodierten Programm-/SID-/Objekttext, auf den die Provider-Zeilen verwe
 
 ## Untersuchungsstrategie { #investigation-strategy }
 
-1. Identifizieren Sie das Programm mit `EXE-Info`, `AppType` und `AppID`; verwechseln Sie `Id` nicht mit der PID.
+1. Identifizieren Sie das Programm mit `EXE-Info`, `AppType` und `AppID`; verwechseln Sie `ID` nicht mit der PID.
 2. Gruppieren Sie Netzwerkzeilen nach Programm, Benutzer, Profil, Schnittstelle und Zeitintervall.
 3. Vergleichen Sie gesendete/empfangene Bytes mit normalen Baselines und anderen Hosts.
 4. Korrelieren Sie verdächtige Intervalle mit Prefetch, Ereignisprotokollen, DNS-/Proxy-/Firewall-Daten und Dateizugriffen.

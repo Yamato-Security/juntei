@@ -153,7 +153,7 @@ callback၊ resource-attribute နှင့် အခြား ပံ့ပိ�
 
 ## စုံစမ်းစစ်ဆေးမှု ဗျူဟာ { #investigation-strategy }
 
-1. `ThreatName`၊ `Path`၊ `QuarantineTime`၊ `EntryId` နှင့် hash များမှ စတင်ပါ။
+1. `ThreatName`၊ `Path`၊ `QuarantineTime`၊ `EntryID` နှင့် hash များမှ စတင်ပါ။
 2. `Problems` ကို စစ်ဆေးပြီး မှတ်တမ်းတင်ထားသော အရွယ်အစားကို ပြန်လည်ရယူထားသော အကြောင်းအရာနှင့် နှိုင်းယှဉ်ပါ။
 3. SHA-256 ကို အခြား host များ၊ EDR၊ sandbox နှင့် threat-intelligence ဒေတာများသို့ pivot လုပ်ပါ။
 4. မူလ path/အချိန်ကို `$MFT`၊ USN Journal၊ Prefetch၊ Amcache နှင့် event log များနှင့် ချိတ်ဆက်စစ်ဆေးပါ။

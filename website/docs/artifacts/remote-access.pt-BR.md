@@ -51,7 +51,7 @@ do sistema: ele fornece o SID de cada usuário.
 
 - **Os horários das chaves são horários das listas.** `Default`, `SshHostKeys` e `Map Network Drive MRU` contêm listas,
   e a última gravação de sua chave é quando a lista mudou pela última vez. Esse horário pertence ao primeiro item
-  (`MruPosition` 0). Para os demais, é apenas um limite superior. Uma chave `Servers\<host>`, de sessão,
+  (`MRU-Position` 0). Para os demais, é apenas um limite superior. Uma chave `Servers\<host>`, de sessão,
   `Network\<letter>` ou de compartilhamento tem seu próprio horário.
 - **Salvo não é usado.** Uma sessão do PuTTY ou do WinSCP pode ser salva sem nunca se conectar. O PuTTY
   regrava `Recent sessions` quando uma sessão salva é iniciada, e adiciona uma chave de host quando um servidor é

@@ -10,7 +10,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 
 | 조사 질문 | 시작점 | 교차 검증 |
 |---|---|---|
-| 어떤 정책이 이 컴퓨터에 시작 스크립트를 배포했을까요? | [레지스트리의 그룹 정책 상태](group-policy.md#registry) | [그룹 정책 파일](group-policy.md#files), [Prefetch](prefetch.md) |
+| 어떤 정책이 이 컴퓨터에 시작 스크립트를 배포했는가? | [레지스트리의 그룹 정책 상태](group-policy.md#registry) | [그룹 정책 파일](group-policy.md#files), [Prefetch](prefetch.md) |
 | 어떤 PowerShell 명령줄이 저장되었는가? | [PowerShell 기록](powershell-history.md) | PowerShell 이벤트 로그, 프로세스 원격 분석, Prefetch |
 | PowerShell 세션에서 무엇이 실행되었고 무엇이 표시되었는가? | [PowerShell 트랜스크립트](powershell-transcripts.md) | [PowerShell 기록](powershell-history.md), PowerShell 이벤트 로그, 프로세스 원격 분석 |
 | Git Bash, WSL 배포판 또는 Python 및 Node.js 프롬프트에서 무엇을 입력했는가? | [Unix 셸 및 REPL 기록](shell-history.md) | [PowerShell 기록](powershell-history.md), 프로세스 생성 이벤트, [Prefetch](prefetch.md), `$MFT` 및 USN 저널 |
@@ -31,7 +31,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | `certutil`이나 Windows가 URL로 무엇을 다운로드했고, 그 파일이 아직 캐시에 남아 있는가? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), 프로세스 생성 이벤트, 프록시 및 DNS 로그, `$MFT` 및 USN 저널 |
 | 프로그램이 BITS로 무엇을 다운로드 또는 업로드하도록 대기열에 넣었고, 작업이 끝나면 무엇이 실행되는가? | [BITS 작업](bits.md) | BITS-Client 이벤트 로그, 프로세스 생성 이벤트, [Prefetch](prefetch.md), `$MFT` 및 USN 저널, 프록시 로그 |
 | 사용자가 누구와 이메일을 주고받았고, 무엇이 첨부되었는가? | [Outlook](outlook.md) | 메일 서버 및 게이트웨이 로그, `$MFT` 및 USN 저널, Defender, LNK 및 Jump Lists |
-| 어떤 웹 요청이 IIS에 도달했고 어떤 요청을 HTTP.sys가 거부했나요? | [IIS W3C 및 HTTPERR 로그](../commands/execution.md#parse-file-iis) | 웹 애플리케이션 로그 및 프로세스 생성 이벤트 |
+| 어떤 웹 요청이 IIS에 도달했고, 어떤 요청이 HTTP.sys에서 거부되었는가? | [IIS W3C 및 HTTPERR 로그](../commands/execution.md#parse-file-iis) | 웹 애플리케이션 로그 및 프로세스 생성 이벤트 |
 | 어떤 요청이 Apache, Nginx 또는 Tomcat 서버에 도달했고, 그중 공격으로 보이는 요청이 있었는가? | [웹 액세스 로그](web-access-logs.md) | 웹 애플리케이션 로그, 웹 루트의 파일(`$MFT` 및 USN 저널), 프로세스 생성 이벤트 |
 | 어떤 클라이언트와 계정이 어느 날에 이 서버를 사용했는가? | [사용자 액세스 로깅 (UAL)](ual.md) | Security 이벤트 로그, SMB 및 RDP 로그, 방화벽 로그 |
 | 누가 AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 또는 ScreenConnect로 어디에서 연결했으며, 무엇을 전송하거나 실행했습니까? | [원격 액세스 도구 로그](remote-access-logs.md) | 서비스 생성 및 로그온 이벤트, [Prefetch](prefetch.md), [Amcache](amcache.md), 방화벽 및 프록시 로그 |

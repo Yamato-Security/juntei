@@ -81,7 +81,7 @@ juntei parse-registry sam -d evidence/ -t jsonl \
 | `FailedLogonCount`, `LogonCount` | Windows'a özgü güncelleme davranışına sahip kümülatif/durum sayaçları; kesin olay sayısı olarak değil, bağlam olarak kullanın. |
 | `PasswordHint` | Kullanıcının sağladığı hassas ipucu; parola kalıplarını açığa çıkarabilir. Uygun şekilde işleyin. |
 | `InternetUserName` | Varsa bağlı Microsoft hesabı kimliği. |
-| `HiddenFromLogonUI` | Arayüzde gizleme durumu. Yüksek RID'leri/beklenmedik özel hesapları inceleyin; devre dışı anlamına gelmez. |
+| `HiddenFromLogonUI` | Arayüzde gizleme durumu (JSON'da `HiddenFromLogonUi`). Yüksek RID'leri/beklenmedik özel hesapları inceleyin; devre dışı anlamına gelmez. |
 | `HomeDirectory`, `HomeDrive`, `ProfilePath`, `LogonScript` | Yerel hesap ortamı/oturum açma yapılandırması; olağandışı betikler/UNC yolları kalıcılığa işaret edebilir. |
 | `KeyLastWrittenUTC` | RID hesap anahtarının değişme zamanı. Alana özgü değil, anahtar düzeyindedir. |
 | `NamesKeyLastWrittenUTC` | Kullanıcı adı eşleme anahtarının değişme zamanı; hesap yaşam döngüsü için yararlı bir yaklaşık değer. |

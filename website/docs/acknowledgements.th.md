@@ -36,10 +36,10 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   [PersistenceSniper](https://github.com/last-byte/PersistenceSniper) ต้นฉบับเป็นแรงบันดาลใจให้กับโปรเจกต์ Python ดังกล่าว
   ดูประวัติความเป็นมาทั้งหมดได้ที่[กิตติกรรมประกาศของ Persistence Hunter](persistence-hunter/acknowledgements.md)
 
-- [**Boreal**](https://github.com/vthib/boreal) โดย Vincent Thiberville คือเอนจิน Rust ที่เข้ากันได้กับ YARA ซึ่งคอมไพล์รวมอยู่ในคำสั่ง `yara-scan` (MIT หรือ Apache-2.0 ประกาศสิทธิ์อยู่ใน `THIRD_PARTY_NOTICES/crates.txt`)
+- [**Boreal**](https://github.com/vthib/boreal) โดย Vincent Thiberville คือเอนจิน Rust ที่เข้ากันได้กับ YARA ซึ่งคอมไพล์รวมอยู่ในคำสั่ง `yara-scan` (สัญญาอนุญาต MIT หรือ Apache-2.0 โดยมีประกาศอยู่ใน `THIRD_PARTY_NOTICES/crates.txt`)
 - [**YARA Forge**](https://github.com/YARAHQ/yara-forge) ซึ่ง Florian Roth ดูแลภายใต้ YARAHQ รวบรวมแพ็กเกจกฎ Core, Extended และ Full ที่ `yara-scan` ดาวน์โหลดเมื่อร้องขอ กฎยังคงเป็นผลงานของผู้เขียนแต่ละรายภายใต้สัญญาอนุญาตของตน และ Juntei จะบันทึกซอร์สที่ดาวน์โหลดไว้พร้อมกับชุดผลลัพธ์แต่ละชุด
 - [**Sigma**](https://github.com/SigmaHQ/sigma) ซึ่ง Florian Roth และ Thomas Patzke สร้างขึ้นและชุมชน SigmaHQ ดูแล เป็นรูปแบบกฎของ `parse-file iis --sigma` และ `auto-parse --sigma` [กฎ IIS](https://github.com/Yamato-Security/iis-sigma-rules) ที่มาพร้อมกับ Juntei ใช้ร่วมกับ Kumade และประกอบด้วยกฎเว็บเซิร์ฟเวอร์ของ SigmaHQ รวมถึงงานที่ดัดแปลงจาก BLuef0x27, OffSeq, Lars Ostmann และ Axon Consulting Services โดย [แหล่งที่มาของกฎ IIS](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md) ระบุเครดิตของแต่ละแหล่ง กฎเหล่านี้ประเมินผลด้วย [fork](https://github.com/Yamato-Security/sigma-rust) ของ [**sigma-rust**](https://github.com/jopohl/sigma-rust) ของ Johannes Pohl ที่ Yamato Security ดูแล ซึ่งรองรับกฎสหสัมพันธ์ (correlation) ด้วย
-- [**evtx**](https://github.com/omerbenamram/evtx) ของ Omer Ben-Amram อ่านบันทึกเหตุการณ์ที่เป็นที่มาของเวลาการเปลี่ยนแปลงใน `persistence-hunter` และอ่านเรกคอร์ดในชังก์ที่ `carve-evtx` กู้คืนได้
+- [**evtx**](https://github.com/omerbenamram/evtx) ของ Omer Ben-Amram อ่านบันทึกเหตุการณ์ที่เป็นที่มาของเวลาการเปลี่ยนแปลงใน `persistence-hunter` และอ่านเรคคอร์ดในชังก์ที่ `carve-evtx` กู้คืนได้
 
 - **ข้อกำหนด regf** และ **yarp** ของ Maxim Suhanov มีส่วนช่วยในเรื่องโครงสร้างรีจิสทรี การเล่นซ้ำ (replay) บันทึกธุรกรรม
   และการกู้คืนเรคคอร์ดที่ถูกลบ ส่วน **dfir_ntfs** ของเขาเป็นข้อมูลอ้างอิงสำหรับเรคคอร์ด INDX และการกู้คืน (carving) ข้อมูลจาก index slack
@@ -57,13 +57,13 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
 - `fsstat` ของ **The Sleuth Kit** เป็นข้อมูลอ้างอิงสำหรับบูตเซกเตอร์ NTFS ของวอลุ่มที่สร้างด้วย
   `mkntfs`
 - เครื่องมือบางส่วนของ Eric Zimmerman เป็นที่มาของชื่อฟิลด์และความคาดหวังของผู้ตรวจพิสูจน์ที่ใช้ในการเปรียบเทียบ
-- **regipy**, **python-registry**, **Notatin** และ **artemis** ให้การพัฒนาพาร์เซอร์รีจิสทรี
+- **regipy**, **python-registry**, **Notatin** และ **artemis** ให้พาร์เซอร์รีจิสทรีที่ใช้เปรียบเทียบ
   ชุดทดสอบ หรือตัวอย่างการตีความ
 - **LnkParse3**, **lnk_parser** และ **jumplist_parser** ของ AbdulRhmanAlfaifi และ JLECmd ให้พฤติกรรม
   LNK/Jump List โดยอิสระและกรณีทดสอบสาธารณะ
 - **prefetch-forensic** ของ Security Ronin และโปรเจกต์ **forensicnomicon** มีส่วนช่วยในข้อสังเกตที่มีคุณค่าสูง
   ด้าน Prefetch/Amcache/ShimCache ของ Juntei
-- **defender-dump** และ dissect.target เป็นการพัฒนาแยกต่างหากที่ช่วยให้เข้าใจโครงสร้างการกักกัน (quarantine) ของ Defender
+- **defender-dump** และ dissect.target เป็นโปรแกรมที่เขียนขึ้นแยกต่างหากซึ่งช่วยให้เข้าใจโครงสร้างการกักกัน (quarantine) ของ Defender
   และพฤติกรรมการแยกไฟล์อย่างปลอดภัย
 - **wddh-parser** ของ Orange Cyberdefense อธิบายรูปแบบประวัติการตรวจจับของ Defender ไว้อย่างละเอียด และตัวอย่างของโปรเจกต์นี้
   มาพร้อมกับค่าที่ WMI รายงานสำหรับตัวอย่างเหล่านั้น พาร์เซอร์ `windefender_history` ของ Plaso และอาร์ติแฟกต์

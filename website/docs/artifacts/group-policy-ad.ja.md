@@ -46,7 +46,7 @@ C:\Windows\System32\GroupPolicy\
 
 ### GPOs { #gpos }
 
-- `Domain` は GPO のドメインです。`PartialReplica` は、グローバル カタログが保持している、ほかのドメインの GPO の読み取り専用のコピーを示します。一覧には含めますが、数と、SYSVOL およびホストの列は空のままです ([gpo-analysis](../commands/gpo-analysis.md) の解釈の限界を参照してください)。
+- `Domain` は GPO のドメインです。`PartialReplica` は、グローバル カタログが保持している、ほかのドメインの GPO の読み取り専用のコピーを示します。一覧には含めますが、件数の列と、SYSVOL およびホストの列は空のままです ([gpo-analysis](../commands/gpo-analysis.md) の解釈の限界を参照してください)。
 - `Status`、`Flags`、`VersionNumber`、`UserVersion`、`ComputerVersion` は、AD が保持しているとおりの値です。バージョンが 0 の構成には、クライアント向けの設定がありません (`HalfEmpty` は、これによって除外されるアカウントを数えます)。
 - `MachineExtensions` と `UserExtensions` は、各構成が必要とするクライアント側の拡張機能を示します。クライアントは通常、これらだけを実行します。
 - `Created` と `Changed` は `whenCreated` と `whenChanged` です。`VersionChanged`、`FlagsChanged`、`PermissionsChanged`、`MachineExtensionsChanged`、`UserExtensionsChanged`、`WMI-FilterLinkChanged`、`FileSysPathChanged`、`NameChanged` は、レプリケーション メタデータから得た各属性の最後の変更です。`LastChangeDC` は、それらのうち最新の変更を行ったドメイン コントローラーです。
@@ -65,7 +65,7 @@ DACL のエントリごとに順番に 1 行あり、さらに所有者につい
 
 ### Affected { #affected }
 
-GPO の構成とアカウントの組ごとに 1 行です。コンピューターにはコンピューターの構成、ユーザーにはユーザーの構成が対応します。`Status` は `Applies` です。拒否エントリがアカウントを除外する場合は `Denied (Apply Group Policy)` または `Denied (Read)` になります (単に許可されていないだけのアカウントは、数を数えるだけです)。`Precedence` は、そのアカウントに適用される GPO の順位です (競合した場合は 1 が優先されます)。`Link`、`LinkOrder`、`LinkEnforced`、`Inheritance`、`AllLinks` は GPO がどのようにアカウントに届くかを示し、`AllowedBy` と `AllowedChain` は、どのトラスティがグループ ポリシーの適用を許可し、どのグループを経由しているかを示します (例: `alice -> CORP\Helpdesk -> CORP\IT`)。`WMI-FilterResult` は `Pass (estimated from AD)`、`Fail (estimated from AD)`、`Unknown: <reason>`、`No WMI filter` のいずれかで、`WMI-FilterBasis` は比較した値を列挙します。`HostEvidence` は `Confirmed applied`、`Denied on host (security filtering)`、`Denied on host (WMI filter)`、`Disabled on host`、`Applied earlier (extension history only)`、`Not in the host's applied list`、`No host evidence` のいずれかで、`HostVersion` と、`AD-Version` と比較した `HostVersionStatus` が添えられます。
+GPO の構成とアカウントの組ごとに 1 行です。コンピューターにはコンピューターの構成、ユーザーにはユーザーの構成が対応します。`Status` は `Applies` です。拒否エントリがアカウントを除外する場合は `Denied (Apply Group Policy)` または `Denied (Read)` になります (単に許可されていないだけのアカウントは、件数に含めるだけです)。`Precedence` は、そのアカウントに適用される GPO の順位です (競合した場合は 1 が優先されます)。`Link`、`LinkOrder`、`LinkEnforced`、`Inheritance`、`AllLinks` は GPO がどのようにアカウントに届くかを示し、`AllowedBy` と `AllowedChain` は、どのトラスティがグループ ポリシーの適用を許可し、どのグループを経由しているかを示します (例: `alice -> CORP\Helpdesk -> CORP\IT`)。`WMI-FilterResult` は `Pass (estimated from AD)`、`Fail (estimated from AD)`、`Unknown: <reason>`、`No WMI filter` のいずれかで、`WMI-FilterBasis` は比較した値を列挙します。`HostEvidence` は `Confirmed applied`、`Denied on host (security filtering)`、`Denied on host (WMI filter)`、`Disabled on host`、`Applied earlier (extension history only)`、`Not in the host's applied list`、`No host evidence` のいずれかで、`HostVersion` と、`AD-Version` と比較した `HostVersionStatus` が添えられます。
 
 ### Changes { #changes }
 

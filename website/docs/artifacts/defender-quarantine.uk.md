@@ -88,7 +88,7 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract e
 | `EntryID` | GUID запису карантину; також пов'язує з історією Defender/доказами з подій. |
 | `ScanID` | Ідентифікатор сканування Defender для групування ресурсів/дій. |
 | `QuarantineFolder` | Коренева папка-джерело / розмежування хостів. |
-| `EntryFile`, `ContentFile`, `ResourceRecordFile` | Точні вихідні файли, використані для побудови рядка. Необхідні для перевірки. |
+| `EntryFile`, `ContentFile`, `ResourceRecordFile` | Точні файли-джерела, використані для побудови рядка. Необхідні для перевірки. |
 | `ExtractedFile` | Основний файл із карантину, записаний за допомогою `--extract`; порожнє, якщо основне видобування не відбулося. Допоміжні потоки записуються поруч із ним. `auto-parse -x` подає його відносно свого каталогу виводу (`./HOST1/SecurityProducts/DefenderQuarantined/…`). |
 | `Problems` | Невідповідність цілісності, відсутній вміст, розбіжність ідентифікаторів, пошкодження або контекст сироти. Не приховуйте. |
 
@@ -153,7 +153,7 @@ callback-, resource-attribute- та інші непідтримувані ACE я
 
 ## Стратегія розслідування { #investigation-strategy }
 
-1. Почніть із `ThreatName`, `Path`, `QuarantineTime`, `EntryId` і хешів.
+1. Почніть із `ThreatName`, `Path`, `QuarantineTime`, `EntryID` і хешів.
 2. Перевірте `Problems` і порівняйте записаний розмір із відновленим вмістом.
 3. Використовуйте SHA-256 як точку переходу до інших хостів, EDR, пісочниці та даних розвідки загроз.
 4. Зіставляйте початковий шлях/час із `$MFT`, журналом USN, Prefetch, Amcache і журналами подій.

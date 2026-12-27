@@ -53,12 +53,12 @@ C:\Windows\ServiceProfiles\NetworkService\AppData\LocalLow\Microsoft\CryptnetUrl
   캐시에 기록합니다. 서비스나 예약된 작업 등에서 SYSTEM으로 실행되면 `systemprofile`에 기록합니다.
   LocalService 또는 NetworkService로 실행되는 서비스는 각자의 캐시에 기록합니다. Juntei는 계정을 `Profile`에,
   앱 컨테이너의 패키지를 `Package`에 기록합니다.
-- **삭제로 판단하기 전에 수집 범위를 확인하세요.** 수집 누락, 격리, 삭제 등으로 파일이 없을 수 있습니다. `certutil -urlcache <URL> delete`는 항목 하나를, `certutil -urlcache * delete`는 모든 항목을 삭제합니다. `Problems`를 확인하세요. 대소문자만 다른 이름이 여러 개면 Juntei는 철자가 정확히 일치하는 유일한 쌍만 연결합니다.
+- **삭제로 판단하기 전에 수집 범위를 확인하십시오.** 파일이 없는 것은 불완전한 수집, 격리 또는 삭제 때문일 수 있습니다. `certutil -urlcache <URL> delete`는 항목 하나를, `certutil -urlcache * delete`는 모든 항목을 삭제합니다. `Problems`를 확인하십시오. 대소문자만 다른 이름이 여러 개면 Juntei는 철자가 정확히 일치하는 유일한 쌍만 연결합니다.
 - **서버의 시간은 서버에 있는 파일에 관한 것입니다.** `LastModified`, ETag, `ThisUpdate`, `NextUpdate`,
   `PublishTime`은 서버나 다운로드한 개체에서 나온 값입니다. 다른 곳에 호스팅된 같은 페이로드를 연결하는 단서는
   될 수 있지만, 컴퓨터에서 일어난 활동은 아닙니다.
 - **시간은 UTC입니다.** 모든 시간은 UTC 기준의 FILETIME입니다.
-- **캐시 이름을 확인하세요.** 이름이 일치하지 않으면 `NameMatchesURL`은 `false`이고, URL을 검증할 수 없으면 비어 있습니다. 이름 불일치만으로 파일의 출처를 판단할 수 없습니다. `Problems`를 확인하세요.
+- **캐시 이름을 확인하십시오.** 이름이 일치하지 않으면 `NameMatchesURL`은 `false`이고, URL을 검증할 수 없으면 비어 있습니다. 이름 불일치만으로는 파일이 어떻게 그곳에 생겼는지 설명할 수 없습니다. `Problems`를 확인하십시오.
 
 ## Juntei로 파싱하기 { #parse-with-juntei }
 
@@ -134,7 +134,7 @@ JSON과 JSONL에는 같은 필드가 있습니다. `ContentSize`와 `MaxAge`는 
 
 1. 요약에 나열된 인증서 데이터가 아닌 다운로드를 읽으십시오. URL로 가져온 실행 파일, 스크립트, 압축 파일,
    문서가 여기에 해당합니다.
-2. SYSTEM과 서비스 계정을 포함하여 IP 주소나 낯선 호스트에서 받은 항목을 조사하세요. `ObjectType`이 `None`이면 파일 내용과 프로세스 로그를 대조해 요청한 프로그램을 확인하세요.
+2. SYSTEM과 서비스 계정을 포함하여 IP 주소나 낯선 호스트에서 받은 항목을 조사하십시오. `ObjectType`이 `None`이면 내용을 살펴보고 프로세스 로그와 대조하여 요청한 프로그램을 확인하십시오.
 3. 위협 인텔리전스와 디스크에서 해시를 검색하십시오. 저장된 사본은 이름이 바뀌었거나 삭제되었더라도 캐시에는
    여전히 남아 있을 수 있습니다.
 4. 마지막 동기화 시간을 `certutil.exe`의 프로세스 생성 이벤트(Security 4688 또는 Sysmon 1) 및 Prefetch와

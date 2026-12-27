@@ -106,7 +106,7 @@ Output:
 ```bash
 juntei parse-registry usb -d evidence/ -o usb.csv
 juntei parse-registry usb -f C/Windows/System32/config/SYSTEM -t jsonl \
-  | jq 'select(.DeviceClass == "usbstor") | {Vendor, Product, Serial, LastArrival, DriveLetters, Users}'
+  | jq 'select(.DeviceClass == "usbstor") | {Vendor, Product, Serial, LastArrival, DriveLetters, User}'
 ```
 
 摘要會列出最後接上的 USB 儲存裝置（由新到舊）及其磁碟機代號，以及有多少磁碟區屬於沒有裝置機碼的

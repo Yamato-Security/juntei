@@ -1,8 +1,16 @@
 # ESE コマンド { #ese-commands }
 
-`parse-ese` は、Extensible Storage Engine データベースを処理します。 SRUM の `SRUDB.dat` は ESE データベースです。オプションの SOFTWARE ハイブにより、アカウント名と Wi-Fi 名が強化されます。Windows Server のユーザーアクセスログのデータベース (`Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb`) も ESE データベースで、Internet Explorer と従来の Edge が閲覧履歴、ダウンロード、Cookie、キャッシュを保存する `WebCacheV01.dat`、Windows 11 21H2 までの Windows Search のインデックスである `Windows.edb` (22H2 以降の SQLite のインデックスは [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) が読み取ります)、Windows 10 以降のバックグラウンド インテリジェント転送サービス (BITS) のジョブ キューである `qmgr.db` も同様です。ドメイン コントローラーの Active Directory データベースである `ntds.dit` も ESE データベースです。 Active Directory 証明書サービス (AD CS) の証明機関のデータベースである、`Windows\System32\CertLog` 内の `<CA name>.edb` も ESE データベースです。
+`parse-ese` は Extensible Storage Engine のデータベースを解析します。
 
-稼働中のシステムからコピーしたデータベースは、通常ダーティな状態です。最新の変更はまだトランザクション ログにしか存在しません。すべての `parse-ese` コマンドは、既定で、ダーティなデータベースの隣にあるログをどのファイルも変更せずにメモリ上で再生し、再生した内容を表示します。`--no-log-replay` を指定すると、データベースをそのまま読み取ります。[`ese-recover`](ese-recover.md) は復旧済みのコピーを書き出します。詳しくは [ESE ログの再生](ese-recover.md) を参照してください。
+- SRUM はリソースの使用状況を `SRUDB.dat` に記録します。SOFTWARE ハイブも指定すると、アカウント名と Wi-Fi 名を補完できます。
+- Windows Server のユーザーアクセスログは `Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb` に保存されます。
+- Internet Explorer と従来の Edge は、閲覧履歴、ダウンロード、Cookie、キャッシュを `WebCacheV01.dat` に保存します。
+- Windows 11 21H2 までの Windows Search は `Windows.edb` を使用します。22H2 以降の SQLite インデックスには [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) を使用してください。
+- Windows 10 以降では、バックグラウンド インテリジェント転送サービス (BITS) がジョブ キューを `qmgr.db` に保存します。
+- ドメイン コントローラーは Active Directory のアカウントとグループを `ntds.dit` に保存します。
+- Active Directory 証明書サービスの証明機関では、通常 `<CA name>.edb` が `Windows\System32\CertLog` に保存されます。
+
+稼働中のシステムからコピーしたデータベースは、最新の変更がまだトランザクションログにしか記録されていないダーティな状態の場合があります。各 `parse-ese` コマンドは、既定でログの再生をメモリ上で試み、結果を表示します。再生できない場合は理由を表示し、収集時のデータベースをそのまま読み取ります。元のファイルは変更しません。ログの再生を省略するには `--no-log-replay` を、復旧済みのコピーを書き出すには [`ese-recover`](ese-recover.md) を使用してください。詳しくは [ESE ログの再生](ese-recover.md) を参照してください。
 
 ```text
 Version: 1.5.1 (Christmas Release)

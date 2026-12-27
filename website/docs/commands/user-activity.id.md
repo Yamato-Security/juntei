@@ -1,21 +1,16 @@
 # Perintah ESE { #ese-commands }
 
-`parse-ese` menangani basis data Extensible Storage Engine. `SRUDB.dat` milik SRUM adalah basis data ESE;
-hive SOFTWARE yang bersifat opsional memperkaya nama akun dan nama Wi-Fi. Demikian pula basis data
-Pencatatan Akses Pengguna (User Access Logging) milik Windows Server (`Current.mdb`, `{GUID}.mdb`, dan `SystemIdentity.mdb`),
-serta `WebCacheV01.dat`, tempat Internet Explorer dan Edge lama menyimpan riwayat, unduhan, cookie, dan cache-nya,
-`Windows.edb`, indeks Windows Search hingga Windows 11 21H2 (indeks SQLite pada 22H2 dan yang lebih baru
-dibaca oleh [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)), dan `qmgr.db`, antrean
-job Background Intelligent Transfer Service (BITS) di Windows 10 dan yang lebih baru.
-Basis data Active Directory milik domain controller, `ntds.dit`, juga merupakan basis data ESE.
-Basis data otoritas sertifikasi Active Directory Certificate Services, `<CA name>.edb` di
-`Windows\System32\CertLog`, juga merupakan basis data ESE.
+`parse-ese` membaca basis data Extensible Storage Engine.
 
-Basis data yang disalin dari sistem yang sedang berjalan biasanya dirty: perubahan terbarunya masih hanya
-ada di log transaksinya. Setiap perintah `parse-ese` secara default memutar ulang log di sebelah basis data
-yang dirty di memori, tanpa mengubah berkas apa pun, dan menyebutkan apa yang diputar ulang;
-`--no-log-replay` membaca basis data apa adanya. [`ese-recover`](ese-recover.md) menulis salinan yang telah
-dipulihkan. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
+- SRUM mencatat penggunaan sumber daya di `SRUDB.dat`. Hive SOFTWARE opsional menyediakan nama akun dan jaringan Wi-Fi.
+- Windows Server menyimpan catatan akses pengguna di `Current.mdb`, `{GUID}.mdb`, dan `SystemIdentity.mdb`.
+- Internet Explorer dan Edge lama menyimpan riwayat, unduhan, cookie, dan entri cache di `WebCacheV01.dat`.
+- Windows Search menggunakan `Windows.edb` hingga Windows 11 21H2. Untuk indeks SQLite pada 22H2 dan versi yang lebih baru, gunakan [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search).
+- Sejak Windows 10, Background Intelligent Transfer Service (BITS) menyimpan antrean job di `qmgr.db`.
+- Pengontrol domain menyimpan akun dan grup Active Directory di `ntds.dit`.
+- Otoritas sertifikasi Active Directory Certificate Services biasanya menyimpan `<CA name>.edb` di `Windows\System32\CertLog`.
+
+Jika basis data disalin saat sistem berjalan, perubahan terbaru mungkin masih tersimpan hanya dalam log transaksi. Secara default, setiap perintah `parse-ese` mencoba memutar ulang log tersebut dalam memori. Jika pemutaran ulang ditolak, Juntei menjelaskan alasannya dan membaca basis data sebagaimana dikumpulkan. Berkas sumber tetap utuh. Gunakan `--no-log-replay` untuk melewati pemutaran ulang atau [`ese-recover`](ese-recover.md) untuk menyimpan salinan yang dipulihkan. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
 
 ```text
 Version: 1.5.1 (Christmas Release)

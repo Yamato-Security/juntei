@@ -26,6 +26,8 @@ Los registros están junto a la base de datos y comparten un nombre base de tres
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
 | `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `qmgr.db` | `C:\ProgramData\Microsoft\Network\Downloader\` | `edb` |
+| `<CA name>.edb` | `C:\Windows\System32\CertLog\` | `edb` |
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
@@ -39,7 +41,7 @@ Un controlador de dominio guarda su base de datos de Active Directory en `ntds.d
 
 El hive `SYSTEM` del controlador de dominio indica dónde están estos archivos en tres valores de `Services\NTDS\Parameters`:
 
-| Valor del registro | Ubicación de |
+| Valor del Registro | Ubicación de |
 |---|---|
 | `DSA Database file` | `ntds.dit` |
 | `Database log files path` | Los archivos de registro (`edb.log`, `edb00001.log`, etc.) |
@@ -49,9 +51,9 @@ Si la colección contiene ese hive y `ntds.dit` se recopiló del lugar que indic
 
 Sin el hive, Juntei también busca en la carpeta `Windows\Logs` junto a `Windows\NTDS`, donde algunos controladores de dominio guardan sus registros.
 
-## En los parsers { #in-the-parsers }
+## En los analizadores { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` y `parse-ese windows-search` reproducen los registros de
+`parse-ese bits`, `parse-ese certlog`, `parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` y `parse-ese windows-search` reproducen los registros de
 forma predeterminada cuando una base de datos está sucia y sus registros y su punto de control están junto a ella.
 La consola indica lo que se ha reproducido:
 

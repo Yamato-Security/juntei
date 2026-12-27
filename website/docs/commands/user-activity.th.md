@@ -1,20 +1,16 @@
 # คำสั่ง ESE { #ese-commands }
 
-`parse-ese` จัดการฐานข้อมูล Extensible Storage Engine โดย `SRUDB.dat` ของ SRUM เป็นฐานข้อมูล ESE
-และไฮฟ์ SOFTWARE (ไม่บังคับ) ช่วยเติมชื่อบัญชีและชื่อ Wi-Fi ให้สมบูรณ์ขึ้น ฐานข้อมูลการบันทึกการเข้าถึงของผู้ใช้
-(User Access Logging) ของ Windows Server (`Current.mdb`, `{GUID}.mdb` และ `SystemIdentity.mdb`) ก็เป็นฐานข้อมูล ESE เช่นกัน
-เช่นเดียวกับ `WebCacheV01.dat` ซึ่ง Internet Explorer และ Edge รุ่นเก่าใช้เก็บประวัติ การดาวน์โหลด คุกกี้ และแคช
-`Windows.edb` ซึ่งเป็นดัชนี Windows Search จนถึง Windows 11 21H2 (ดัชนี SQLite ของ 22H2 ขึ้นไปอ่านด้วย
-[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)) และ `qmgr.db` ซึ่งเป็นคิวงานของ
-Background Intelligent Transfer Service (BITS) ใน Windows 10 ขึ้นไป
-ฐานข้อมูล Active Directory ของ domain controller ซึ่งก็คือ `ntds.dit` ก็เป็นฐานข้อมูล ESE เช่นกัน
-ฐานข้อมูลของผู้ออกใบรับรอง (certification authority) ใน Active Directory Certificate Services ซึ่งคือ
-`<CA name>.edb` ใน `Windows\System32\CertLog` ก็เป็นฐานข้อมูล ESE เช่นกัน
+`parse-ese` อ่านฐานข้อมูล Extensible Storage Engine
 
-ฐานข้อมูลที่คัดลอกจากระบบที่กำลังทำงานมักอยู่ในสถานะ dirty โดยการเปลี่ยนแปลงล่าสุดยังคงมีอยู่เฉพาะในบันทึกธุรกรรม
-ทุกคำสั่ง `parse-ese` จะเล่นซ้ำบันทึกที่อยู่ข้างฐานข้อมูลที่อยู่ในสถานะ dirty ในหน่วยความจำเป็นค่าเริ่มต้น
-โดยไม่เปลี่ยนแปลงไฟล์ใด ๆ และแจ้งว่าได้เล่นซ้ำอะไรบ้าง ส่วน `--no-log-replay` จะอ่านฐานข้อมูลตามสภาพที่เป็นอยู่
-[`ese-recover`](ese-recover.md) จะเขียนสำเนาที่กู้คืนแล้ว ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)
+- SRUM บันทึกการใช้ทรัพยากรใน `SRUDB.dat` หากระบุไฮฟ์ SOFTWARE ด้วย จะสามารถระบุชื่อบัญชีและชื่อเครือข่าย Wi-Fi ได้
+- Windows Server เก็บบันทึกการเข้าถึงของผู้ใช้ไว้ใน `Current.mdb`, `{GUID}.mdb` และ `SystemIdentity.mdb`
+- Internet Explorer และ Edge รุ่นเก่าเก็บประวัติการเข้าชม การดาวน์โหลด คุกกี้ และรายการแคชไว้ใน `WebCacheV01.dat`
+- Windows Search ใช้ `Windows.edb` จนถึง Windows 11 21H2 สำหรับดัชนี SQLite ในเวอร์ชัน 22H2 และรุ่นใหม่กว่า ให้ใช้ [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)
+- ตั้งแต่ Windows 10 เป็นต้นมา Background Intelligent Transfer Service (BITS) เก็บคิวงานไว้ใน `qmgr.db`
+- ตัวควบคุมโดเมนเก็บบัญชีและกลุ่มของ Active Directory ใน `ntds.dit`
+- หน่วยงานออกใบรับรองของ Active Directory Certificate Services มักเก็บ `<CA name>.edb` ไว้ใน `Windows\System32\CertLog`
+
+เมื่อคัดลอกฐานข้อมูลจากระบบที่กำลังทำงาน การเปลี่ยนแปลงล่าสุดอาจยังอยู่ในบันทึกธุรกรรมเท่านั้น โดยค่าเริ่มต้นคำสั่ง `parse-ese` แต่ละคำสั่งจะพยายามเล่นบันทึกซ้ำในหน่วยความจำ หากทำไม่ได้ Juntei จะแจ้งเหตุผลและอ่านฐานข้อมูลตามสภาพที่เก็บมา ไฟล์ต้นทางจะไม่เปลี่ยนแปลง ใช้ `--no-log-replay` เพื่อข้ามการเล่นซ้ำ หรือใช้ [`ese-recover`](ese-recover.md) เพื่อบันทึกสำเนาที่กู้คืนแล้ว ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)
 
 ```text
 Version: 1.5.1 (Christmas Release)

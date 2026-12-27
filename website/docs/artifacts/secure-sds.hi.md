@@ -109,7 +109,7 @@ JSON/JSONL में वही fields और नाम होते हैं, n
 2. उन owners को देखें जो user accounts हैं (`S-1-5-21-…`): कोई संदिग्ध account किन फ़ाइलों का
    स्वामी है, और कौन-से accounts system directories में फ़ाइलों के स्वामी हैं।
 3. उन directories पर permissive ACLs खोजें जहाँ से programs चलते या load होते हैं: `(F)`, `(M)` या `(W)` के साथ `Everyone`,
-   `Authenticated Users` या `User`, और NULL DACLs।
+   `Authenticated Users` या `Users`, और NULL DACLs।
 4. केवल एक फ़ाइल द्वारा, या फ़ाइलों के किसी असामान्य समूह द्वारा उपयोग किया गया descriptor ऐसी फ़ाइलें दिखा सकता है जो
    सामान्य installation के बाहर बनाई या बदली गईं।
 5. Ownership और permission बदलावों की पुष्टि Security event log entries (4670, SACL के साथ 4663)

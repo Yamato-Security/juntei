@@ -42,7 +42,7 @@ Software\Microsoft\Windows\Shell\BagMRU         (desktop and network items)
   時區。`auto-parse --timezone` 會保留這些欄位原樣；請依據來源系統的脈絡判讀它們。
 - **機碼的最後寫入時間**會在其 `MRUListEx` 被重新寫入時改變，也就是當其中某個項目被開啟並移到
   最前面時。因此，項目的值所在機碼的時間（`ParentKeyLastWrittenUTC`）**只有在該項目是該機碼中
-  最新的項目時**（`IsMostRecentInParent` 為 true、`MruPosition` 為 0），才是該項目最後一次被開啟的
+  最新的項目時**（`IsMostRecentInParent` 為 true、`MRU-Position` 為 0），才是該項目最後一次被開啟的
   時間。對其他項目而言，它是較晚的時間，也就是某個同層項目被開啟的時間。
 - 項目本身的機碼（`KeyLastWrittenUTC`）以相同方式標示其最新子項目被開啟的時間。
 
@@ -50,12 +50,12 @@ Software\Microsoft\Windows\Shell\BagMRU         (desktop and network items)
 
 - **不存在幾乎無法證明什麼。** Explorer 會在儲存資料夾的檢視時寫入 ShellBags；只被短暫瀏覽過，
   或以其他方式（命令列、指令碼、程式）開啟的資料夾，可能沒有 ShellBag。使用者也可能刪除這些機碼。
-- **NTFS 參照屬於資料夾**（`MftEntry`、`MftSequence`），為寫入該項目時的值。請在 `$MFT` 中查詢它，
+- **NTFS 參照屬於資料夾**（`MFT-Entry`、`MFT-Sequence`），為寫入該項目時的值。請在 `$MFT` 中查詢它，
   以確認相同的資料夾是否仍存在，或是否有其他檔案重複使用了該項目。
 - **卸除式磁碟機**以其磁碟機代號命名。該代號是磁碟機當時所使用的代號；請將其與 USB 及
   已掛載裝置的歷程比對，以找出裝置。
 - **名稱來自項目本身。** 之後被重新命名的資料夾在此處仍保留其舊名稱。根資料夾與已知資料夾的
-  命名方式與鑑識工具常用的名稱相同（`This PC`、`Quick Access`、`Downloads`）；`Guid` 提供其識別碼。
+  命名方式與鑑識工具常用的名稱相同（`This PC`、`Quick Access`、`Downloads`）；`GUID` 提供其識別碼。
 - **搜尋結果、媒體櫃與控制台頁面**是檢視，而非磁碟上的資料夾
   （`property_view`、`control_panel_item`、`control_panel_category`）。
 - **沒有任何剖析器認得的項目**會將其位元組保留在 `DataRaw` 中，`ItemType` 為 `unknown`，其類別
@@ -113,7 +113,7 @@ Shell 項目以 `parse-file lnk` 的 Shell 項目剖析器 ys-lnk-parser 解碼�
 
 ## 調查策略 { #investigation-strategy }
 
-1. 列出卸除式磁碟機（具有 Removable Drives `Guid` 的 `volume`）、網路位置、FTP 資料夾與
+1. 列出卸除式磁碟機（具有 Removable Drives `GUID` 的 `volume`）、網路位置、FTP 資料夾與
    可攜式裝置，以及其下的資料夾。
 2. 尋找值得關注的資料夾：使用者可寫入的資料整備位置（`Temp`、`ProgramData`、`Public`）、
    工具與壓縮檔資料夾、其他使用者的設定檔，以及已不存在的資料夾（請在 `$MFT` 中檢查 NTFS 參照）。
@@ -126,4 +126,4 @@ Shell 項目以 `parse-file lnk` 的 Shell 項目剖析器 ys-lnk-parser 解碼�
 - [libyal libfwsi：Windows Shell Item 格式](https://github.com/libyal/libfwsi/blob/main/documentation/Windows%20Shell%20Item%20format.asciidoc)
 - [libyal winreg-kb：Most recently used (BagMRU)](https://winreg-kb.readthedocs.io/en/latest/sources/explorer-keys/Most-recently-used.html)
 
-從 `ProfileList` 查詢 SID 時，需要一個唯一且語法有效的 SID。模稜兩可的設定檔資料夾對應，以及 `S-1-...bak` 之類的備份機碼，會讓 `UserSid` 維持未知。
+從 `ProfileList` 查詢 SID 時，需要一個唯一且語法有效的 SID。模稜兩可的設定檔資料夾對應，以及 `S-1-...bak` 之類的備份機碼，會讓 `UserSID` 維持未知。

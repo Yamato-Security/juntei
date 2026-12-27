@@ -68,21 +68,21 @@ satu berkas `JumpLists.json` atau `JumpLists.jsonl`; struktur record-nya tidak b
 | Kelompok field | Field dan interpretasi |
 |---|---|
 | Sumber | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: kontainer Jump List dan waktu sistem berkasnya. |
-| Aplikasi | `AppId`, `AppIdDescription`: AppID dari nama berkas dan pemetaan aplikasi yang dikenal. Jangan menyimpulkan identitas dari hash yang tidak dikenal. |
+| Aplikasi | `AppID`, `AppID-Description`: AppID dari nama berkas dan pemetaan aplikasi yang dikenal. Jangan menyimpulkan identitas dari hash yang tidak dikenal. |
 | Kontainer | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: struktur/versi DestList dan konteks header. |
 | Urutan | `MRU`, `EntryNumber`: posisi penggunaan terbaru dan pengenal entri/stream heksadesimal. |
 | Metadata penggunaan | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: siklus hidup/penggunaan/status pin DestList. Interpretasikan sesuai versi. |
-| Host/path | `Hostname`, `MacAddress`, `Path`, `DisplayPath`: lokasi target dan konteks pelacakan. Host/MAC bukan satu-satunya dasar atribusi. |
+| Host/path | `Hostname`, `MAC-Address`, `Path`, `DisplayPath`: lokasi target dan konteks pelacakan. Host/MAC bukan satu-satunya dasar atribusi. |
 | ID pelacakan | `FileBirthDroid`, `FileDroid`, `VolumeBirthDroid`, `VolumeDroid`: korelasikan target yang dipindahkan dan pelacakan LNK yang disematkan. |
 | Catatan | `Notes`: memberi tahu Anda tentang stream yang tidak terhubung, sisa data yang dipulihkan, atau konteks parser lainnya. |
-| LNK yang disematkan | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetIDAbsolutePath`, `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`, `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: interpretasikan seperti yang dijelaskan di [Pintasan LNK](lnk.md). |
+| LNK yang disematkan | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetID-AbsolutePath`, `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`, `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: interpretasikan seperti yang dijelaskan di [Pintasan LNK](lnk.md). |
 | LNK tambahan | `NetworkPath`, `Name`, `IconLocation`: field jaringan dan tampilan dari pintasan yang disematkan. |
 | Validasi | `Problems`: stream yang hilang, pemotongan, ketidaksesuaian hitungan, atau kerusakan tautan. |
 
 ## Field CSV CustomDestinations { #customdestinations-csv-fields }
 
-Keluaran kustom diawali dengan `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
-`AppIdDescription`, dan `EntryName` (nama kategori atau `Tasks`), diikuti oleh semua field LNK yang disematkan
+Keluaran kustom diawali dengan `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
+`AppID-Description`, dan `EntryName` (nama kategori atau `Tasks`), diikuti oleh semua field LNK yang disematkan
 yang tercantum di atas, lalu `Notes`, `NetworkPath`, `Name`, `IconLocation`, dan `Problems`.
 
 JSON/JSONL juga mempertahankan header DestList, score/checksum/property store per entri,

@@ -80,7 +80,11 @@ Copie o arquivo `-wal` com seu banco de dados, e faça isso antes que o navegado
   as demais evidências.
 - A ausência de linhas excluídas não significa que nada foi excluído: espaço zerado e um checkpoint não deixam nada para
   recuperar. Cookies excluídos ainda não são recuperados.
-- O conteúdo determina a família do navegador. Um caminho de perfil compatível especifica `Browser` como Chrome ou Firefox; um caminho conflitante não altera a família. Caso contrário, usa-se `Chromium-based`, `Firefox-based` ou `Safari` (`Unknown` se indeterminado). `User` e `Profile` vêm do caminho e podem ser perdidos ao copiar arquivos.
+- `Browser` vem primeiro do conteúdo do banco de dados: as tabelas distinguem um banco de dados baseado no Chromium de
+  um baseado no Firefox. Uma pasta de perfil da mesma família então dá o nome do navegador (Chrome, Edge, Firefox …);
+  uma pasta de outra família, como quando as evidências são copiadas para outro perfil, não o altera. Sem uma pasta de
+  navegador, o rótulo é `Chromium-based`, `Firefox-based` ou `Safari`; quando nem o conteúdo nem o caminho o indicam,
+  é `Unknown`. `User` e `Profile` vêm apenas do caminho e se perdem quando os arquivos são copiados para outro lugar.
 - Journals de rollback (`-journal`) não são lidos. O `WebCacheV01.dat` do Internet Explorer e do Edge legado é lido
   pelo `parse-ese webcache`: consulte [Internet Explorer e Edge legado](webcache.md).
 
@@ -186,7 +190,7 @@ Todas as tabelas começam com estes campos:
 | `Count` | Quantas vezes o valor foi inserido. |
 | `GUID` | O identificador da entrada no Firefox, que os registros de remoção citam. |
 | `Sources` | De onde o Firefox salvou a entrada, nas versões que guardam essa informação (separadas por uma barra vertical no CSV). |
-| `RowID` | ID da linha; vazio/null quando perdido na recuperação. Um zero realmente registrado permanece `0`. |
+| `RowID` | O ID de linha da entrada. Vazio quando um registro recuperado o perdeu. Um ID de linha zero continua `0`. |
 
 ## Análise automática { #automatic-parsing }
 

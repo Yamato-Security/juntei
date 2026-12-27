@@ -2,9 +2,9 @@
 
 ## SAM の内容 { #what-the-sam-contains }
 
-セキュリティ アカウント マネージャー (`SAM`) ハイブには、ローカル アカウント レコードが保存されます。 Juntei は、アカウント名、RID、プロファイル/コメント フィールド、アカウント制御フラグ、最終ログオン/パスワードのタイムスタンプ、カウンター、パスワードのヒント、Microsoft アカウントのリンク、プロファイル パス、および Windows がサインイン UI からアカウントを非表示にするかどうかをデコードします。
+セキュリティ アカウント マネージャー (`SAM`) ハイブには、ローカル アカウントのレコードが保存されています。Juntei は、アカウント名、RID、プロファイルやコメントのフィールド、アカウント制御フラグ、最終ログオンとパスワード変更のタイムスタンプ、カウンター、パスワードのヒント、Microsoft アカウントとのリンク、プロファイル パス、および Windows がサインイン画面でアカウントを非表示にしているかどうかをデコードします。
 
-これは、新しく作成されたローカル管理者、有効な休眠アカウント、パスワードの変更、非表示のアカウント、水平移動ステージング アカウントを見つけるのに役立ちます。
+新しく作成されたローカル管理者、有効になっている休眠アカウント、パスワードの変更、非表示のアカウント、横展開の足場として用意されたアカウントを見つけるのに役立ちます。
 
 <span class="evidence-strength">この証拠から判断できること:</span> ローカル SAM に、その状態のアカウントが記録されていました。これは完全な認証履歴ではなく、ドメインアカウントを記録するものでもありません。
 
@@ -16,18 +16,18 @@ C:\Windows\System32\config\SAM.LOG1
 C:\Windows\System32\config\SAM.LOG2
 ```
 
-十分な権限/raw アクセスを使用してハイブとログを収集します。ホスト ID は、コレクション内の対応する `SYSTEM` ハイブから強化できます。
+十分な権限、または raw アクセスでハイブとログを収集してください。収集データに対応する `SYSTEM` ハイブがあれば、そこからホストの情報を補えます。
 
 ## 分析時の注意点 { #analyst-cautions }
 
-- このコマンドは、Active Directory ドメイン ユーザーではなく、**local** アカウントを解析します。
+- このコマンドは、Active Directory のドメイン ユーザーではなく、**ローカル** アカウントを解析します。
 - Juntei は意図的にパスワード ハッシュを抽出しません。
-- RID 500 は、名前が変更されても組み込みの管理者アカウントです。名前だけでは不十分です。
+- RID 500 は、名前が変更されていても組み込みの Administrator アカウントです。名前だけでは判断できません。
 - `LastLogon` とカウンターはレジストリの状態であり、セッションごとの完全な監査証跡ではありません。
-- `HiddenFromLogonUI` は、サインイン画面からアカウントを非表示にします。アカウントは無効になりません。
-- 組み込みの `DefaultAccount` および `WDAGUtilityAccount` は合法的に非表示にすることができます。
-- 破損または欠落している `F` 値からの Null アカウント フラグを有効として解釈してはなりません。
-- `NamesKeyLastWrittenUTC` はアカウント名の登録コンテキストに近似しますが、保証された作成時間ではありません。
+- `HiddenFromLogonUI` は、アカウントをサインイン画面に表示しないようにするもので、アカウントを無効にするものではありません。
+- 組み込みの `DefaultAccount` と `WDAGUtilityAccount` は、正当な理由で非表示になっていることがあります。
+- `F` 値が破損または欠落しているためにアカウント フラグが null になっている場合、そのアカウントを有効と解釈しないでください。
+- `NamesKeyLastWrittenUTC` は、アカウント名が登録されたおおよその時期を示しますが、作成日時であるとは限りません。
 
 ## Juntei で解析する { #parse-with-juntei }
 
@@ -59,38 +59,38 @@ juntei parse-registry sam -d evidence/ -t jsonl \
 
 | フィールド | 解釈 |
 |---|---|
-| `Host`, `SourcePath` | ホスト コンテキストと正確な SAM ハイブ。 |
-| `RID` | 相対識別子。強力なアカウント ID ピボット。 500 はビルトイン管理者です。 |
-| `User` | 現在のローカルアカウント名。名前は変更できます。 RID で関連付けます。 |
-| `FullName`, `Comment`, `UserComment` | 説明文。攻撃者によって制御されており、レビューを偽装するのに役立ちます。 |
-| `AccountFlags` | 無効、ロックアウト、パスワード不要、通常アカウント、パスワード無期限などのデコードされた状態。 |
-| `AccountFlagsValue` | 検証用の生の数値フラグとサポートされていないビット。 |
-| `CountryCode`, `CodePage` | アカウントのロケール/コードページのメタデータ。通常、属性ではなく文脈が重要です。 |
-| `LastLogonUTC`, `LastLogonWholeSecondsUTC` | 完全な精度と整数秒間の互換性で、前回のログオン状態と同じ状態になります。完全な歴史ではありません。 |
-| `PasswordLastSetUTC` | パスワード変更時間を記録。予期しない最近/古い値を調査します。 |
-| `AccountExpirationUTC` | 有効期限が有限の場合に設定されます。 Null は、「設定しない」または「設定しない」ことを意味します。 |
-| `LastFailedLogonUTC` | 最後に記録された失敗したローカル ログオンは SAM 状態です。セキュリティ イベントを裏付けます。 |
-| `FailedLogonCount`, `LogonCount` | Windows 固有の更新動作を伴う累積/状態カウンター。正確なイベント数ではなく、コンテキストとして使用します。 |
-| `PasswordHint` | ユーザーが提供する機密性の高いヒント。パスワードのパターンが公開される可能性があります。適切に扱ってください。 |
-| `InternetUserName` | リンクされた Microsoft アカウント ID (存在する場合)。 |
-| `HiddenFromLogonUI` | UI 非表示状態。高い RID/予期しないカスタム アカウントを確認します。障害者という意味ではありません。 |
-| `HomeDirectory`, `HomeDrive`, `ProfilePath`, `LogonScript` | ローカルアカウント環境/ログオン構成。異常なスクリプト/UNC パスは永続性を示している可能性があります。 |
-| `KeyLastWrittenUTC` | RID アカウント キーの変更時間。フィールド固有ではなくキーレベル。 |
-| `NamesKeyLastWrittenUTC` | ユーザー名マッピングキーの変更時間。便利なアカウントのライフサイクルの概算。 |
-| `LastLogonFiletime`, `PasswordLastSetFiletime`, `AccountExpirationFiletime`, `LastFailedLogonFiletime` | 生の 64 ビット FILETIME 値は、検証および特別なセンチネル処理のために保持されます。 |
-| `TransactionLogStatus`, `LogsApplied` | レジストリの再生コンテキスト。 |
-| `Problems` | F/V/名前の不一致、エントリの欠落、オフセットの不正、またはデコードの損傷。 |
+| `Host`, `SourcePath` | ホストの情報と、読み取った SAM ハイブの正確なパス。 |
+| `RID` | 相対識別子。アカウントを特定する有力な手がかりです。500 は組み込みの Administrator です。 |
+| `User` | 現在のローカル アカウント名。名前は変更できるため、RID で関連付けてください。 |
+| `FullName`, `Comment`, `UserComment` | 説明のテキスト。攻撃者が自由に設定できる値で、なりすましの確認に役立ちます。 |
+| `AccountFlags` | 無効、ロックアウト、パスワード不要、通常のアカウント、パスワード無期限などの、デコードされた状態。 |
+| `AccountFlagsValue` | 元の数値のフラグ。検証や、デコードに対応していないビットの確認に使います。 |
+| `CountryCode`, `CodePage` | アカウントのロケールとコード ページのメタデータ。通常は参考情報であり、帰属の判断材料にはなりません。 |
+| `LastLogonUTC`, `LastLogonWholeSecondsUTC` | 同じ最終ログオンの状態を、完全な精度と、互換性のための秒単位で示したもの。完全な履歴ではありません。 |
+| `PasswordLastSetUTC` | 記録されたパスワード変更日時。予想外に新しい値や古い値は調査してください。 |
+| `AccountExpirationUTC` | 有効期限が設定されている場合のその日時。null は、無期限または未設定を意味する場合があります。 |
+| `LastFailedLogonUTC` | SAM の状態として記録された、最後のローカル ログオン失敗の日時。Security イベントで裏付けてください。 |
+| `FailedLogonCount`, `LogonCount` | Windows 固有の方法で更新される累積や状態のカウンター。正確なイベント数ではなく、参考情報として使用してください。 |
+| `PasswordHint` | ユーザーが入力した、機密性の高いヒント。パスワードの傾向がわかる場合があるため、適切に取り扱ってください。 |
+| `InternetUserName` | リンクされた Microsoft アカウントの ID (ある場合)。 |
+| `HiddenFromLogonUI` | サインイン画面で非表示になっているかどうか (JSON では `HiddenFromLogonUi`)。大きな RID や予想外の独自アカウントは確認してください。無効であることを意味するものではありません。 |
+| `HomeDirectory`, `HomeDrive`, `ProfilePath`, `LogonScript` | ローカル アカウントの環境とログオンの設定。普通でないスクリプトや UNC パスは、永続化を示している可能性があります。 |
+| `KeyLastWrittenUTC` | RID のアカウント キーの変更日時。キー単位の日時であり、特定のフィールドの変更日時ではありません。 |
+| `NamesKeyLastWrittenUTC` | ユーザー名の対応付けキーの変更日時。アカウントのライフサイクルのおおよその目安として役立ちます。 |
+| `LastLogonFiletime`, `PasswordLastSetFiletime`, `AccountExpirationFiletime`, `LastFailedLogonFiletime` | 元の 64 ビット FILETIME の値。検証と、特別な意味を持つ値 (センチネル値) の処理のために保持されます。 |
+| `TransactionLogStatus`, `LogsApplied` | レジストリのトランザクション ログ再生の状況。 |
+| `Problems` | F、V、Names の間の不一致、エントリの欠落、不正なオフセット、またはデコードを妨げる破損。 |
 
 ## 調査戦略 { #investigation-strategy }
 
-1. RID、名前、フラグ、プロファイル パス、および `NamesKeyLastWrittenUTC` をホスト ベースラインと比較します。
-2. 有効な RID 1000+ アカウント、パスワード不要、無期限、非表示、または最近変更されたアカウントを確認します。
-3. セキュリティ 4720/4722/4724/4732 イベント、ログオン イベント、プロファイル作成、およびリモート アクティビティと関連付けます。
-4. 収集前にアカウントが削除された場合は、レジストリの回復履歴を検索します。
-5. 正規のプロビジョニング/デフォルト アカウントと、攻撃者が作成した対話型アカウントを区別します。
+1. RID、名前、フラグ、プロファイル パス、`NamesKeyLastWrittenUTC` を、そのホストの通常の状態 (ベースライン) と比較します。
+2. RID が 1000 以上の有効なアカウント、パスワード不要のアカウント、パスワード無期限のアカウント、非表示のアカウント、最近変更されたアカウントを確認します。
+3. Security ログの 4720/4722/4724/4732 イベント、ログオン イベント、プロファイルの作成、リモートからの活動と関連付けます。
+4. 収集前にアカウントが削除されていた場合は、レジストリから復元できる過去の状態を調べます。
+5. 正規のプロビジョニングで作られたアカウントや既定のアカウントと、攻撃者が対話的に作成したアカウントを区別します。
 
-## さらに詳しい情報 { #further-details }
+## 詳細情報 { #further-details }
 
 - [Microsoft オープン仕様: SAM リモート プロトコル](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-samr/)
-- [ys-レジストリ-パーサー](https://github.com/Yamato-Security/ys-registry-parser)
+- [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)
 - [dissect.target SAM プラグイン](https://docs.dissect.tools/en/latest/projects/dissect.target/plugins/os/windows/sam.html)

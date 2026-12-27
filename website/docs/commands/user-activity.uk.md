@@ -1,21 +1,16 @@
 # Команди для ESE { #ese-commands }
 
-`parse-ese` обробляє бази даних Extensible Storage Engine. `SRUDB.dat` у SRUM — це база даних ESE;
-необов'язковий кущ реєстру SOFTWARE доповнює дані назвами облікових записів і мереж Wi-Fi. Бази даних
-журналювання доступу користувачів Windows Server (`Current.mdb`, `{GUID}.mdb` і `SystemIdentity.mdb`) — це
-також бази даних ESE, як і `WebCacheV01.dat`, де Internet Explorer і застарілий Edge зберігають свою історію,
-завантаження, файли cookie та кеш, `Windows.edb` — індекс Windows Search до Windows 11 21H2 (індекс SQLite у 22H2 і новіших читає
-[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)), і `qmgr.db` — черга завдань фонової інтелектуальної
-служби передачі (BITS) у Windows 10 і новіших.
-База даних Active Directory контролера домену, `ntds.dit`, — це теж база даних ESE.
-Базою даних ESE є й база даних центру сертифікації служб сертифікатів Active Directory —
-`<CA name>.edb` у `Windows\System32\CertLog`.
+`parse-ese` читає бази даних Extensible Storage Engine.
 
-База даних, скопійована з працюючої системи, зазвичай «брудна»: її найновіші зміни досі є лише в її
-журналах транзакцій. Кожна команда `parse-ese` за замовчуванням відтворює в пам’яті журнали, що лежать
-поруч із «брудною» базою даних, не змінюючи жодного файлу, і повідомляє, що саме відтворила;
-`--no-log-replay` читає базу даних такою, як вона є. [`ese-recover`](ese-recover.md) записує
-відновлену копію. Див. [Відтворення журналів ESE](ese-recover.md).
+- SRUM записує відомості про використання ресурсів у `SRUDB.dat`. Додатковий кущ SOFTWARE дає змогу визначити назви облікових записів і мереж Wi-Fi.
+- Windows Server зберігає журнали доступу користувачів у `Current.mdb`, `{GUID}.mdb` і `SystemIdentity.mdb`.
+- Internet Explorer і попередня версія Edge зберігають історію, завантаження, файли cookie й записи кешу в `WebCacheV01.dat`.
+- До Windows 11 21H2 включно служба Windows Search використовувала `Windows.edb`. Для індексів SQLite у версії 22H2 та новіших використовуйте [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search).
+- Починаючи з Windows 10, фонова служба інтелектуального передавання (BITS) зберігає чергу завдань у `qmgr.db`.
+- Контролери домену зберігають облікові записи та групи Active Directory у `ntds.dit`.
+- Центр сертифікації служб сертифікатів Active Directory зазвичай зберігає `<CA name>.edb` в папці `Windows\System32\CertLog`.
+
+Якщо базу даних скопійовано з активної системи, останні зміни можуть залишатися лише в журналах транзакцій. Кожна команда `parse-ese` за замовчуванням намагається відтворити їх у пам’яті. Якщо це неможливо, Juntei повідомляє причину та читає базу в тому стані, у якому її зібрано. Вихідні файли залишаються незмінними. Використовуйте `--no-log-replay`, щоб пропустити відтворення, або [`ese-recover`](ese-recover.md), щоб записати відновлену копію. Див. [Відтворення журналів ESE](ese-recover.md).
 
 ```text
 Version: 1.5.1 (Christmas Release)

@@ -149,7 +149,7 @@ Juntei 的 PascalCase 欄位標籤**。下列欄位是穩定／共通的輸出�
 
 ## 調查策略 { #investigation-strategy }
 
-1. 以 `EXE-Info`、`AppType` 與 `AppID` 識別程式；請勿將 `Id` 與 PID 混淆。
+1. 以 `EXE-Info`、`AppType` 與 `AppID` 識別程式；請勿將 `ID` 與 PID 混淆。
 2. 依程式、使用者、設定檔、介面與時間區間將網路資料列分組。
 3. 將傳送／接收的位元組數與正常基準線及其他主機進行比較。
 4. 將可疑的時間區間與 Prefetch、事件記錄、DNS／Proxy／防火牆資料以及檔案存取交叉比對。

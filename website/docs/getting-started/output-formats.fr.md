@@ -121,5 +121,7 @@ parseur n'a pas pu la résoudre. Ne remplacez pas toutes les valeurs vides par z
 
 ## Chronologie normalisée { #normalized-timeline }
 
-[`super-timeline`](../commands/super-timeline.md) crée un schéma d'événements CSV/JSONL commun, daté et relié aux sources, avec profil Timesketch.
-La sortie n'est pas triée par défaut ; `--sort` active le tri chronologique et la consolidation des doublons. Les exports natifs et `auto-parse -j` conservent leurs schémas.
+[`super-timeline`](../commands/super-timeline.md) crée un schéma d'événements CSV/JSONL commun, qui étiquette la signification
+de chaque horodatage et renvoie aux sources. La sortie n'est pas triée par défaut ; `--sort` active le tri chronologique et la
+consolidation des doublons. La commande propose aussi un profil d'importation Timesketch. Les exports natifs des parseurs et
+`auto-parse -j` conservent leurs schémas existants.

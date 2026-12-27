@@ -40,7 +40,7 @@
 - [**Sigma**](https://github.com/SigmaHQ/sigma)، الذي أنشأه Florian Roth وThomas Patzke ويصونه مجتمع SigmaHQ، هو صيغة القواعد التي يستخدمها `parse-file iis --sigma` و`auto-parse --sigma`. وتضم [قواعد IIS](https://github.com/Yamato-Security/iis-sigma-rules) المضمّنة، المشتركة مع Kumade، قواعد خوادم الويب من SigmaHQ وأعمالًا مقتبسة من BLuef0x27 وOffSeq وLars Ostmann وAxon Consulting Services. وتنسب [مصادر قواعد IIS](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md) كل قاعدة إلى مصدرها. ويقيّم هذه القواعد، بما فيها قواعد الارتباط، [الـ fork](https://github.com/Yamato-Security/sigma-rust) الذي تصونه Yamato Security من [**sigma-rust**](https://github.com/jopohl/sigma-rust) لـ Johannes Pohl.
 - تقرأ مكتبة [**evtx**](https://github.com/omerbenamram/evtx) لـ Omer Ben-Amram سجلات الأحداث التي تستند إليها أوقات التغيير في `persistence-hunter`، والسجلات الموجودة في الكتل التي يستعيدها `carve-evtx`.
 
-- أسهمت **مواصفة regf** وأداة **yarp** من Maxim Suhanov في بنى سجل Windows، وإعادة تشغيل سجلات
+- أسهمت **مواصفة regf** وأداة **yarp** من Maxim Suhanov في بنى سجل Windows، وإعادة تطبيق سجلات
   المعاملات، واستعادة السجلات المحذوفة؛ وكانت أداته **dfir_ntfs** المرجع لسجلات INDX واستخراج
   البيانات من المساحة الراكدة (slack) في الفهارس.
 - تُعد أداة **INDXRipper** من Harel Segev مرجعًا إضافيًا لاستخراج أسماء الملفات من المساحة الراكدة في الفهارس.

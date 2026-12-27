@@ -38,7 +38,7 @@ menus और file types के लिए cache किया, programs नही�
 
 - **Profile का owner ज़रूरी नहीं कि process का account हो।** किसी अन्य account से शुरू किया गया
   program इस उपयोगकर्ता के session में window दिखा सकता है और इस उपयोगकर्ता के cache में metadata छोड़ सकता है।
-  `User` और `UserSid` hive के owner की पहचान करते हैं, process के security context की नहीं।
+  `User` और `UserSID` hive के owner की पहचान करते हैं, process के security context की नहीं।
 - **प्रति program कोई समय नहीं।** `KeyLastWrittenUTC` key का last write है: उसके किसी भी program में हुआ
   सबसे हालिया बदलाव, न कि कोई विशेष program कब चला। Prefetch, BAM, UserAssist और event logs
   समय देते हैं।

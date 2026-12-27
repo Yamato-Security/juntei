@@ -164,7 +164,7 @@ ungültigen Bytes gelesen, und `Problems` vermerkt dies.
 | `Time` | Die Zeit des Ereignisses: UTC (RFC 3339, endet auf `Z`), wenn das Tool UTC oder einen Offset schreibt, eine Ortszeit ohne Offset, wenn es keines von beiden schreibt, oder leer, wenn kein vollständiges Datum (`SPLog.txt` von Splashtop) oder überhaupt keine Zeit (`user.config` von ScreenConnect) vorliegt oder sich Tag und Monat nicht unterscheiden lassen (Atera). Die Genauigkeit ist die geschriebene. |
 | `EndTime` | Das Ende der Verbindung, bei den Verbindungslisten von TeamViewer (UTC). |
 | `TimeWritten` | Datum und Uhrzeit genau so, wie das Protokoll sie schreibt. |
-| `TimeZone` | Wie `Time` gebildet wurde: `UTC`, ein geschriebener Offset wie `+09:00`, `Local` oder `Local (no year)`. Bei ungültigem UTC-Versatz bleibt `Time` leer. Siehe `Problems`. |
+| `TimeZone` | Wie `Time` gebildet wurde: `UTC`, ein geschriebener Offset wie `+09:00`, `Local` oder `Local (no year)`. Ein ungültiger Offset lässt `Time` leer. Siehe `Problems`. |
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` oder `ScreenConnect`. |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting` oder `Line` mit `--all-lines`. |
 | `Direction` | `Incoming` oder `Outgoing`, aus Sicht der Seite, die das Protokoll geschrieben hat, sofern das Protokoll es angibt. |

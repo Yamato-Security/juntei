@@ -72,8 +72,8 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
   | jq 'select(.Value | test("powershell|cmd|mshta"; "i"))'
 ```
 
-Ringkasan mencantumkan entri per daftar dan entri yang memiliki tanggal terakhir (alamat yang diketik, serta entri terbaru
-dari setiap daftar), diurutkan dari yang terbaru.
+Ringkasan menampilkan jumlah entri setiap daftar, lalu entri dengan tanggal paling akhir (alamat yang diketik, serta
+entri terbaru dari setiap daftar), diurutkan dari yang terbaru.
 
 ## Field keluaran { #output-fields }
 

@@ -50,7 +50,7 @@ Otomasyon için `-q`, terminal renk kodları uygun olmadığında `-K` kullanın
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## Büyük/küçük harf ve yollar { #case-and-paths }
+## Yolları tırnak içine alma { #case-and-paths }
 
 Boşluk, `$`, kabuk meta karakterleri veya ters eğik çizgi içeren Windows yollarını kabuğunuzun gerektirdiği
 şekilde tırnak içine alın. Bash benzeri kabuklarda tek tırnak, `$MFT` ve `$J` ifadelerinin değişkene

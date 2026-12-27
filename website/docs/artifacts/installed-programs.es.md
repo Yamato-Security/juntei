@@ -42,8 +42,7 @@ el `ProfileList` de `SOFTWARE` proporciona el SID de cada usuario.
   hora local; algunos instaladores no la escriben y otros utilizan otro formato (se conserva tal como está escrito en
   `InstallDateRaw`). Una actualización puede reescribir la entrada sin cambiar la fecha, o cambiar la fecha
   sin que el programa cambie mucho: compare `InstallDate` con `KeyLastWrittenUTC`.
-- **Software desinstalado.** Un programa eliminado correctamente pierde sus claves. Utilice `parse-registry read
-  --recover-deleted` para las claves `Uninstall` eliminadas, y Amcache, Prefetch y la `$MFT` para los rastros
+- **Software desinstalado.** Un programa eliminado correctamente pierde sus claves. Utilice `parse-registry read --recover-deleted` para las claves `Uninstall` eliminadas, y Amcache, Prefetch y la `$MFT` para los rastros
   que hayan quedado.
 - **Registros por usuario.** Las entradas de `NTUSER.DAT` identifican software registrado para un perfil.
   Ese ámbito no establece quién ejecutó el instalador ni si se utilizaron derechos de administrador.
@@ -58,7 +57,7 @@ el `ProfileList` de `SOFTWARE` proporciona el SID de cada usuario.
 - **Editor.** Son metadatos del Registro proporcionados por el instalador, no información de firma
   verificada.
 - **Arquitectura.** `Wow6432Node` contiene programas de 32 bits en Windows de 64 bits (`Architecture` `x86`,
-  `Wow64` `True`); las demás entradas son de la arquitectura propia del sistema (vacío). La
+  `WOW64` `True`); las demás entradas son de la arquitectura propia del sistema (vacío). La
   arquitectura de un paquete es la suya propia (`x64`, `neutral`, …).
 - **WSL.** `Version` es la versión de WSL según los `Flags` de la distribución (`0x8`: se ejecuta en la
   máquina virtual de WSL 2). El propio valor `Version` de la distribución (en `Details`) es la versión de su sistema de archivos,

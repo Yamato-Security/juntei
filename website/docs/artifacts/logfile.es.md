@@ -46,8 +46,8 @@ evidencia de que nunca ocurriera.
 - Los LSN (números de secuencia del registro) ordenan los registros **dentro del registro de un volumen**. No son horas de reloj
   y no deben compararse entre hosts ni volúmenes. Los registros de pasadas anteriores del búfer circular
   pueden sobrevivir junto a la actividad más reciente.
-- Las ranuras de la tabla de transacciones se reutilizan. Agrupe con `TransactionFirstLsn`, `TransactionId`, la identidad
-  del cliente y el origen, en lugar de solo con `TransactionId`. Las cadenas pueden apuntar fuera de los datos conservados.
+- Las ranuras de la tabla de transacciones se reutilizan. Agrupe con `TransactionFirstLSN`, `TransactionID`, la identidad
+  del cliente y el origen, en lugar de solo con `TransactionID`. Las cadenas pueden apuntar fuera de los datos conservados.
 - Las referencias de archivo contienen un número de entrada **y un número de secuencia**. De lo contrario, la reutilización de una entrada de la MFT puede
   hacer que archivos no relacionados parezcan el mismo archivo.
 - Las rutas proporcionadas por `$MFT` describen el **estado de la MFT recopilada**, no una ruta histórica
@@ -100,7 +100,7 @@ Se mantiene en memoria un registro completo y sus registros analizados a la vez.
 memoria y trabajo. `--raw-data` puede aumentar mucho el tamaño de la salida. En `auto-parse`, utilice `-T` para
 limitar los procesos de análisis simultáneos en un equipo con memoria limitada.
 
-Si no se puede leer una MFT adyacente, Juntei muestra una advertencia y exporta el registro sin rutas; `MftSource`
+Si no se puede leer una MFT adyacente, Juntei muestra una advertencia y exporta el registro sin rutas; `MFT-Source`
 permanece entonces nulo. Este fallo de enriquecimiento no descarta las evidencias principales legibles.
 Los emparejamientos con la MFT ausentes o ambiguos también generan una advertencia y un recuento `Logs without a matching MFT`
 en el resumen; no cuentan como fallos de análisis.
@@ -181,7 +181,7 @@ Cada objeto de nombre de archivo incluye las referencias del archivo y del eleme
 `Size`, `AllocatedSize`, `Attr` y `ReparseValue`. `NameEscaped` identifica el UTF-16 no válido
 representado con secuencias de escape. Un valor de reanálisis puede ser una etiqueta de reanálisis o el tamaño de los atributos extendidos.
 
-Los objetos de marca de tiempo conservan tanto `Utc` como el entero `Filetime`; un valor centinela o no válido puede
+Los objetos de marca de tiempo conservan tanto `UTC` como el entero `Filetime`; un valor centinela o no válido puede
 tener una representación UTC nula y conservar su entero original. `RedoTimes` y `UndoTimes`
 contienen `Created`, `Modified`, `Changed` y `Accessed`; los valores de los miembros ausentes son nulos.
 
@@ -208,7 +208,7 @@ Por ejemplo, para buscar todos los registros que contienen un nombre de archivo 
 ```bash
 jq 'select(any(.RedoFileNames[]?, .UndoFileNames[]?;
   .Name | endswith(".encrypted"))) |
-  {Lsn, TransactionId, TransactionFirstLsn, RedoOperation, UndoOperation,
+  {LSN, TransactionID, TransactionFirstLSN, RedoOperation, UndoOperation,
    RedoFileNames, UndoFileNames}' logfile.jsonl
 ```
 

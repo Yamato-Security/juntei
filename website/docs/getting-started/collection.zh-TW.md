@@ -2,9 +2,9 @@
 
 Juntei 剖析已從 Windows 收集的檔案。請使用可信任的擷取工具，並盡可能保留原始中繼資料。
 
-[auto-parse --vhdx](../commands/auto-parse.md#vhdx-disk-images): Linux / macOS / Windows.
+[auto-parse --vhdx](../commands/auto-parse.md#vhdx-disk-images)：Linux、macOS、Windows。
 
-[auto-parse --e01](../commands/auto-parse.md#e01-and-ex01-disk-images): Linux / macOS / Windows.
+[auto-parse --e01](../commands/auto-parse.md#e01-and-ex01-disk-images)：Linux、macOS、Windows。
 
 ## 常見位置 { #common-locations }
 
@@ -36,35 +36,37 @@ Juntei 剖析已從 Windows 收集的檔案。請使用可信任的擷取工具�
 
 ## 必須一併收集的檔案 { #files-that-must-travel-together }
 
+針對下列 ESE 資料庫，Juntei 預設會嘗試在記憶體中重播交易記錄。請一併收集每個資料庫對應的完整記錄序列和檢查點檔案。如果無法重播，Juntei 會說明原因並讀取原始資料庫。請先檢查重播狀態，再判斷是否包含最新的變更。
+
 - 收集登錄區時，請一併收集相鄰的 `.LOG`、`.LOG1` 與 `.LOG2` 檔案。當登錄區處於 dirty 狀態時，
   Juntei 可在登錄檔命令與 ShimCache 中重播這些記錄檔。
-- 請以一致的方式收集 SRUM 的 `SRUDB.dat`。Juntei 目前會回報 dirty 的 ESE 資料庫，但
-  不會重播 `SRU*.log`；僅存在於這些記錄檔中的記錄將無法取得。
+- 收集 SRUM 的 `SRUDB.dat` 時，請一併收集其旁的 `SRU*.log` 交易記錄檔與 `SRU.chk`。資料庫處於 dirty
+  狀態時，Juntei 會在記憶體中重播這些記錄檔；缺少這些檔案時，僅存在於記錄檔中的記錄將無法取得。
 - 可能的話，請將 `$MFT` 與 `$Extend/$J` 一併收集。USN 記錄儲存的是父檔案參照，
   而非完整路徑；MFT 可改善路徑解析。
 - 請在盡可能接近的時間點，將 `$LogFile` 與同一磁碟區的 `$MFT` 一併收集。`$LogFile` 循環覆寫的速度很快；
   較晚收集可能會完全失去先前的 redo/undo 記錄。
 - 收集 SRUM 時請一併收集對應的 `SOFTWARE` 登錄區，以解析帳戶與 Wi-Fi 設定檔名稱。
 - 請收集完整的使用者存取記錄 `Sum` 目錄：`SystemIdentity.mdb` 提供角色名稱，並列出各年度的
-  `{GUID}.mdb` 資料庫。Juntei 同樣不會重播其 `Svc*.log` 交易記錄檔。
+  `{GUID}.mdb` 資料庫。與 SRUM 相同，Juntei 會重播 dirty 資料庫旁的 `Svc*.log` 交易記錄檔與 `Svc.chk`。
 - 收集瀏覽器資料庫時，請一併收集其旁的 `-wal` 檔案（`places.sqlite-wal`、
   `cookies.sqlite-wal`）：最新的變更，以及用來復原已刪除項目的舊版頁面，只會保留到瀏覽器執行
   檢查點為止。
 - 請將 `ActivitiesCache.db` 連同其旁的 `ActivitiesCache.db-wal` 檔案一併收集。服務會將最新的活動保存在
   `-wal` 檔案中；在 Windows 11 上，資料庫檔案可能只是一個空白頁面，而所有資料表都位於該檔案中。
 - 請收集整個 `WebCache` 資料夾：使用者登入期間，Windows 會持續開啟 `WebCacheV01.dat`，而其最新的
-  變更只存在於 `V01*.log` 交易記錄檔中，Juntei 不會重播這些記錄檔。
+  變更只存在於 `V01*.log` 交易記錄檔中，Juntei 會在記憶體中重播這些記錄檔。
 - 請從映像、磁碟區陰影複製，或在停止 `WSearch` 服務之後，收集 Windows Search 的整個 `Applications\Windows`
   資料夾：服務執行期間 `Windows.edb` 處於開啟狀態，而其最新的變更只存在於 `MSS*.log` 交易記錄檔中，
-  Juntei 不會重播這些記錄檔。在 Windows 11 22H2 及之後的版本中，`Windows.db` 與 `Windows-gather.db` 最新的
+  Juntei 會在記憶體中重播這些記錄檔。在 Windows 11 22H2 及之後的版本中，`Windows.db` 與 `Windows-gather.db` 最新的
   變更位於其 `-wal` 檔案中，Juntei 會讀取這些檔案：請一併收集。
 - 請在 Outlook 關閉時收集其 OST 與 PST 檔案，或從磁碟映像或磁碟區陰影複製中收集：Outlook 執行
   期間會持續開啟這些檔案。也請在預設資料夾之外尋找 PST：使用者會將封存檔移到其他資料夾、磁碟機與
   檔案共用。
 - 請收集完整的 Defender `Quarantine` 樹狀結構，以便比對 Entries、ResourceData 與 Resources。
 - 請在同一時間點收集網域控制站的整個 NTDS 資料夾（`ntds.dit`、每一個 `edb*.log` 與 `edb.chk`），
-  並從同一台網域控制站收集 SYSVOL。資料庫最新的變更可能只存在於記錄檔中，Juntei 會搜尋這些記錄檔，
-  但不會重播：請參閱 [dirty 資料庫](../commands/gpo-analysis.md#a-dirty-database)。
+  並從同一台網域控制站收集 SYSVOL。資料庫最新的變更可能只存在於記錄檔中，Juntei 會在記憶體中
+  重播這些記錄檔：請參閱 [dirty 資料庫](../commands/gpo-analysis.md#a-dirty-database)。
 
 ## 執行中系統的注意事項 { #live-system-cautions }
 

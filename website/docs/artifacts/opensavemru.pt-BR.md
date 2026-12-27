@@ -114,7 +114,7 @@ recente de cada hive (a primeira entrada de `*`).
    rede, e arquivos com nomes que sugiram credenciais ou exportações.
 3. Use `LastVisitedPidlMRU` para vincular um programa à pasta que ele usou por último, e `CIDSizeMRU` e
    `FirstFolder` para identificar os programas que chegaram a usar as caixas de diálogo.
-4. Correlacione os caminhos e o `MftEntry` com o `$MFT`, o Diário USN, arquivos LNK, Jump Lists,
+4. Correlacione os caminhos e o `MFT-Entry` com o `$MFT`, o Diário USN, arquivos LNK, Jump Lists,
    ShellBags e RecentDocs.
 
 ## Mais detalhes { #further-details }

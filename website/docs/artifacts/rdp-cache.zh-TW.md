@@ -22,6 +22,7 @@ Windows 10 及更新版本還會在 `.bin` 檔案旁留下一個空的 `bcache24
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
+
 `HKCU\Software\Microsoft\Terminal Server Client` 的 `BitmapPersistCacheLocation` 值可以變更快取的
 位置。請收集每個設定檔的整個 `Cache` 資料夾，也要從磁碟區陰影複製中收集：快取檔案的較舊副本可能保有
 目前檔案已不再保留的圖塊。
@@ -61,11 +62,13 @@ Output:
       --collage-only        With --extract, save only the collages
       --collage-width <N>   Tiles per collage row (default 64)
 ```
+
 ```bash
 juntei parse-file rdp-cache -d evidence/ -o rdp-cache.csv --extract rdp-cache/
 juntei parse-file rdp-cache -f Cache0000.bin --extract rdp-cache/ --collage-only
 juntei parse-file rdp-cache -d evidence/ -t jsonl | jq 'select(.SingleColor == false)'
 ```
+
 使用 `-d` 時，Juntei 會讀取名稱為 `Cache` 加上數字與 `.bin`，以及 `bcache` 加上數字與 `.bmc` 的檔案。
 開頭不是 `RDP8bmp` 簽章的 `Cache????.bin` 檔案屬於其他程式：會計入摘要並略過。使用 `-f` 時，無論檔名
 為何，Juntei 都會讀取該檔案。
@@ -93,15 +96,15 @@ juntei parse-file rdp-cache -d evidence/ -t jsonl | jq 'select(.SingleColor == f
 | `SourceFile` | 快取檔案。 |
 | `User` | 依路徑判斷，快取檔案所在設定檔資料夾的使用者。 |
 | `TileIndex` | 圖塊在檔案中的編號，從 0 起算，與其影像名稱中的編號相同。 |
-| `Width`, `Height` | 圖塊的大小，以像素為單位。 |
+| `Width`、`Height` | 圖塊的大小，以像素為單位。 |
 | `SingleColor` | 圖塊的每個像素都是相同色彩時為 `true`。 |
 | `TileImage` | 使用 `--extract` 時：圖塊的 BMP 檔案。 |
 | `Collage` | 使用 `--extract` 時：快取檔案的拼貼圖。 |
 | `RemnantImage` | `.bmc` 且使用 `--extract` 時：殘留在槽位中的較早圖塊尾端。 |
 | `Key` | 圖塊在遠端桌面通訊協定中的 64 位元金鑰，以十六進位表示。 |
-| `Format`, `FormatVersion` | `bin` 與其簽章之後的版本（Windows 10 及更新版本為 6），或 `bmc`。 |
+| `Format`、`FormatVersion` | `bin` 與其簽章之後的版本（Windows 10 及更新版本為 6），或 `bmc`。 |
 | `BitsPerPixel` | `.bin` 為 32；`.bmc` 為 8、16、24 或 32。 |
-| `Compressed`, `Flags` | `.bmc`：圖塊是否經過壓縮，以及其標頭的旗標。 |
+| `Compressed`、`Flags` | `.bmc`：圖塊是否經過壓縮，以及其標頭的旗標。 |
 | `Offset` | 圖塊標頭在檔案中的起始位置。 |
 | `Problems` | 損毀情形：檔案在圖塊中途結束、任何圖塊都不可能有的圖塊標頭、與圖塊大小不符的資料、無法解壓縮的壓縮資料、無法儲存的影像。 |
 

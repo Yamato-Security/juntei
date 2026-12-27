@@ -50,7 +50,7 @@ Gunakan `-q` untuk otomatisasi dan `-K` bila kode warna terminal tidak sesuai:
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## Huruf besar/kecil dan path { #case-and-paths }
+## Memberi tanda kutip pada path { #case-and-paths }
 
 Beri tanda kutip pada path Windows yang mengandung spasi, `$`, metakarakter shell, atau backslash sesuai kebutuhan
 shell Anda. Pada shell mirip Bash, tanda kutip tunggal mencegah `$MFT` dan `$J` menjadi variabel:

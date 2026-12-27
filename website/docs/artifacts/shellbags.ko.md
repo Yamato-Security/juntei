@@ -44,7 +44,7 @@ Software\Microsoft\Windows\Shell\BagMRU         (desktop and network items)
   컨텍스트와 함께 해석하십시오.
 - **키의 마지막 쓰기 시간**은 `MRUListEx`가 다시 기록될 때, 즉 그 항목 중 하나가 열려 맨 앞으로 이동할 때
   바뀝니다. 따라서 항목의 값이 들어 있는 키의 시간(`ParentKeyLastWrittenUTC`)은 **해당 항목이 그 키에서 가장
-  최근 항목인 경우에만**(`IsMostRecentInParent` true, `MruPosition` 0) 그 항목이 마지막으로 열린 시간입니다.
+  최근 항목인 경우에만**(`IsMostRecentInParent` true, `MRU-Position` 0) 그 항목이 마지막으로 열린 시간입니다.
   나머지 항목에 대해서는 형제 항목이 열린 더 나중의 시간입니다.
 - 항목 자체의 키(`KeyLastWrittenUTC`)는 같은 방식으로 가장 최근 하위 항목이 열린 날짜를 나타냅니다.
 
@@ -53,13 +53,13 @@ Software\Microsoft\Windows\Shell\BagMRU         (desktop and network items)
 - **부재는 거의 아무것도 증명하지 않습니다.** Explorer는 폴더의 보기가 저장될 때 ShellBags를 기록합니다.
   잠깐만 본 폴더나 다른 방법(명령줄, 스크립트, 프로그램)으로 연 폴더에는 ShellBag이 없을 수 있습니다.
   사용자가 키를 삭제할 수도 있습니다.
-- **NTFS 참조는 항목이 기록된 시점의 폴더 참조입니다**(`MftEntry`, `MftSequence`). `$MFT`에서 조회하여 같은
+- **NTFS 참조는 항목이 기록된 시점의 폴더 참조입니다**(`MFT-Entry`, `MFT-Sequence`). `$MFT`에서 조회하여 같은
   폴더가 여전히 존재하는지, 또는 다른 파일이 해당 엔트리를 재사용했는지 확인하십시오.
 - **이동식 드라이브**는 드라이브 문자로 이름이 지정됩니다. 그 문자는 당시 드라이브가 가졌던 문자이므로, USB
   및 마운트된 장치 기록과 대조하여 장치를 확인하십시오.
 - **이름은 항목에서 가져옵니다.** 나중에 이름이 바뀐 폴더도 여기에는 이전 이름이 남습니다. 루트 폴더와 알려진
   폴더는 포렌식 도구에서 일반적으로 사용하는 이름(`This PC`, `Quick Access`, `Downloads`)으로 표시되며,
-  `Guid`가 그 식별자를 제공합니다.
+  `GUID`가 그 식별자를 제공합니다.
 - **검색 결과, 라이브러리 및 제어판 페이지**는 디스크상의 폴더가 아니라 보기입니다(`property_view`,
   `control_panel_item`, `control_panel_category`).
 - **어떤 파서도 알지 못하는 항목**은 `ItemType` `unknown`과 함께 바이트를 `DataRaw`에 보존하고, 클래스
@@ -118,7 +118,7 @@ juntei parse-registry shell-bags -f UsrClass.dat -t jsonl \
 
 ## 조사 전략 { #investigation-strategy }
 
-1. 이동식 드라이브(Removable Drives `Guid`를 가진 `volume`), 네트워크 위치, FTP 폴더, 휴대용 장치와 그 아래의
+1. 이동식 드라이브(Removable Drives `GUID`를 가진 `volume`), 네트워크 위치, FTP 폴더, 휴대용 장치와 그 아래의
    폴더를 나열하십시오.
 2. 관심 있는 폴더를 찾으십시오. 사용자가 쓰기 가능한 스테이징 위치(`Temp`, `ProgramData`, `Public`), 도구 및
    압축 파일 폴더, 다른 사용자의 프로필, 그리고 더 이상 존재하지 않는 폴더(`$MFT`에서 NTFS 참조 확인)가
@@ -133,4 +133,4 @@ juntei parse-registry shell-bags -f UsrClass.dat -t jsonl \
 - [libyal winreg-kb: Most recently used (BagMRU)](https://winreg-kb.readthedocs.io/en/latest/sources/explorer-keys/Most-recently-used.html)
 
 `ProfileList`에서 SID를 조회하려면 고유하고 구문적으로 유효한 SID가 하나 있어야 합니다. 모호한 프로필 폴더
-매핑과 `S-1-...bak` 같은 백업 키가 있으면 `UserSid`는 알 수 없는 상태로 남습니다.
+매핑과 `S-1-...bak` 같은 백업 키가 있으면 `UserSID`는 알 수 없는 상태로 남습니다.

@@ -82,7 +82,7 @@ Con `-f`, lee el archivo sea cual sea su nombre.
 JSON y JSONL tienen los mismos campos, con los números y los booleanos tipados, `null` para los valores que un
 registro no tiene y `Problems` como lista.
 
-Si no se puede listar el directorio o el nombre del contenido es ambiguo, `RecycledFileFound` es desconocido (celda CSV vacía o JSON `null`); la causa figura en `Problems`. La salida no puede sobrescribir contenido reciclado, ni mediante enlaces físicos, ni escribirse dentro de una carpeta reciclada. Si no se puede leer ningún índice, se conservan los resultados existentes.
+Si no se puede listar el directorio o el nombre del contenido es ambiguo, `RecycledFileFound` es desconocido (celda CSV vacía o JSON `null`); la causa figura en `Problems`. La salida no puede sobrescribir contenido reciclado, ni mediante vínculos físicos, ni escribirse dentro de una carpeta reciclada. Si no se puede leer ningún índice, se conservan los resultados existentes.
 
 ## Análisis automático { #automatic-parsing }
 

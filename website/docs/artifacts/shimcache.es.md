@@ -1,6 +1,6 @@
 # ShimCache (AppCompatCache) { #shimcache-appcompatcache }
 
-Juntei conserva los registros, los metadatos y los diagnósticos de análisis. Las reglas de detección de cada analizador se evalúan en Juntei Pro. Persistence Hunter conserva sus comprobaciones y perfiles de política existentes.
+Juntei conserva los registros de los artefactos, sus metadatos y los diagnósticos del análisis. Las reglas de detección propias de cada analizador se evalúan en Juntei Pro. Persistence Hunter sigue disponible con sus comprobaciones y perfiles de política existentes.
 
 ## Qué es ShimCache { #what-shimcache-is }
 
@@ -39,7 +39,6 @@ Recopile `SYSTEM`, `SYSTEM.LOG1` y `SYSTEM.LOG2`. Juntei lee todos los conjuntos
 - El orden es útil, pero no constituye una cronología precisa universal; se producen duplicados entre conjuntos de controles y el espacio residual.
 - Las entradas `FromSlack` se recuperaron fuera de la caché activa y requieren una precaución adicional.
 - Un `SYSTEM` inconsistente sin registros de transacciones utilizables puede omitir registros actuales. Lea el resumen de la recuperación.
-- Los hallazgos indican patrones sospechosos de nombres o rutas, no veredictos de malware.
 
 ## Análisis con Juntei { #parse-with-juntei }
 
@@ -85,13 +84,13 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `IsCurrent` | Si el conjunto de controles de esta entrada coincide con `SYSTEM\Select\Current`; vacío si no se conoce con seguridad. |
 | `SelectCurrent`, `SelectDefault`, `SelectLastKnownGood`, `SelectFailed` | Números de conjunto de controles sin procesar de `SYSTEM\Select`, para el contexto y el análisis de la recuperación. |
 
-Además, JSON/JSONL conserva los datos de las entradas, las etiquetas, los subregistros de aplicaciones empaquetadas, los hallazgos estructurados,
+Además, JSON/JSONL conserva los datos de las entradas, las etiquetas, los subregistros de aplicaciones empaquetadas,
 los problemas de la caché y los detalles de la recuperación.
 
 ## Estrategia de investigación { #investigation-strategy }
 
 1. Dé preferencia al conjunto de controles actual, pero conserve los demás conjuntos y el espacio residual como evidencia histórica.
-2. Busque en las rutas y los hallazgos; no utilice `LastModifiedTimeUTC` como hora de ejecución.
+2. Busque en las rutas. No utilice `LastModifiedTimeUTC` como hora de ejecución.
 3. Cuando `Executed == Yes`, corrobórelo con Prefetch, SRUM, los registros de eventos u otros rastros de ejecución.
 4. Empareje las rutas con `$MFT`/USN para determinar la creación, la eliminación y el historial de metadatos.
 5. Indique si se reprodujeron los registros de transacciones y si es posible que la caché activa no se hubiera volcado.

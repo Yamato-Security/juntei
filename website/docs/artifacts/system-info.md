@@ -53,7 +53,7 @@ Collect the four hives with their transaction logs. Any of them alone gives what
 - **Registry times are UTC; the time zone is for everything else.** Key times, FILETIMEs and most
   event times are UTC. Text logs, some application logs, and dates written into names or strings
   (such as `Source OS (Updated on …)`) may be local. `Bias` is the minutes from local standard
-  time to UTC (`UTC = local + Bias`). `UtcOffset` and `DaylightUtcOffset` give the two offsets,
+  time to UTC (`UTC = local + Bias`). `UTC-Offset` and `DaylightUTC-Offset` give the two offsets,
   and `TimeZoneDescription` says when daylight time begins and ends.
 - **The time zone can change.** `TimeZoneLastWrittenUTC` is the key's last write. Windows also
   rewrites the key on its own when it updates `ActiveTimeBias` (the offset in force then), so a
@@ -79,9 +79,9 @@ Collect the four hives with their transaction logs. Any of them alone gives what
 - **Profiles:** `ProfileList` lists every user (and service) that has had a profile on the
   system, deleted accounts included until their profile is removed. Windows 10 and later write
   `LocalProfileLoadTime` and `LocalProfileUnloadTime`: about the last sign-in and sign-out.
-- **SIDs:** local accounts are `MachineSid-<RID>`, domain accounts `DomainSid-<RID>`.
-  `MachineSid` comes from the `SAM` (else from `SECURITY`'s `PolAcDmS`). The two should match;
-  when they don't, `Problems` says so, as hives of different systems would. `DomainSid` is empty
+- **SIDs:** local accounts are `MachineSID-<RID>`, domain accounts `DomainSID-<RID>`.
+  `MachineSID` comes from the `SAM` (else from `SECURITY`'s `PolAcDmS`). The two should match;
+  when they don't, `Problems` says so, as hives of different systems would. `DomainSID` is empty
   in a workgroup.
 - **One directory, one system.** With `-d`, the hives in one directory are one system's.
   `RegBack` copies and a second hive of the same kind (`SYSTEM.old`) are records of their own.
@@ -145,13 +145,13 @@ found.
 
 ## Investigation strategy
 
-1. Read the time zone first: note `UtcOffset`, the daylight saving dates, and whether the zone was
+1. Read the time zone first: note `UTC-Offset`, the daylight saving dates, and whether the zone was
    changed recently. Convert local-time logs with it.
 2. Note the version, build and install date. Check `PreviousVersions` for upgrades, and compare
    the install date with the oldest file system and event log times.
 3. Note `LastShutdownUTC`: activity after it with no new shutdown time suggests a crash, a power
    loss or a live collection.
-4. Use `MachineSid` and `DomainSid` to tell local from domain accounts in SIDs elsewhere (BAM,
+4. Use `MachineSID` and `DomainSID` to tell local from domain accounts in SIDs elsewhere (BAM,
    `ProfileList`, event logs), and the profiles' load and unload times for the last sign-ins.
 5. Correlate the computer and domain names with event logs, and with `CompNameLastWrittenUTC`
    and `PrimaryDomainLastWrittenUTC` for renames and domain joins.

@@ -131,7 +131,7 @@ identidade do hive; uma cópia dentro do diretório temporário de um usuário n
 A unidade de sistema original registrada no SOFTWARE é mapeada para o volume de sistema capturado, de modo que montar
 um volume `C:` original sob um rótulo de unidade de evidência diferente não descarta os metadados da carga útil.
 
-O `auto-parse` também executa o hunter e salva `persistence/PersistenceHunter.csv` (ou `.json`/`.jsonl`)
+O `auto-parse` também executa o hunter e salva `Persistence/PersistenceHunter.csv` (ou `.json`/`.jsonl`)
 dentro do diretório de cada computador, com `PersistenceHunter-logs.txt` ao lado. Suas constatações também entram
 na linha do tempo opcional para SIEM de `-j <FILE>`. A análise automática usa `--min-severity info` para manter o
 inventário completo de configurações, incluindo as entradas correspondidas por regras de permissão.

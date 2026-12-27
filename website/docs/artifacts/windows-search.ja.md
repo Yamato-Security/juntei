@@ -106,7 +106,7 @@ Juntei は、インデックス化された項目ごとに 1 つのレコード�
 | `DateCreated`, `DateModified`, `DateAccessed` | インデクサーがコピーした時点のファイルの日時 (UTC)。 |
 | `ItemDate` | `System_ItemDate`: 項目自身の日付。メッセージの送信時刻や写真の撮影日時などで、ファイルの場合は通常、秒単位の更新日時です。 |
 | `GatherTime` | `System_Search_GatherTime`: インデクサーが項目を読み取った日時 (UTC)。 |
-| `GatherLastModified` | ギャザラーの行の `LastModified`: クローラーが項目をキューに入れた時点の更新日時 (UTC)。0 または 1 ティックは時刻未設定を表し、収集処理の生データにのみ残ります。 |
+| `GatherLastModified` | ギャザラーの行の `LastModified`: クローラーが項目をキューに入れた時点の更新日時 (UTC)。0 または 1 ティックは時刻未設定を表し、ギャザラーの生データにのみ残ります。 |
 | `Title`, `Author` | `System_Title` と `System_Author`。 |
 | `AutoSummary` | `System_Search_AutoSummary`: 項目の本文の冒頭。 |
 | `CompName` | `System_ComputerName`: インデックスが属するコンピューター。 |
@@ -133,7 +133,7 @@ JSON と JSONL は、同じフィールドを型付きの値で保持します�
 1. `Store` を `file` で絞り込み、`ItemPath`、`Name`、`AutoSummary` から、事案に関係するファイル、名前、語句を検索します。インデックスには、その後削除されたファイルも記載されています。
 2. `GatherTime` は、記録されたメタデータでファイルが存在していた最新の日時として、`DateModified` はその時点の更新日時として読み取ります。
 3. `FileOwner` と `User` を使ってファイルをアカウントに結び付け、`$MFT`、USN ジャーナル、`$Secure:$SDS` で確認します。
-4. 電子メール (`Store` が `mapi`) と Internet Explorer の履歴 (`iehistory`) については、完全なレコードを得るために Outlook のファイルと WebCache に展開します。
+4. 電子メール (`Store` が `mapi`) と Internet Explorer の履歴 (`iehistory`) については、Outlook のファイルと WebCache で完全なレコードを確認します。
 5. ホスト間でインデックスを比較します。`CompName` はインデックスが属するコンピューターを示し、イメージから収集したインデックスはそのイメージ上のファイルを示します。
 
 ## テストしたバージョン { #tested-versions }

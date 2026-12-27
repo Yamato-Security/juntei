@@ -87,7 +87,7 @@ bunu tarayıcı yeniden çalışmadan önce yapın.
   diğer kanıtlarla karşılaştırın.
 - Silinmiş satır bulunmaması hiçbir şeyin silinmediği anlamına gelmez: sıfırlanmış alan ve bir denetim
   noktası, kurtarılacak hiçbir şey bırakmaz. Silinmiş çerezler henüz kurtarılmamaktadır.
-- Veritabanı içeriği tarayıcı ailesini belirler. Uyumlu profil yolu `Browser` değerini Chrome veya Firefox olarak özelleştirir; çelişen yol aileyi değiştirmez. Aksi halde etiket `Chromium-based`, `Firefox-based` veya `Safari` olur (belirlenemiyorsa `Unknown`). `User` ve `Profile` yoldan gelir ve dosyalar kopyalanırken kaybolabilir.
+- `Browser` önce veritabanının içeriğinden gelir: tabloları, Chromium tabanlı bir veritabanını Firefox tabanlı olandan ayırır. Ardından aynı aileden bir profil klasörü tarayıcıyı adlandırır (Chrome, Edge, Firefox …); kanıt başka bir profile kopyalandığında olduğu gibi başka bir aileden bir klasör bunu değiştirmez. Tarayıcı klasörü yoksa etiket `Chromium-based`, `Firefox-based` veya `Safari` olur; içerik de yol da bunu belirleyemiyorsa `Unknown` olur. `User` ve `Profile` yalnızca yoldan gelir ve dosyalar başka bir yere kopyalandığında kaybolur.
 - Geri alma günlükleri (`-journal`) okunmaz. Internet Explorer'ın ve eski Edge'in `WebCacheV01.dat`
   dosyasını `parse-ese webcache` okur: bkz.
   [Internet Explorer ve Eski Edge](webcache.md).
@@ -135,7 +135,7 @@ Her tablo şu alanlarla başlar:
 |---|---|
 | `SourceFile` | Satırın okunduğu veritabanı. |
 | `User` | Yolun içinde bulunduğu profilin sahibi olan Windows kullanıcısı (`Users` sonrasındaki klasör). |
-| `Browser` | İçerikten belirlenen, uyumlu profil yoluyla özelleştirilen tarayıcı ailesi. |
+| `Browser` | İçerikten belirlenen ve uyumlu bir profil yoluyla netleştirilen tarayıcı ailesi. |
 | `Profile` | Tarayıcı profili: veritabanının klasörü. |
 | `Status` | `Live`, `Deleted` (kurtarılmış) veya `Removed` (bir Firefox kaldırma kaydı). |
 
@@ -194,7 +194,7 @@ Her tablo şu alanlarla başlar:
 | `Count` | Değerin kaç kez girildiği. |
 | `GUID` | Firefox'un girdiye verdiği ve kaldırma kayıtlarının andığı tanımlayıcı. |
 | `Sources` | Firefox'un girdiyi nereden kaydettiği; bunu tutan sürümlerde (CSV'de dikey çizgiyle ayrılır). |
-| `RowID` | Kaydın satır kimliği; kurtarma sırasında kaybolmuşsa boş/null. Gerçekten kaydedilmiş sıfır `0` olarak kalır. |
+| `RowID` | Girdinin satır kimliği; kurtarılan bir kayıt onu kaybetmişse boştur. Sıfır olan bir satır kimliği `0` olarak kalır. |
 
 ## Otomatik ayrıştırma { #automatic-parsing }
 

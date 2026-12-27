@@ -49,7 +49,7 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##server#share
 
 - **키 시간은 목록의 시간입니다.** `Default`, `SshHostKeys` 및 `Map Network Drive MRU`는 목록을 담고
   있으며, 키의 마지막 쓰기 시간은 목록이 마지막으로 변경된 시간입니다. 그 시간은 첫 번째 항목
-  (`MruPosition` 0)에 해당하며, 나머지 항목에는 상한값일 뿐입니다. `Servers\<host>`, 세션,
+  (`MRU-Position` 0)에 해당하며, 나머지 항목에는 상한값일 뿐입니다. `Servers\<host>`, 세션,
   `Network\<letter>` 또는 공유 키는 자체 시간을 가집니다.
 - **저장되었다고 사용된 것은 아닙니다.** PuTTY나 WinSCP 세션은 한 번도 연결하지 않고 저장될 수 있습니다.
   PuTTY는 저장된 세션이 시작될 때 `Recent sessions`를 다시 쓰고, 서버에 처음 도달했을 때 호스트 키를

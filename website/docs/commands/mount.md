@@ -65,17 +65,18 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 With `--image-layout auto`, a volume with `Windows` at its root and no collection markers is treated as a disk for directory-index recovery. Use `--image-layout collection` for a logical collection, especially if it has been flattened to the volume root. This reads only exported indexes. Use `--image-layout disk` to recover native indexes explicitly. Native sources end in `:$INDEX_ALLOCATION:$I30`.
 
-The artifact parsers need filesystem paths. Juntei therefore copies the files they read from the
-reader's NTFS volumes into a private staging workspace, then runs the usual parsers: registry
-hives and their transaction logs, NTFS metadata files, databases, prefetch files, shortcuts, jump
-lists, Outlook files, Recycle Bin index files, RDP bitmap caches and Defender quarantine folders. Every other file is an empty placeholder
-with its original modification time, so directories and paths look as they do on the disk.
-persistence-hunter reads a placeholder's content from the image only when it needs it, such as
-an executable that a persistence entry refers to.
+Juntei copies parser inputs from NTFS volumes in the image into a private workspace. Examples
+include registry hives, NTFS metadata, databases, IIS and other web server logs, Windows Firewall
+logs, PowerShell transcripts, shell histories and scheduled tasks. For ESE databases, Juntei also
+copies adjacent transaction logs and checkpoints for [ESE Log Replay](ese-recover.md). Other
+regular files normally appear as empty placeholders with their original modification times. If
+`persistence-hunter` needs a file, such as a program referenced by a startup entry, it reads the
+content directly from the image on demand.
+
 **Allow enough temporary disk space for the copied files**, in addition to the results.
 Reads use bounded buffers; zero-filled regions are written as holes where the host filesystem
 supports them. Original filenames, directory structure, hard links, and file modification times
-are preserved. LNK and Jump List source creation/modification/access times come from a snapshot of the original NTFS metadata, never the temporary files. The workspace is removed on normal completion, including reported parser errors;
+are preserved. PowerShell history source modification times and LNK and Jump List source creation/modification/access times come from a snapshot of the original NTFS metadata, never the temporary files. The workspace is removed on normal completion, including reported parser errors;
 a forced termination can leave temporary files. The source image is opened read-only, and pending
 VHDX log updates are applied in memory only.
 
@@ -89,7 +90,7 @@ silently renamed. Apart from the directory indexes staged as described above, na
 streams such as the alternate data stream `Zone.Identifier` are not extracted; already-collected
 artifacts stored as ordinary files inside a triage image remain available.
 
-The separate [`mount` command](mount.md) exposes a filesystem to other programs and still needs
+The separate `mount` command exposes a filesystem to other programs and still needs
 Linux FUSE. It is not used by `auto-parse --vhdx`.
 
 Staging uses a private directory on the output filesystem by default. Use `--temp-dir` to choose an existing staging directory on another disk. Original source metadata is kept separately on the output filesystem, so a full staging disk does not prevent parsing already-readable files. Reserve space for both staged files and results; if the output filesystem itself is full, results cannot be saved. Ctrl+C stops parser processes, cleans the private workspace and exits with code 130. A forced termination such as SIGKILL or power loss can still leave copies. Inaccessible subdirectories are skipped during image discovery; an unreadable input root remains an error.

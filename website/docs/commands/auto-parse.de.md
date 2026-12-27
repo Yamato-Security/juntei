@@ -34,15 +34,17 @@ juntei auto-parse -d /cases/vhdx --vhdx -o parsed
 juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 ```
 
-Bei `--image-layout auto` erkennt Juntei Datenträger an `Windows` im Stammverzeichnis ohne Sammlungsmerkmale. Für logische Sammlungen, auch mit flacher Struktur, liest `--image-layout collection` nur exportierte Indizes. `--image-layout disk` liest die nativen Indizes; deren Quellpfad endet auf `:$INDEX_ALLOCATION:$I30`.
+Bei `--image-layout auto` wird ein Volume mit `Windows` im Stammverzeichnis und ohne Merkmale einer Sammlung für die Wiederherstellung von Verzeichnisindizes als Datenträger behandelt. Verwenden Sie `--image-layout collection` für eine logische Sammlung, besonders wenn sie in das Stammverzeichnis des Volumes abgeflacht wurde; damit werden nur exportierte Indizes gelesen. Verwenden Sie `--image-layout disk`, um ausdrücklich die nativen Indizes wiederherzustellen. Native Quellen enden auf `:$INDEX_ALLOCATION:$I30`.
 
-Die Parser benötigen Dateipfade. Daher kopiert Juntei die Dateien, die die Parser lesen, mit begrenzten Puffern in ein privates temporäres Verzeichnis: Registry-Hives und ihre Transaktionsprotokolle, NTFS-Metadatendateien, Datenbanken, Prefetch-Dateien, Verknüpfungen, Sprunglisten, Outlook-Dateien, PSReadLine-Verlaufsdateien, Indexdateien des Papierkorbs, RDP-Bitmap-Caches, Protokolle von Fernzugriffstools, Dateien des Defender-Erkennungsverlaufs und Defender-Quarantäneordner. Die Transaktionsprotokolle und Checkpoint-Dateien neben einer ESE-Datenbank werden mit ihr kopiert, sodass eine „dirty“ Datenbank mit eingespielten Protokollen gelesen wird (siehe [ESE-Log-Wiedergabe](ese-recover.md)). Jede andere Datei wird ein leerer Platzhalter mit ihrer ursprünglichen Änderungszeit, sodass Verzeichnisse und Pfade wie auf dem Datenträger aussehen. persistence-hunter liest den Inhalt eines Platzhalters nur bei Bedarf aus dem Abbild, etwa eine ausführbare Datei, auf die ein Persistenzeintrag verweist. **Es muss Platz für die kopierten Dateien vorhanden sein**, zusätzlich zu den Ergebnissen. Nullbereiche werden, soweit unterstützt, als Löcher geschrieben. Namen, Struktur, Hardlinks und Änderungszeiten bleiben erhalten. LNK- und Sprunglisten-Quellzeiten stammen aus einem Snapshot der ursprünglichen NTFS-Metadaten, niemals aus den temporären Dateien. Regulärer Abschluss, auch mit Parserfehlern, entfernt die Kopien; erzwungene Beendigung kann sie zurücklassen. Die Quelle bleibt schreibgeschützt; ausstehende VHDX-Logs werden nur im Speicher angewendet.
+Juntei kopiert die für die Analyse benötigten Dateien von den NTFS-Volumes im Image in ein privates Arbeitsverzeichnis. Dazu zählen beispielsweise Registry-Hives, NTFS-Metadaten, Datenbanken, Protokolle von IIS und anderen Webservern, Windows-Firewallprotokolle, PowerShell-Transkripte, Shell-Verläufe und geplante Aufgaben. Bei ESE-Datenbanken kopiert Juntei auch die Transaktionsprotokolle und Prüfpunktdateien im selben Verzeichnis für die [ESE-Log-Wiedergabe](ese-recover.md). Andere reguläre Dateien erscheinen meist als leere Platzhalter mit der ursprünglichen Änderungszeit. Wenn `persistence-hunter` den Inhalt einer Datei benötigt, etwa eines Autostartprogramms, liest es ihn direkt aus dem Image.
 
-Hosterkennung, CSV/JSON/JSONL und `-j` nutzen dieselbe Verarbeitung wie normale Beweisverzeichnisse. `Image` in `manifest.json` bezeichnet das Originalimage, `EvidenceRoot` den internen relativen Pfad. Lesefehler und unsichere Namen erscheinen in `ImageErrors` sowie Fehlerzeilen von `manifest.csv`. Lesbare Ergebnisse bleiben erhalten; unvollständige Eingaben ergeben Exitcode 1. Unsichere oder mehrdeutige Namen werden nicht umbenannt. Außer den oben genannten Verzeichnisindizes werden benannte NTFS-Streams wie der alternative Datenstrom `Zone.Identifier` nicht extrahiert; als normale Dateien gesammelte Artefakte bleiben verfügbar.
+**Es muss Platz für die kopierten Dateien vorhanden sein**, zusätzlich zu den Ergebnissen. Nullbereiche werden, soweit unterstützt, als Löcher geschrieben. Namen, Struktur, Hardlinks und Änderungszeiten bleiben erhalten. Die Änderungszeiten der PowerShell-Verlaufsdateien sowie die Erstellungs-, Änderungs- und Zugriffszeiten der LNK- und Jump-List-Quelldateien stammen aus einem Snapshot der ursprünglichen NTFS-Metadaten, niemals aus den temporären Dateien. Regulärer Abschluss, auch mit Parserfehlern, entfernt die Kopien; erzwungene Beendigung kann sie zurücklassen. Die Quelle bleibt schreibgeschützt; ausstehende VHDX-Logs werden nur im Speicher angewendet.
+
+Hosterkennung, CSV/JSON/JSONL und `-j` nutzen dieselbe Verarbeitung wie normale Beweisverzeichnisse. `Image` in `manifest.json` bezeichnet das Originalabbild, `EvidenceRoot` den relativen Pfad innerhalb des vorbereiteten Abbildbaums. Nicht lesbare Abbilder, Volumes und Dateien sowie Dateinamen, die sich nicht sicher darstellen lassen, erscheinen in `ImageErrors` und in den Fehlerzeilen von `manifest.csv`. Lesbare Beweise werden trotzdem geparst, und der Prozess endet mit dem Exitstatus 1, wenn eine Abbildeingabe unvollständig war. Unsichere oder mehrdeutige Namen werden abgewiesen, statt stillschweigend umbenannt zu werden. Außer den oben genannten Verzeichnisindizes werden benannte NTFS-Streams wie der alternative Datenstrom `Zone.Identifier` nicht extrahiert; als normale Dateien gesammelte Artefakte bleiben verfügbar.
 
 Der separate [`mount`-Befehl](mount.md) stellt anderen Programmen ein Dateisystem bereit und benötigt weiterhin Linux FUSE. `auto-parse --vhdx` verwendet ihn nicht.
 
-Das Staging verwendet standardmäßig ein privates Verzeichnis im Dateisystem der Ausgabe. Mit `--temp-dir` wählen Sie ein vorhandenes Verzeichnis auf einem anderen Datenträger. Quellmetadaten bleiben separat im Ausgabedateisystem, damit bereits lesbare Dateien auch bei vollem Staging-Datenträger analysiert werden können. Platz für Kopien und Ergebnisse einplanen; ein volles Ausgabedateisystem verhindert das Speichern. Ctrl+C stoppt Parserprozesse, entfernt den privaten Arbeitsbereich und beendet mit Code 130. SIGKILL oder Stromausfall können Kopien hinterlassen. Nicht lesbare Unterverzeichnisse werden bei der Imagesuche übersprungen; ein nicht lesbares Eingabewurzelverzeichnis bleibt ein Fehler.
+Das Staging verwendet standardmäßig ein privates Verzeichnis im Dateisystem der Ausgabe. Mit `--temp-dir` wählen Sie ein vorhandenes Verzeichnis auf einem anderen Datenträger. Quellmetadaten bleiben separat im Ausgabedateisystem, damit bereits lesbare Dateien auch bei vollem Staging-Datenträger analysiert werden können. Planen Sie Platz für die Kopien und die Ergebnisse ein; ist das Ausgabedateisystem selbst voll, können keine Ergebnisse gespeichert werden. Ctrl+C stoppt die Parserprozesse, entfernt den privaten Arbeitsbereich und beendet den Lauf mit Code 130. Eine erzwungene Beendigung wie SIGKILL oder ein Stromausfall kann dennoch Kopien hinterlassen. Nicht lesbare Unterverzeichnisse werden bei der Imagesuche übersprungen; ein nicht lesbares Eingabewurzelverzeichnis bleibt ein Fehler.
 
 Das Staging-Verzeichnis muss außerhalb des Ausgabeverzeichnisses liegen. Unter Linux und macOS stoppen auch SIGTERM und SIGHUP die Parserprozesse und bereinigen den Arbeitsbereich.
 
@@ -54,7 +56,7 @@ juntei auto-parse --vhdx -d evidence.vhdx -o parsed --temp-dir /large-disk/work
 
 `--e01` liest physische EWF1- (`.E01`) und EWF2-Abbilder (`.Ex01`) nativ unter **Linux, macOS und Windows**, ohne FUSE, Betriebssystem-Mount oder Administratorrechte. Es verwendet [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) und dieselbe oben beschriebene NTFS-Verarbeitung.
 
-Bei geteilten Abbildern das erste Segment angeben. Alle zugehörigen Dateien einschließlich `.E02` müssen mit ihren ursprünglichen Namen daneben liegen. Ganze Datenträger (MBR/GPT) und einzelne NTFS-Volumes werden unterstützt. Für gemischte Verzeichnisse `--vhdx --e01` verwenden.
+Geben Sie bei geteilten Abbildern das erste Segment an. Alle zugehörigen Dateien einschließlich `.E02` müssen mit ihren ursprünglichen Namen daneben liegen. Ganze Datenträger (MBR/GPT) und einzelne NTFS-Volumes werden unterstützt. Verwenden Sie `--vhdx --e01` für ein Verzeichnis, das beide Formate enthält.
 
 Dieselben Anforderungen an temporären Speicher und Quellmetadaten gelten. E01-Abbilder enthalten meist ganze Datenträger, und alle Abbilder werden vor Beginn der Analyse bereitgestellt; kopiert werden aber nur die Dateien, die die Parser lesen, meist ein kleiner Teil des belegten Speichers. Abbilder werden nur gelesen. Erfassungslücken und beim Öffnen oder Lesen erkannte Schäden erscheinen in `ImageErrors` und `manifest.csv`; lesbare Ergebnisse bleiben erhalten, der Exit-Code ist 1. Geprüft werden gelesene Daten, nicht alle Chunks oder der Hash des gesamten Mediums. Logische Dateien `.L01` und `.Lx01` werden abgewiesen; eine Passwortoption gibt es nicht.
 
@@ -339,6 +341,9 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
 │   │   ├── FirewallLogs-logs.txt
+│   │   ├── IIS-Requests.csv  # when IIS logs are found
+│   │   ├── IIS-SigmaAlerts.csv  # with --sigma or --sigma-rules
+│   │   ├── IIS-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -364,6 +369,8 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 │   │   ├── UAL-SystemIdentity.csv
 │   │   └── UAL-logs.txt
 │   ├── Persistence/
+│   │   ├── PersistenceHunter.csv
+│   │   ├── PersistenceHunter-logs.txt
 │   │   ├── Registry-BCD.csv
 │   │   ├── Registry-BCD-logs.txt
 │   │   ├── Registry-Persistence.csv
@@ -442,9 +449,9 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 | `FileAndFolderOpening` | Jump Lists, LNK-Verknüpfungen, Microsoft Office, MRU-Listen, Dialoge zum Öffnen und Speichern unter, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Papierkorb, ShimCache, Windows-Search-Index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN-Journal |
-| `NetworkActivity` | BITS-Jobs (in die Warteschlange gestellte Downloads und Uploads); URL-Cache von CryptoAPI (Downloads mit `certutil -urlcache`, CRLs und OCSP-Antworten); Protokolle der Windows-Firewall (zugelassene Verbindungen und verworfene Pakete); Netzwerkprofile, Schnittstellen, Freigaben, Portproxys und Routen; SRUM-Verbindungen, -Datenverkehr und -Push-Benachrichtigungen; Zugriffsprotokolle von Apache, Nginx und Tomcat mit ihren Sigma-Alarmen |
+| `NetworkActivity` | BITS-Jobs (in die Warteschlange gestellte Downloads und Uploads); URL-Cache von CryptoAPI (Downloads mit `certutil -urlcache`, CRLs und OCSP-Antworten); Protokolle der Windows-Firewall (zugelassene Verbindungen und verworfene Pakete); IIS-Anfragen und mit `--sigma` deren Sigma-Treffer; Netzwerkprofile, Schnittstellen, Freigaben, Portproxys und Routen; SRUM-Verbindungen, -Datenverkehr und -Push-Benachrichtigungen; Zugriffsprotokolle von Apache, Nginx und Tomcat mit ihren Sigma-Alarmen |
 | `LateralMovement` | Ausgehende Remotedesktop-, PuTTY- und WinSCP-Verbindungen der Benutzer, zugeordnete Laufwerke und Freigaben; Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect; RDP-Bitmap-Caches (die Kacheln der entfernten Bildschirme); Benutzerzugriffsprotokollierung (die Clients der Rollen eines Servers); Gruppenrichtlinien aus der `ntds.dit` und SYSVOL eines Domänencontrollers; Active-Directory-Konten, Computer und Gruppen aus der `ntds.dit` |
-| `Persistence` | Startkonfiguration (BCD), Registry-Autostarts, Dienste, TaskCache, Dateien geplanter Aufgaben (`Windows\System32\Tasks` und `Windows\Tasks\*.job`) |
+| `Persistence` | Befunde von Persistence Hunter, Startkonfiguration (BCD), Registry-Autostarts, Dienste, TaskCache, Dateien geplanter Aufgaben (`Windows\System32\Tasks` und `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Anwendungskompatibilität, BAM und DAM, FeatureUsage und angeheftete Elemente, MuiCache, Prefetch, Prefetch-Zeitleiste, SRUM-Anwendungs-/CPU-Aktivität, UserAssist, Windows-Zeitachse (`ActivitiesCache.db`) |
 | `Registry` | Allgemeine Hive-Schlüssel und -Werte, einschließlich wiederhergestellter Datensätze |
 | `SecurityProducts` | Defender-Erkennungsverlauf; Metadaten der Defender-Quarantäne und optional extrahierte Inhalte; Sicherheitseinstellungen (Defender, UAC, Schutz von Anmeldeinformationen, RDP, Firewall, Protokollierung) |
@@ -464,25 +471,31 @@ Datei `SystemInformation/SRUM-logs.txt`. Es werden keine Unterverzeichnisse `log
 
 Die standardmäßigen CSV-Dateinamen sind `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
+`PersistenceHunter.csv`,
 `PCA.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
+`PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
-`Registry-SecuritySettings.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` und
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Aus der Registry abgeleitete Tabellen verwenden das Präfix `Registry-`, darunter
+`Registry-LsaSecrets.csv`,
+`GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` und `ActivitiesCache.csv`. Aus der Registry abgeleitete Tabellen verwenden das Präfix `Registry-`, darunter
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` und `Registry-SystemInfo.csv`.
 Allgemeine Hive-Schlüssel und -Werte stehen in `Registry-Dump.csv`. Die Amcache-Tabellen sind
-`FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
-Registry-Amcache-Files.csv und `Registry-Amcache-Summary.csv`. Jump Lists verwenden
+`FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`
+und `Registry-Amcache-Summary.csv`. Jump Lists verwenden
 `FileAndFolderOpening/JumpLists-AutomaticDestinations.csv` und
 `JumpLists-CustomDestinations.csv`. Es gibt keine Unterverzeichnisse für Amcache oder Jump Lists.
 SRUM-Tabellen verwenden `SRUM-`-Dateinamen direkt unter ihrer Kategorie, zum Beispiel
 `NetworkActivity/SRUM-NetworkConnections.csv`.
+IIS-Anfragen stehen in `NetworkActivity/IIS-Requests.csv`, zusammen mit `IIS-logs.txt`. Mit `--sigma` oder
+`--sigma-rules` stehen die Regeltreffer in `IIS-SigmaAlerts.csv`; siehe
+[IIS-W3C- und HTTPERR-Protokolle](execution.md#parse-file-iis).
 Die Tabellen der Benutzerzugriffsprotokollierung liegen in `LateralMovement`, eine Datei pro Tabelle, etwa
 `UAL-Clients.csv` und `UAL-SystemIdentity.csv`, zusammen mit `UAL-logs.txt`; siehe
 [Benutzerzugriffsprotokollierung (UAL)](../artifacts/ual.md#automatic-parsing).

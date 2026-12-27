@@ -44,8 +44,8 @@ D:\$LogFile
 - LSN(로그 시퀀스 번호)은 **하나의 볼륨 로그 내에서** 레코드의 순서를 정합니다. LSN은 시각이 아니며
   호스트나 볼륨 간에 비교해서는 안 됩니다. 순환 버퍼의 이전 회차 레코드가 더 새로운 활동과 함께 남아
   있을 수 있습니다.
-- 트랜잭션 테이블 슬롯은 재사용됩니다. `TransactionId`만이 아니라 `TransactionFirstLsn`,
-  `TransactionId`, 클라이언트 식별 정보 및 원본을 함께 사용하여 그룹화하십시오. 체인이 보존된 데이터
+- 트랜잭션 테이블 슬롯은 재사용됩니다. `TransactionID`만이 아니라 `TransactionFirstLSN`,
+  `TransactionID`, 클라이언트 식별 정보 및 원본을 함께 사용하여 그룹화하십시오. 체인이 보존된 데이터
   바깥을 가리킬 수 있습니다.
 - 파일 참조에는 엔트리 번호 **와 시퀀스 번호**가 포함됩니다. 그렇지 않으면 MFT 엔트리의 재사용으로 인해
   서로 무관한 파일이 같은 파일처럼 보일 수 있습니다.
@@ -101,7 +101,7 @@ juntei auto-parse -d evidence -o parsed
 작업량이 늘어납니다. `--raw-data`는 출력 크기를 크게 늘릴 수 있습니다. `auto-parse`에서 메모리가 제한된
 머신이라면 `-T`를 사용하여 동시에 실행되는 파서 프로세스 수를 제한하십시오.
 
-인접한 MFT를 읽을 수 없으면 Juntei는 경고를 표시하고 경로 없이 로그를 내보내며, 이때 `MftSource`는 null로
+인접한 MFT를 읽을 수 없으면 Juntei는 경고를 표시하고 경로 없이 로그를 내보내며, 이때 `MFT-Source`는 null로
 남습니다. 이러한 보강 실패로 읽을 수 있는 1차 증거가 버려지지는 않습니다. MFT 매칭이 없거나 모호한 경우에도
 경고가 표시되고 요약에 `Logs without a matching MFT` 개수가 표시되지만, 파싱 실패로 집계되지는 않습니다.
 
@@ -181,7 +181,7 @@ juntei auto-parse -d evidence -o parsed
 `ReparseValue`가 포함됩니다. `NameEscaped`는 이스케이프로 표현된 유효하지 않은 UTF-16을 식별합니다.
 리파스 값은 리파스 태그이거나 확장 특성(extended attribute) 크기일 수 있습니다.
 
-타임스탬프 객체는 `Utc`와 정수 `Filetime`을 모두 보존합니다. 센티널 값이나 유효하지 않은 값은 원래의
+타임스탬프 객체는 `UTC`와 정수 `Filetime`을 모두 보존합니다. 센티널 값이나 유효하지 않은 값은 원래의
 정수를 유지하면서 UTC 표현이 null일 수 있습니다. `RedoTimes`와 `UndoTimes`에는 `Created`, `Modified`,
 `Changed`, `Accessed`가 포함되며, 누락된 멤버의 값은 null입니다.
 
@@ -207,7 +207,7 @@ juntei auto-parse -d evidence -o parsed
 ```bash
 jq 'select(any(.RedoFileNames[]?, .UndoFileNames[]?;
   .Name | endswith(".encrypted"))) |
-  {Lsn, TransactionId, TransactionFirstLsn, RedoOperation, UndoOperation,
+  {LSN, TransactionID, TransactionFirstLSN, RedoOperation, UndoOperation,
    RedoFileNames, UndoFileNames}' logfile.jsonl
 ```
 

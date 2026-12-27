@@ -1,21 +1,16 @@
 # ESE Komutları { #ese-commands }
 
-`parse-ese`, Extensible Storage Engine veritabanlarını işler. SRUM'un `SRUDB.dat` dosyası bir ESE veritabanıdır;
-isteğe bağlı SOFTWARE kovanı hesap ve Wi-Fi adlarını zenginleştirir. Windows Server'ın Kullanıcı Erişim Günlüğü
-veritabanları (`Current.mdb`, `{GUID}.mdb` ve `SystemIdentity.mdb`) da ESE veritabanlarıdır; Internet Explorer
-ile eski Edge'in geçmişlerini, indirmelerini, çerezlerini ve önbelleklerini tuttuğu `WebCacheV01.dat` dosyası,
-Windows 11 21H2'ye kadarki Windows Search dizini olan `Windows.edb` (22H2 ve sonrasının SQLite
-dizinini [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) okur) ve Windows 10 ve sonrasında
-Arka Plan Akıllı Aktarım Hizmeti'nin (BITS) iş kuyruğu olan `qmgr.db` de öyledir.
-Bir etki alanı denetleyicisinin Active Directory veritabanı olan `ntds.dit` de bir ESE veritabanıdır.
-Bir Active Directory Sertifika Hizmetleri sertifika yetkilisinin `Windows\System32\CertLog` içindeki
-`<CA name>.edb` veritabanı da bir ESE veritabanıdır.
+`parse-ese`, Extensible Storage Engine veritabanlarını okur.
 
-Çalışan bir sistemden kopyalanan bir veritabanı genellikle kirlidir: en yeni değişiklikleri hâlâ yalnızca işlem
-günlüklerindedir. Her `parse-ese` komutu, kirli bir veritabanının yanındaki günlükleri varsayılan olarak hiçbir
-dosyayı değiştirmeden bellekte yeniden oynatır ve neyi yeniden oynattığını belirtir; `--no-log-replay`
-veritabanını olduğu haliyle okur. [`ese-recover`](ese-recover.md) kurtarılmış bir kopya yazar. Bkz.
-[ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
+- SRUM, kaynak kullanımını `SRUDB.dat` dosyasına kaydeder. İsteğe bağlı SOFTWARE kovanı hesap ve Wi-Fi ağ adlarını sağlar.
+- Windows Server, kullanıcı erişim günlüklerini `Current.mdb`, `{GUID}.mdb` ve `SystemIdentity.mdb` dosyalarında tutar.
+- Internet Explorer ve eski Edge, geçmişi, indirmeleri, tanımlama bilgilerini ve önbellek girdilerini `WebCacheV01.dat` dosyasına kaydeder.
+- Windows Search, Windows 11 21H2 dahil olmak üzere bu sürüme kadar `Windows.edb` dosyasını kullandı. 22H2 ve sonraki sürümlerin SQLite dizinleri için [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) komutunu kullanın.
+- Windows 10 ve sonraki sürümlerde Arka Plan Akıllı Aktarım Hizmeti (BITS) iş kuyruğunu `qmgr.db` dosyasında tutar.
+- Etki alanı denetleyicileri Active Directory hesaplarını ve gruplarını `ntds.dit` dosyasında depolar.
+- Active Directory Sertifika Hizmetleri sertifika yetkilisi genellikle `<CA name>.edb` dosyasını `Windows\System32\CertLog` klasöründe tutar.
+
+Çalışan bir sistemden kopyalanan veritabanının son değişiklikleri henüz yalnızca işlem günlüklerinde olabilir. Her `parse-ese` komutu varsayılan olarak günlükleri bellekte yeniden yürütmeyi dener. Bu mümkün değilse Juntei nedenini bildirir ve veritabanını toplandığı haliyle okur. Kaynak dosyalar değişmez. Yeniden yürütmeyi atlamak için `--no-log-replay`, kurtarılmış bir kopya yazmak için [`ese-recover`](ese-recover.md) kullanın. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
 
 ```text
 Version: 1.5.1 (Christmas Release)

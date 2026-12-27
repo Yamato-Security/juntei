@@ -25,6 +25,8 @@ Günlükler veritabanının yanında bulunur ve üç karakterlik ortak bir temel
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
 | `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `qmgr.db` | `C:\ProgramData\Microsoft\Network\Downloader\` | `edb` |
+| `<CA name>.edb` | `C:\Windows\System32\CertLog\` | `edb` |
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
@@ -50,7 +52,7 @@ Kovan yoksa Juntei, bazı etki alanı denetleyicilerinin günlüklerini tuttuğu
 
 ## Ayrıştırıcılarda { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` ve `parse-ese windows-search`, bir veritabanı kirliyse ve
+`parse-ese bits`, `parse-ese certlog`, `parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` ve `parse-ese windows-search`, bir veritabanı kirliyse ve
 günlükleri ile denetim noktası yanındaysa günlükleri varsayılan olarak yeniden oynatır. Konsol neyin yeniden
 oynatıldığını belirtir:
 

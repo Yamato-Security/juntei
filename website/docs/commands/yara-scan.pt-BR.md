@@ -1,6 +1,6 @@
 # Varredura YARA { #yara-scan }
 
-Analise arquivos coletados com um mecanismo Rust portátil. Windows, macOS e Linux são compatíveis. Os arquivos são lidos como dados e nunca executados. Este comando é independente da análise automática de artefatos.
+Verifique os arquivos coletados com o mecanismo Rust portátil. Windows, macOS e Linux são compatíveis. Os arquivos são lidos como dados e nunca executados. Este comando é independente da análise automática de artefatos.
 
 ## Escolher regras { #choose-rules }
 
@@ -26,7 +26,7 @@ Todos os arquivos regulares são elegíveis, inclusive conteúdos recuperados da
 
 ## Resultados { #results }
 
-- `YaraDetections.csv` / `YaraDetections.jsonl`: Correspondências entre regras e arquivos, com caminhos relativos, nomes dos computadores de origem, hashes, metadados e posições limitadas. Os bytes correspondentes não são exportados.
+- `YaraDetections.csv` / `YaraDetections.jsonl`: Correspondências entre regras e arquivos, com caminhos relativos, nomes dos computadores de origem, hashes, metadados e um número limitado de deslocamentos das correspondências. Os bytes correspondentes não são exportados.
 - `YaraFiles.csv` / `YaraFiles.jsonl`: Cobertura por arquivo, incluindo itens ignorados, erros de leitura, limites de tempo e resultados parciais.
 - `Summary.json`: Estado final, configurações, contagens, versão do mecanismo e hashes das fontes.
 - `Rules.yar`: Regras baixadas exatas ou uma cópia das regras locais com inclusões resolvidas.

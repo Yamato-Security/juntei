@@ -79,7 +79,7 @@ juntei parse-registry sam -d evidence/ -t jsonl \
 | `FailedLogonCount`, `LogonCount` | Windows-विशिष्ट update व्यवहार वाले cumulative/state counters; संदर्भ के रूप में उपयोग करें, सटीक event गिनती के रूप में नहीं। |
 | `PasswordHint` | उपयोगकर्ता द्वारा दिया गया संवेदनशील hint; password patterns उजागर कर सकता है। उचित रूप से संभालें। |
 | `InternetUserName` | मौजूद होने पर linked Microsoft account की पहचान। |
-| `HiddenFromLogonUI` | UI-hiding state। उच्च RIDs/अप्रत्याशित custom accounts की समीक्षा करें; इसका अर्थ disabled नहीं है। |
+| `HiddenFromLogonUI` | UI-hiding state (JSON में `HiddenFromLogonUi`)। उच्च RIDs/अप्रत्याशित custom accounts की समीक्षा करें; इसका अर्थ disabled नहीं है। |
 | `HomeDirectory`, `HomeDrive`, `ProfilePath`, `LogonScript` | स्थानीय account का environment/logon configuration; असामान्य scripts/UNC paths persistence का संकेत दे सकते हैं। |
 | `KeyLastWrittenUTC` | RID account-key के बदलने का समय। Key-स्तर का, field-विशिष्ट नहीं। |
 | `NamesKeyLastWrittenUTC` | Username mapping-key के बदलने का समय; account lifecycle का उपयोगी अनुमान। |

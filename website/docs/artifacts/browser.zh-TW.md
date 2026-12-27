@@ -75,7 +75,7 @@ Chromium 系列瀏覽器（Chrome、Edge、Brave、Opera、Vivaldi）與 Firefox
 - 信賴度為 `Low` 的已刪除項目可能是其他記錄的片段：請將其與現存的資料列及其他證據相互比對。
 - 沒有已刪除的資料列，並不代表沒有任何內容被刪除：清零的空間與檢查點不會留下任何可復原的
   內容。目前尚不會復原已刪除的 Cookie。
-- 資料庫內容決定瀏覽器系列。相符的設定檔路徑可將 `Browser` 細分為 Chrome 或 Firefox 等；衝突的路徑不會覆蓋系列。否則標示為 `Chromium-based`、`Firefox-based` 或 `Safari`（無法判定時為 `Unknown`）。`User` 和 `Profile` 來自路徑，複製檔案時可能遺失資訊。
+- `Browser` 首先依資料庫的內容判定：其資料表可區分 Chromium 系列與 Firefox 系列的資料庫。接著由同一系列的設定檔資料夾指出瀏覽器名稱（Chrome、Edge、Firefox…）；其他系列的資料夾（例如證據被複製到另一個設定檔時）不會改變判定結果。沒有瀏覽器資料夾時，標籤為 `Chromium-based`、`Firefox-based` 或 `Safari`；內容與路徑都無法判斷時則為 `Unknown`。`User` 與 `Profile` 只來自路徑，檔案被複製到其他位置時就會遺失。
 - 不會讀取回復日誌（`-journal`）。Internet Explorer 與舊版 Edge 的 `WebCacheV01.dat` 則由
   `parse-ese webcache` 讀取：請參閱 [Internet Explorer 與舊版 Edge](webcache.md)。
 
@@ -181,7 +181,7 @@ CSV 會建立四個檔案；沒有資料列的檔案只含標題列。JSON 與 J
 | `Count` | 該值被輸入的次數。 |
 | `GUID` | Firefox 對該項目的識別碼，移除記錄即以此識別碼指名項目。 |
 | `Sources` | Firefox 儲存該項目時的來源，僅見於保存此資訊的版本（在 CSV 中以垂直線分隔）。 |
-| `RowID` | 項目的列 ID；復原時若已遺失則留空/null。實際記錄的零仍保留為 `0`。 |
+| `RowID` | 該項目的資料列 ID；復原的記錄若已遺失資料列 ID，此欄為空。資料列 ID 為零時仍保留為 `0`。 |
 
 ## 自動剖析 { #automatic-parsing }
 

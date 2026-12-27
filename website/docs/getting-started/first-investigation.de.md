@@ -4,8 +4,8 @@ Dieser Ablauf geht davon aus, dass Sie eine Offline-Triage-Sammlung in `evidence
 
 ## 1. Die Quelle bewahren { #1-preserve-the-source }
 
-Arbeiten Sie mit einer verifizierten Kopie. Dokumentieren Sie Hashes, Sicherungszeitpunkt, Zeitzone, Host, Volume und Sicherungs-
-tool. Juntei liest Beweise, aber Optionen wie das Extrahieren residenter Streams oder von Quarantänedateien erzeugen
+Arbeiten Sie mit einer verifizierten Kopie. Dokumentieren Sie Hashes, Sicherungszeitpunkt, Zeitzone, Host, Volume und
+Sicherungstool. Juntei liest Beweise, aber Optionen wie das Extrahieren residenter Streams oder von Quarantänedateien erzeugen
 neue Ausgabedateien; leiten Sie diese in ein separates Analyseverzeichnis.
 
 ## 2. Bestand aufnehmen { #2-inventory-what-you-have }

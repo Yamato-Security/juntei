@@ -46,8 +46,8 @@ evidência de que ela nunca aconteceu.
 - Os LSNs (números de sequência do log) ordenam os registros **dentro do log de um único volume**. Eles não são horários de relógio
   e não devem ser comparados entre hosts ou volumes. Registros de passagens anteriores do buffer circular
   podem sobreviver ao lado de atividades mais recentes.
-- Um slot da tabela de transações é reutilizado. Agrupe por `TransactionFirstLsn`, `TransactionId`, identidade do
-  cliente e origem, e não apenas por `TransactionId`. As cadeias podem apontar para fora dos dados retidos.
+- Um slot da tabela de transações é reutilizado. Agrupe por `TransactionFirstLSN`, `TransactionID`, identidade do
+  cliente e origem, e não apenas por `TransactionID`. As cadeias podem apontar para fora dos dados retidos.
 - As referências de arquivo contêm um número de entrada **e um número de sequência**. Caso contrário, a reutilização de uma entrada da MFT pode
   fazer com que arquivos não relacionados pareçam ser o mesmo arquivo.
 - Os caminhos fornecidos pelo `$MFT` descrevem o **estado da MFT coletada**, não um caminho histórico
@@ -100,7 +100,7 @@ Um log inteiro e seus registros analisados são mantidos em memória de cada vez
 memória e trabalho. `--raw-data` pode aumentar muito o tamanho da saída. No `auto-parse`, use `-T` para
 limitar processos de análise simultâneos em uma máquina com pouca memória.
 
-Se uma MFT adjacente não puder ser lida, o Juntei emite um aviso e exporta o log sem caminhos; `MftSource`
+Se uma MFT adjacente não puder ser lida, o Juntei emite um aviso e exporta o log sem caminhos; `MFT-Source`
 permanece então nulo. Essa falha de enriquecimento não descarta a evidência primária legível.
 Correspondências de MFT ausentes ou ambíguas também produzem um aviso e uma contagem `Logs without a matching MFT`
 no resumo; elas não contam como falhas de análise.
@@ -181,7 +181,7 @@ Cada objeto de nome de arquivo inclui as referências do arquivo e do pai (`Raw`
 `Size`, `AllocatedSize`, `Attr` e `ReparseValue`. `NameEscaped` identifica UTF-16 inválido
 representado com escapes. Um valor de reparse pode ser uma tag de reparse ou o tamanho de atributos estendidos.
 
-Os objetos de horário preservam tanto `Utc` quanto o inteiro `Filetime`; um valor sentinela ou inválido pode
+Os objetos de horário preservam tanto `UTC` quanto o inteiro `Filetime`; um valor sentinela ou inválido pode
 ter uma representação UTC nula, mantendo seu inteiro original. `RedoTimes` e `UndoTimes`
 contêm `Created`, `Modified`, `Changed` e `Accessed`; os valores dos membros ausentes são nulos.
 
@@ -208,7 +208,7 @@ Por exemplo, encontre todos os registros que contêm um nome de arquivo criptogr
 ```bash
 jq 'select(any(.RedoFileNames[]?, .UndoFileNames[]?;
   .Name | endswith(".encrypted"))) |
-  {Lsn, TransactionId, TransactionFirstLsn, RedoOperation, UndoOperation,
+  {LSN, TransactionID, TransactionFirstLSN, RedoOperation, UndoOperation,
    RedoFileNames, UndoFileNames}' logfile.jsonl
 ```
 

@@ -26,6 +26,8 @@ Os logs ficam ao lado do banco de dados e compartilham um nome base de três car
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
 | `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `qmgr.db` | `C:\ProgramData\Microsoft\Network\Downloader\` | `edb` |
+| `<CA name>.edb` | `C:\Windows\System32\CertLog\` | `edb` |
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
@@ -51,7 +53,7 @@ Sem o hive, o Juntei também procura na pasta `Windows\Logs` ao lado de `Windows
 
 ## Nos parsers { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` e `parse-ese windows-search` reproduzem os logs por padrão
+`parse-ese bits`, `parse-ese certlog`, `parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` e `parse-ese windows-search` reproduzem os logs por padrão
 quando um banco de dados está sujo e seus logs e seu checkpoint estão ao lado dele. O console informa o que foi
 reproduzido:
 

@@ -38,7 +38,7 @@ için de sistemin `SYSTEM` ve `SOFTWARE` kovanlarını toplayın.
 
 - **Profil sahibi, işlemin hesabı olmak zorunda değildir.** Başka bir hesapla başlatılan bir program,
   bu kullanıcının oturumunda bir pencere gösterebilir ve bu kullanıcının önbelleğinde meta veri bırakabilir.
-  `User` ve `UserSid`, işlemin güvenlik bağlamını değil, kovanın sahibini belirtir.
+  `User` ve `UserSID`, işlemin güvenlik bağlamını değil, kovanın sahibini belirtir.
 - **Program başına zaman yoktur.** `KeyLastWrittenUTC` anahtarın son yazılma zamanıdır: belirli bir programın
   çalıştığı zaman değil, programlarından herhangi birindeki en son değişikliktir. Zamanları Prefetch, BAM, UserAssist ve olay günlükleri
   verir.

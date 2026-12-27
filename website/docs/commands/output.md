@@ -50,7 +50,7 @@ Use `-q` for automation and `-K` when terminal color codes are inappropriate:
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## Case and paths
+## Quoting paths { #case-and-paths }
 
 Quote Windows paths containing spaces, `$`, shell metacharacters, or backslashes as needed by your
 shell. On Bash-like shells, single quotes prevent `$MFT` and `$J` from becoming variables:

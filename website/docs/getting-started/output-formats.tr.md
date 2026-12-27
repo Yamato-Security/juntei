@@ -125,4 +125,4 @@ saklamadığı, kaydın hasarlı olduğu, biçimin bunu desteklemediği veya ayr
 
 ## Normalleştirilmiş zaman çizelgesi { #normalized-timeline }
 
-[`super-timeline`](../commands/super-timeline.md), zaman anlamı ve kaynak içeren ortak CSV/JSONL olay şeması ve Timesketch profili üretir. Çıktı varsayılan olarak sıralanmamıştır; `--sort` ile kronolojik olarak sıralanır ve yinelenenler birleştirilir. Yerel çıktılar ve `auto-parse -j` şemalarını korur.
+[`super-timeline`](../commands/super-timeline.md), zaman damgalarının anlamlarını etiketleyen ve kaynağa başvurular içeren ortak bir CSV/JSONL olay şeması oluşturur. Çıktı varsayılan olarak sıralanmamıştır; `--sort` ile kronolojik olarak sıralanır ve yinelenenler birleştirilir. Ayrıca bir Timesketch içe aktarma profilini de destekler. Yerel ayrıştırıcı dışa aktarımları ve `auto-parse -j` mevcut şemalarını korur.

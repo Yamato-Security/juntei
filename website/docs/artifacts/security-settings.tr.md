@@ -1,6 +1,6 @@
 # Güvenlik Ayarları { #security-settings }
 
-Juntei, artefakt kayıtlarını, meta verileri ve ayrıştırma tanılarını korur. Ayrıştırıcıya özgü tespit kuralları Juntei Pro içinde değerlendirilir. Persistence Hunter mevcut kontrollerini ve politika profillerini korur.
+Juntei, artefakt kayıtlarını, meta verileri ve ayrıştırma tanılarını korur. Ayrıştırıcıya özgü tespit kuralları Juntei Pro içinde değerlendirilir. Persistence Hunter, mevcut denetimleri ve ilke profilleriyle kullanılabilir olmaya devam eder.
 
 ## Bunlar nedir { #what-they-are }
 
@@ -137,8 +137,8 @@ Defender dışlamalarını listeler.
 
 ## İnceleme stratejisi { #investigation-strategy }
 
-1. Her ana bilgisayarda Juntei ile çalıştırın ve ana bilgisayarları birbiriyle karşılaştırın: yalnızca
-   tek bir ana bilgisayarda bulunan bir ayar dikkat çeker.
+1. Her ana bilgisayarı ayrıştırın ve saklanan ayarlarını karşılaştırın: yalnızca tek bir ana bilgisayarda
+   bulunan bir ayar dikkat çeker.
 2. Her Defender dışlamasını ana bilgisayarda ve Defender günlüklerinde bulunan araçlarla karşılaştırın
    (Olay 5007 yapılandırma değişikliklerini kaydeder).
 3. Anahtar zamanlarını oturum açmalar, hizmet yüklemeleri ve işlem oluşturma ile ilişkilendirin.
@@ -157,5 +157,5 @@ Defender dışlamalarını listeler.
 - [Microsoft: about_Logging_Windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows)
 - [MITRE ATT&CK T1562.001: Impair Defenses: Disable or Modify Tools](https://attack.mitre.org/techniques/T1562/001/)
 - [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)
-- [Microsoft: NTFS LastAccessTime behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
-- [Microsoft: Defender exclusion risks](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)
+- [Microsoft: NTFS LastAccessTime davranışı](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
+- [Microsoft: Defender dışlamalarının riskleri](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)

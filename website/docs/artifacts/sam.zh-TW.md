@@ -28,7 +28,7 @@ C:\Windows\System32\config\SAM.LOG2
 - RID 500 即使被重新命名，仍是內建的 Administrator 帳戶；僅憑名稱並不足夠。
 - `LastLogon` 與計數器是登錄檔狀態，而非完整的逐工作階段稽核軌跡。
 - `HiddenFromLogonUI` 會將帳戶從登入畫面隱藏；它並不會停用該帳戶。
-- 內建的 `DefaultAccount` 與 `WDAGUtilityAccount` 可能是合理地被隱藏。
+- 內建的 `DefaultAccount` 與 `WDAGUtilityAccount` 被隱藏可能是正常的。
 - 因 `F` 值損毀／缺漏而得到的 null 帳戶旗標，不可解讀為已啟用。
 - `NamesKeyLastWrittenUTC` 可近似帳戶名稱的註冊脈絡，但並不保證是建立時間。
 
@@ -76,7 +76,7 @@ juntei parse-registry sam -d evidence/ -t jsonl \
 | `FailedLogonCount`, `LogonCount` | 累計／狀態計數器，其更新行為依 Windows 而定；請作為脈絡使用，而非精確的事件數量。 |
 | `PasswordHint` | 使用者提供的敏感提示；可能暴露密碼模式。請妥善處理。 |
 | `InternetUserName` | 若存在，為所連結的 Microsoft 帳戶身分。 |
-| `HiddenFromLogonUI` | 介面隱藏狀態。請檢查高 RID／非預期的自訂帳戶；並不代表已停用。 |
+| `HiddenFromLogonUI` | 介面隱藏狀態（JSON 中為 `HiddenFromLogonUi`）。請檢查高 RID／非預期的自訂帳戶；並不代表已停用。 |
 | `HomeDirectory`, `HomeDrive`, `ProfilePath`, `LogonScript` | 本機帳戶的環境／登入設定；不尋常的指令碼／UNC 路徑可能表示持續存取。 |
 | `KeyLastWrittenUTC` | RID 帳戶機碼的變更時間。屬於機碼層級，並非特定欄位。 |
 | `NamesKeyLastWrittenUTC` | 使用者名稱對應機碼的變更時間；可用來近似帳戶的生命週期。 |

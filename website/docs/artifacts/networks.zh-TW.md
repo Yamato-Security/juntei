@@ -56,7 +56,7 @@ C:\Windows\System32\config\SYSTEM (ControlSet00N\…)
 - **只有第一次與最後一次。** 每個設定檔只有一次第一次連線與一次最後一次連線，而非每一次
   連線。設定檔機碼的最後寫入時間通常與最後一次連線相符。
 - **名稱會重複。** Windows 會將未受管理的有線網路命名為「Network」、「Network 2」等。
-  Wi-Fi SSID 並非唯一。請使用 `GatewayMac` 與 `DnsSuffix` 區分網路，並與 DHCP 記錄
+  Wi-Fi SSID 並非唯一。請使用 `GatewayMAC` 與 `DNS-Suffix` 區分網路，並與 DHCP 記錄
   及資產清冊交叉比對。閘道 MAC 不一定是 Wi-Fi 存取點的 BSSID，單憑它也無法確立實體位置。
 - **共用、Proxy 與路由**屬於設定：共用或連接埠 Proxy 可能被設定後
   從未使用。每個值本身都沒有時間；機碼的最後寫入時間是其中任何一個值
@@ -123,7 +123,7 @@ juntei parse-registry networks -d evidence/ -t jsonl \
 
 1. 依 `LastConnectedUTC` 排序設定檔，並檢查事件前後的網路：未知的
    Wi-Fi 網路、行動熱點、VPN。
-2. 使用 `GatewayMac` 與 `DnsSuffix` 區分同名的網路，並在
+2. 使用 `GatewayMAC` 與 `DNS-Suffix` 區分同名的網路，並在
    不同主機之間比對同一個網路。
 3. 檢查每一個連接埠 Proxy 與共用。指向內部主機 3389 或 445 的連接埠 Proxy，或
    分享暫存資料夾（`C:\ProgramData`、`C:\Users\Public`）的共用，都是調查線索。請與事件

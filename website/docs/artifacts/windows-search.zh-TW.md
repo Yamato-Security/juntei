@@ -25,7 +25,7 @@ Windows 7 至 Windows 11 21H2，以及同時期的 Windows Server 版本，將�
 
 ## 分析注意事項 { #analyst-cautions }
 
-- 請解析不會變動的證據副本。Juntei 使用記憶體映射來有效存取檔案；讀取期間請勿修改或截短資料庫。
+- 請剖析不會變動的證據副本。Juntei 使用記憶體映射來有效存取檔案；讀取期間請勿修改或截短資料庫。
 - `GatherTime` 是索引子讀取項目的時間，而不是使用者建立、變更或開啟它的時間。建立索引在背景執行，通常在變更後數分鐘到數小時才進行，並會在電腦忙碌或使用電池時暫停。
 - `DateCreated`、`DateModified` 與 `DateAccessed` 是索引子從檔案複製而來的副本。項目再次建立索引時會重新整理這些值，因此它們描述的是 `GatherTime` 當時的檔案。
 - `ItemPath` 是顯示路徑。`ItemURL` 與 `GatherPath` 是編目器的 URL：檔案為 `file:`（Windows 8 及之後的版本以 `[GUID]` 表示磁碟區）、Internet Explorer 的歷程記錄為 `iehistory://{SID}/`、Outlook 項目為 `mapi://`、離線檔案為 `csc://{SID}/`，Windows 應用程式的內容則為 `winrt://{SID}/`。
@@ -120,7 +120,7 @@ Juntei 會為每個已建立索引的項目寫入一筆記錄，並以項目的�
 | `PropertyCount` | 屬性存放區為該項目保存的屬性數量。 |
 | `OtherProperties` | 其他所有屬性，以 `Name=Value` 表示並以 `; ` 分隔。 |
 | `SourceFile` | 所讀取的資料庫，為相對於輸入目錄的路徑；使用 `-f` 時則為其檔名。對 SQLite 索引而言為 `Windows.db`，或在單獨讀取時為 `Windows-gather.db`。 |
-| `Problems` | 無法解碼的值、不是時間的時間、重複的資料列，以及損毀。請勿隱藏。請查看資料庫是否警告 WAL 檔案遺失或有框架被忽略。執行檢查點後沒有 WAL 可能是正常現象。 |
+| `Problems` | 無法解碼的值、不是時間的時間、重複的資料列，以及損毀。請勿隱藏。請查看資料庫是否警告 WAL 檔案遺失或有訊框被忽略。執行檢查點後沒有 WAL 可能是正常現象。 |
 
 JSON 與 JSONL 保留相同的欄位，但值帶有型別：數字維持為數字，缺少的值為 `null`。它們以 `Properties` 取代 `OtherProperties`，其中包含該項目的每一個屬性及其名稱、數值識別碼、型別（ESE 的資料行型別，或 SQLite 索引中的 variant 型別，例如 `VT_LPWSTR` 或 `VT_FILETIME`）與值；對時間而言，則會在其解讀出的時間旁保留原始的 FILETIME tick 數。`Gather` 保存收集器資料列的各資料行。
 

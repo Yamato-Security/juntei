@@ -38,7 +38,7 @@ System-Hives `SYSTEM` und `SOFTWARE` für Host- und Benutzernamen.
 
 - **Der Profilinhaber ist nicht notwendigerweise das Prozesskonto.** Ein unter einem anderen
   Konto gestartetes Programm kann ein Fenster in der Sitzung dieses Benutzers anzeigen und Metadaten im Cache dieses Benutzers hinterlassen.
-  `User` und `UserSid` identifizieren den Inhaber des Hives, nicht den Sicherheitskontext des Prozesses.
+  `User` und `UserSID` identifizieren den Inhaber des Hives, nicht den Sicherheitskontext des Prozesses.
 - **Keine Zeit pro Programm.** `KeyLastWrittenUTC` ist der letzte Schreibzugriff auf den Schlüssel: die jüngste Änderung an
   einem seiner Programme, nicht der Zeitpunkt, zu dem ein bestimmtes Programm ausgeführt wurde. Prefetch, BAM, UserAssist und Ereignisprotokolle liefern
   Zeiten.

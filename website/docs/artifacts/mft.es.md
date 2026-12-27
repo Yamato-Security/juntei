@@ -158,7 +158,7 @@ de investigación plano omita la estructura de bajo nivel. Con `-x`, cada entrad
 2. Busque rutas completas, dobles extensiones sospechosas, ADS, directorios de preparación y hashes o nombres conocidos.
    Con `-x`, incluya los nombres del espacio residual que no tiene ningún archivo en uso (`CopyOfEntryInUse` `False`); con
    `-i -E ps1,bat,vbs,js`, lea los scripts pequeños directamente desde el CSV.
-3. Pivote la entrada y la secuencia y el `USN` hacia el Diario USN.
+3. Pivote con la entrada, la secuencia y el `USN` hacia el Diario USN.
 4. Compare las referencias MFT de Prefetch, LNK y Jump List con el registro de destino.
 5. Correlacione la eliminación con la cuarentena de Defender o con la actividad `FILE_DELETE` o de cambio de nombre del USN.
 

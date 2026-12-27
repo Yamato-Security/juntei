@@ -124,7 +124,7 @@ juntei persistence-hunter -d evidence/ --min-severity info -T 4 -o PersistenceHu
 真正的登錄區。SOFTWARE 中記錄的原始系統磁碟機會對應到所擷取的系統磁碟區，因此即使將原始的 `C:`
 磁碟區以不同的證據磁碟機代號掛載，也不會捨棄酬載中繼資料。
 
-`auto-parse` 也會執行此獵捕工具，並將 `persistence/PersistenceHunter.csv`（或 `.json`/`.jsonl`）
+`auto-parse` 也會執行此獵捕工具，並將 `Persistence/PersistenceHunter.csv`（或 `.json`/`.jsonl`）
 儲存在每台電腦的目錄中，旁邊附有 `PersistenceHunter-logs.txt`。其發現項目也會進入選用的
 `-j <FILE>` SIEM 時間軸。自動解析使用 `--min-severity info`，以保留完整的設定清查，包括符合
 允許規則的項目。

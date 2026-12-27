@@ -23,7 +23,7 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
 | ShimCache | [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) | [Security Ronin shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) |
 | Defender | [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) | [Sootmark defender](https://github.com/Sootmark/defender) |
 | Outlook | [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) | [Microsoft outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) |
-| VHDX 디스크 이미지 (`mount`, `auto-parse --vhdx`) | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) 및 [ntfs-core](https://github.com/SecurityRonin/ntfs-forensic), [fuser](https://github.com/cberner/fuser)로 제공 | Microsoft의 MS-VHDX |
+| VHDX 디스크 이미지 (`mount`, `auto-parse --vhdx`) | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) 및 [ntfs-core](https://github.com/SecurityRonin/ntfs-forensic)를 [fuser](https://github.com/cberner/fuser)로 제공 | Microsoft의 MS-VHDX |
 | E01 / Ex01 (`mount`, `auto-parse --e01`) | [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) | [ewf-image](https://github.com/ebrig/ewf-image) (Apache-2.0); [libewf](https://github.com/libyal/libewf) (EWF1/EWF2) |
 | 레지스트리 | [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) | 아래에 기재된 레지스트리 형식 및 복구 연구 |
 
@@ -108,7 +108,7 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   제공했습니다. **Plaso**의 TeamViewer 파서와 테스트 파일, DFIR Artifact Museum에 있는 실습 로그 발췌본을
   포함한 Synacktiv의 글 *Legitimate RATs*, Fox-IT의 **dissect.target** 원격 액세스 플러그인은 AnyDesk,
   TeamViewer, Splashtop, RustDesk 로그의 참고 자료가 되었습니다. 랜섬웨어 공격에 악용된 정상 도구에 관한
-  JPCERT/CC와 트렌드마이크로의 JSAC 2023 분석은 일본어 환경의 컴퓨터에 남은 Atera 명령 로그를 보여 주었습니다.
+  JPCERT/CC와 Trend Micro의 JSAC 2023 분석은 일본어 환경의 컴퓨터에 남은 Atera 명령 로그를 보여 주었습니다.
 - Mandiant의 **BitsParser**(Apache-2.0)와 ANSSI의 **bits_parser**(MIT)는 BITS 대기열의 작업 레코드와 파일 레코드의
   참고 자료가 되었습니다. BitsParser는 `qmgr.db`의 독립적인 판독 결과도 되었으며, Fox-IT의 **dissect.esedb**는
   비교를 위해 작성한 두 번째 디코딩에서 행을 읽었습니다.

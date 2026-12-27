@@ -91,6 +91,8 @@ exporting the analyst's absolute directory names; consult the native record usin
 `InputRecord` for the original source. Paths recorded in the evidence, such as Windows executable
 paths, remain unchanged.
 
+Current Juntei inputs use abbreviated labels such as `Comp`, `Filename`, `Args` and `Attr`. MFT CSV also accepts the current `File`, `SN`, `ParentEntryNum`, `ParentSN`, `Type`, `USN`, `LogfileSN` and `HasADS` headers, keeping sequence-number generations and DOS/ADS distinctions intact. Older exported labels remain accepted, and `SourceField` retains the spelling in the actual input. Hayabusa input retains its own `Computer` field. Boot-sector and security-descriptor metadata without event timestamps remains in the original parsed results; it does not create timeline events.
+
 ## Common event fields
 
 | Field | Meaning |
@@ -145,8 +147,6 @@ the resolution of the clock that wrote it.
 
 ## What the times mean
 
-[Group Policy](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — The timeline distinguishes a preference edit in UTC, the containing key's last write and processing start and end times. The original refresh string has no reliable offset. It stays out of the timeline, as do untimed script registrations.
-
 A timestamp is evidence about a recorded object. It is not, by itself, proof of execution or an
 attack. The adapters intentionally keep these distinctions:
 
@@ -162,6 +162,10 @@ attack. The adapters intentionally keep these distinctions:
 | Outlook PST, OST, MSG and OFT | Message submission/delivery; folder, item and attachment creation/modification; calendar start/end/reminders; task start/due/completion/reminders; and explicitly typed time properties. Scheduled times do not prove a meeting occurred, a reminder fired or a program executed. A stored delivery time does not prove the message was read. |
 | User Access Logging (UAL) | First/last access metadata, database insertion/creation, first/last seen and stored operating-system boot time. Role, account, source address and daily counters remain context. Daily dates/counts are not invented midnight logons; untimed identity and DNS rows remain in the original parsed results. |
 | Group Policy analysis | GPO and WMI filter creation and change and the last change of each GPO, link and WMI filter attribute from replication metadata (with its version and domain controller). Preference edits and Group Policy processing are the Group Policy files' and registry state's events. A change time doesn't say who made the change; SYSVOL file times are left to the `$MFT`. |
+| [Group Policy](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) | The timeline distinguishes a preference edit in UTC, the containing key's last write and processing start and end times. The original refresh string has no reliable offset. It stays out of the timeline, as do untimed script registrations. |
+| [Active Directory (NTDS)](../artifacts/ntds.md#timeline-behavior) | Object creation and deletion, password changes, account expiration, changes to group membership and the last logon, both on this domain controller and replicated. The replicated last logon can be up to 14 days behind. |
+| [AD CS (CertLog)](../artifacts/certlog.md#timeline-behavior) | Request submission, resolution and revocation, plus the initial and last distinct CRL publication attempts. Certificate validity dates do not establish when a certificate was used. |
+| [BITS](../artifacts/bits.md#timeline-behavior) | Job creation, last modification and transfer completion. The source file time stays in the details. |
 | Amcache | Inventory key last writes, parent volume key context, recorded install dates and PE link metadata. Inventory presence or LinkDate alone does not prove execution. |
 | ShimCache | Stored file modification, cache-update metadata and cache key last write. None is automatically an execution timestamp. |
 | SRUM | Provider timestamp/bucket, connection start, explicit start/end interval fields and application-identifier metadata. Bytes, duration and other counters are not dates. |
@@ -312,6 +316,14 @@ leave the existing timeline untouched. The completed timeline is staged beside i
 and replaces it atomically. Use a new output filename for each run when retaining an earlier
 complete export matters.
 
+## Newer multi-table parsers
+
+Native JSON/JSONL carries each table name. For a standalone CSV, the browser, WebCache and Outlook adapters identify its table from the column schema, so renaming the CSV or using automatic parsing's source suffixes does not change timestamp interpretation. UAL keeps its explicit known timestamp fields; access counters and unrelated date-looking text are not guessed as dates.
+
+Outlook property rows are projected only when their declared type is a time or multiple-time type. A string containing a date remains a string. Embedded messages keep their item IDs and parent references, and attachment extraction times are not substituted for stored attachment timestamps. Untimed file, recipient, contact or property rows remain in the native output, and the terminal summary counts them as untimed.
+
+The same CSV and JSONL output schemas apply to these parsers; adding a new artifact does not add hundreds of CSV columns. Artifact-specific context stays in `Details`.
+
 ## Further details
 
 - [Timesketch CSV/JSONL import](https://timesketch.org/guides/user/import-from-json-csv/)
@@ -319,13 +331,3 @@ complete export matters.
 - [Plaso output and formatting](https://plaso.readthedocs.io/en/latest/sources/user/Output-and-formatting.html)
 - [Evidence and interpretation](../overview/evidence-model.md)
 - [Output formats](../getting-started/output-formats.md)
-
-Current Juntei inputs use abbreviated labels such as `Comp`, `Filename`, `Args` and `Attr`. MFT CSV also accepts the current `File`, `SN`, `ParentEntryNum`, `ParentSN`, `Type`, `USN`, `LogfileSN` and `HasADS` headers, keeping sequence-number generations and DOS/ADS distinctions intact. Older exported labels remain accepted, and `SourceField` retains the spelling in the actual input. Hayabusa input retains its own `Computer` field. Boot-sector and security-descriptor metadata without event timestamps remains in the original parsed results; it does not create timeline events.
-
-## Newer multi-table parsers
-
-Native JSON/JSONL carries each table name. For a standalone CSV, the browser, WebCache and Outlook adapters identify its table from the column schema, so renaming the CSV or using automatic parsing's source suffixes does not change timestamp interpretation. UAL keeps its explicit known timestamp fields; access counters and unrelated date-looking text are not guessed as dates.
-
-Outlook property rows are projected only when their declared type is a time or multiple-time type. A string containing a date remains a string. Embedded messages keep their item IDs and parent references, and attachment extraction times are not substituted for stored attachment timestamps. Untimed file, recipient, contact or property rows remain traceable in the native output and untimed report.
-
-The same CSV and JSONL output schemas apply to these parsers; adding a new artifact does not add hundreds of CSV columns. Artifact-specific context stays in `Details`.

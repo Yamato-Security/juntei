@@ -38,7 +38,7 @@ Colete o `UsrClass.dat` com seus logs de transação de cada perfil, além dos h
 
 - **O dono do perfil não é necessariamente a conta do processo.** Um programa iniciado com outra
   conta pode exibir uma janela na sessão deste usuário e deixar metadados no cache deste usuário.
-  `User` e `UserSid` identificam o dono do hive, não o contexto de segurança do processo.
+  `User` e `UserSID` identificam o dono do hive, não o contexto de segurança do processo.
 - **Sem horário por programa.** `KeyLastWrittenUTC` é a última gravação da chave: a alteração mais recente em
   qualquer um de seus programas, não quando um programa específico foi executado. Prefetch, BAM, UserAssist e logs de eventos fornecem
   horários.

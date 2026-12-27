@@ -163,13 +163,13 @@ gatherer တွင်သာ ရှိသော item များနှင့် 
 | `Store` | `System_Search_Store`- `file`၊ `mapi` (Outlook)၊ `iehistory`၊ `csc` (offline ဖိုင်များ) သို့မဟုတ် `winrt` (Windows app များ)။ |
 | `IsFolder`, `IsDeleted` | သိမ်းဆည်းထားသည့်အတိုင်း `System_IsFolder` နှင့် `System_IsDeleted`။ |
 | `DeletedCount` | Gatherer row ၏ ဖျက်မှု counter။ |
-| `Size` | `System_Size` (byte ဖြင့်)။ Placeholder ပါသော ဖိုင်တွဲများအတွက် ဗလာ။ |
+| `Size` | `System_Size` (byte ဖြင့်)။ ဖိုင်တွဲများတွင် placeholder တစ်ခုသာ ပါသောကြောင့် ၎င်းတို့အတွက် ဗလာ။ |
 | `FileAttributes` | `System_FileAttributes` ကို နံပါတ်အဖြစ် (16 directory၊ 32 archive၊ 2 hidden၊ …)။ |
 | `FileOwner` | Indexer ဖတ်ခဲ့သည့်အတိုင်း `System_FileOwner` (`DOMAIN\user`)။ |
 | `DateCreated`, `DateModified`, `DateAccessed` | Indexer ကူးယူခဲ့သည့်အတိုင်း ဖိုင်၏ အချိန်များ (UTC)။ |
 | `ItemDate` | `System_ItemDate`- message တစ်ခု၏ ပေးပို့ချိန် သို့မဟုတ် ဓာတ်ပုံတစ်ပုံ၏ ရိုက်ကူးသည့်ရက်စွဲကဲ့သို့ item ၏ ကိုယ်ပိုင် ရက်စွဲ။ ဖိုင်တစ်ခုအတွက် များသောအားဖြင့် စက္ကန့်အထိ ၎င်း၏ ပြင်ဆင်ချိန်။ |
 | `GatherTime` | `System_Search_GatherTime`- indexer က item ကို ဖတ်ခဲ့သည့်အချိန် (UTC)။ |
-| `GatherLastModified` | Gatherer row ၏ `LastModified`- crawler က ၎င်းကို queue ထဲ ထည့်ခဲ့ချိန်က item ၏ ပြင်ဆင်ချိန် (UTC)။ သုည သို့မဟုတ် တစ် tick ဆိုလျှင် အချိန်မသတ်မှတ်ထားပါ။ ထိုတန်ဖိုးကို စုဆောင်းသူ၏ မူရင်းဒေတာတွင်သာ ထားသည်။ |
+| `GatherLastModified` | Gatherer row ၏ `LastModified`- crawler က ၎င်းကို queue ထဲ ထည့်ခဲ့ချိန်က item ၏ ပြင်ဆင်ချိန် (UTC)။ သုည သို့မဟုတ် တစ် tick သည် သတ်မှတ်မထားသော အချိန်ကို ဖော်ပြပြီး gatherer ၏ raw ဒေတာတွင်သာ ကျန်ရှိသည်။ |
 | `Title`, `Author` | `System_Title` နှင့် `System_Author`။ |
 | `AutoSummary` | `System_Search_AutoSummary`- item ၏ စာသား အစပိုင်း။ |
 | `CompName` | `System_ComputerName`- အညွှန်း ပိုင်ဆိုင်သော ကွန်ပျူတာ။ |

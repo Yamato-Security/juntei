@@ -34,11 +34,13 @@ juntei auto-parse -d /cases/vhdx --vhdx -o parsed
 juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 ```
 
-โหมด `--image-layout auto` ถือว่าเป็นดิสก์เมื่อพบ `Windows` ที่รากของโวลุ่มและไม่พบเครื่องหมายของชุดข้อมูลที่เก็บรวบรวม สำหรับชุดข้อมูลเชิงตรรกะ รวมถึงชุดที่แตกไว้ที่ราก ให้ใช้ `--image-layout collection` เพื่ออ่านเฉพาะดัชนีที่ส่งออกมาแล้ว ส่วน `--image-layout disk` อ่านดัชนีของดิสก์โดยตรง โดยเส้นทางต้นทางลงท้ายด้วย `:$INDEX_ALLOCATION:$I30`
+เมื่อใช้ `--image-layout auto` โวลุ่มที่มี `Windows` อยู่ที่รากและไม่มีเครื่องหมายของชุดข้อมูลที่เก็บรวบรวม จะถูกถือว่าเป็นดิสก์สำหรับการกู้คืนดัชนีไดเรกทอรี สำหรับชุดข้อมูลที่เก็บรวบรวมแบบเชิงตรรกะ โดยเฉพาะชุดที่ไฟล์ถูกวางรวมไว้ที่รากของโวลุ่ม ให้ใช้ `--image-layout collection` ซึ่งจะอ่านเฉพาะดัชนีที่ส่งออกมาแล้ว ใช้ `--image-layout disk` เพื่อกู้คืนดัชนีดั้งเดิมของดิสก์อย่างชัดแจ้ง แหล่งที่มาของดัชนีดั้งเดิมจะลงท้ายด้วย `:$INDEX_ALLOCATION:$I30`
 
-พาร์เซอร์ต้องใช้พาธ Juntei จึงคัดลอกไฟล์ที่พาร์เซอร์อ่านไปยังพื้นที่ชั่วคราวส่วนตัวด้วยบัฟเฟอร์จำกัด ได้แก่ ไฮฟ์รีจิสทรีและล็อกธุรกรรม ไฟล์เมทาดาทา NTFS ฐานข้อมูล ไฟล์ Prefetch ช็อตคัต Jump List ไฟล์ Outlook ไฟล์ประวัติ PSReadLine ไฟล์ดัชนีของถังรีไซเคิล แคชบิตแมปของ RDP ล็อกของเครื่องมือเข้าถึงระยะไกล ไฟล์ประวัติการตรวจจับของ Defender และโฟลเดอร์กักกันของ Defender ล็อกธุรกรรมและไฟล์เช็กพอยต์ที่อยู่ข้างฐานข้อมูล ESE จะถูกคัดลอกไปพร้อมกับฐานข้อมูล เพื่อให้ฐานข้อมูลที่อยู่ในสถานะ dirty ถูกอ่านโดยเล่นซ้ำล็อกแล้ว (ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)) ไฟล์อื่นทั้งหมดจะเป็นไฟล์แทนที่ว่างที่คงเวลาแก้ไขเดิมไว้ ไดเรกทอรีและพาธจึงดูเหมือนบนดิสก์ persistence-hunter จะอ่านเนื้อหาของไฟล์แทนที่จากอิมเมจเฉพาะเมื่อจำเป็น เช่น ไฟล์ปฏิบัติการที่รายการ persistence อ้างถึง **ต้องมีพื้นที่สำหรับไฟล์ที่คัดลอก** นอกเหนือจากผลลัพธ์ หากรองรับจะเขียนพื้นที่ศูนย์เป็นพื้นที่ sparse โดยรักษาชื่อ โครงสร้าง ฮาร์ดลิงก์ และเวลาแก้ไข เวลาแหล่งข้อมูล LNK และ Jump List มาจากสแนปช็อตเมทาดาทา NTFS เดิม ไม่ใช่สำเนาชั่วคราว เมื่อจบตามปกติรวมถึงกรณีพาร์เซอร์ผิดพลาดจะลบสำเนา แต่การบังคับหยุดอาจทิ้งไฟล์ไว้ ต้นฉบับอ่านอย่างเดียวและใช้ล็อก VHDX ที่ค้างในหน่วยความจำเท่านั้น
+Juntei คัดลอกไฟล์ที่จำเป็นสำหรับการแยกวิเคราะห์จากโวลุ่ม NTFS ในอิมเมจไปยังพื้นที่ทำงานส่วนตัว ตัวอย่างเช่น ไฮฟ์รีจิสทรี เมตาดาตาของ NTFS ฐานข้อมูล บันทึกของ IIS และเว็บเซิร์ฟเวอร์อื่น บันทึกของ Windows Firewall บันทึกข้อความของ PowerShell ประวัติเชลล์ และงานตามกำหนดเวลา สำหรับฐานข้อมูล ESE นั้น Juntei จะคัดลอกบันทึกธุรกรรมและไฟล์จุดตรวจสอบที่อยู่ในโฟลเดอร์เดียวกันด้วย (ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)) โดยทั่วไปไฟล์ปกติอื่น ๆ จะแสดงเป็นไฟล์ว่างที่คงเวลาแก้ไขเดิมไว้ เมื่อ `persistence-hunter` ต้องใช้เนื้อหาของไฟล์ เช่น โปรแกรมที่รายการเริ่มต้นระบบอ้างถึง จึงจะอ่านเนื้อหานั้นจากอิมเมจโดยตรง
 
-การค้นหาโฮสต์ CSV/JSON/JSONL และ `-j` ใช้ขั้นตอนปกติ `Image` ใน `manifest.json` ระบุอิมเมจต้นฉบับ ส่วน `EvidenceRoot` ระบุพาธสัมพัทธ์ภายใน ข้อผิดพลาดการอ่านและชื่อไม่ปลอดภัยอยู่ใน `ImageErrors` และแถวล้มเหลวของ `manifest.csv` จะเก็บผลที่อ่านได้และคืนรหัส 1 หากอินพุตไม่สมบูรณ์ ไม่เปลี่ยนชื่ออันตรายหรือกำกวม และนอกจากดัชนีไดเรกทอรีที่กล่าวไว้ข้างต้นแล้ว จะไม่แยกสตรีม NTFS ที่มีชื่อ เช่น alternate data stream `Zone.Identifier` อาร์ติแฟกต์ที่รวบรวมเป็นไฟล์ปกติยังใช้ได้
+**ต้องมีพื้นที่ดิสก์ชั่วคราวเพียงพอสำหรับไฟล์ที่คัดลอก** นอกเหนือจากผลลัพธ์ การอ่านใช้บัฟเฟอร์ที่มีขนาดจำกัด และส่วนที่เป็นศูนย์ทั้งหมดจะถูกเขียนเป็นช่องว่าง (hole) หากระบบไฟล์ของเครื่องรองรับ ชื่อไฟล์ โครงสร้างไดเรกทอรี ฮาร์ดลิงก์ และเวลาแก้ไขไฟล์เดิมจะถูกรักษาไว้ เวลาแก้ไขของไฟล์ประวัติ PowerShell ต้นทาง และเวลาสร้าง แก้ไข และเข้าถึงของไฟล์ LNK และ Jump List ต้นทาง มาจากสแนปช็อตของเมทาดาทา NTFS เดิม ไม่ใช่จากไฟล์ชั่วคราว พื้นที่ทำงานจะถูกลบเมื่อจบการทำงานตามปกติ รวมถึงเมื่อมีการรายงานข้อผิดพลาดของพาร์เซอร์ แต่การบังคับหยุดอาจทิ้งไฟล์ชั่วคราวไว้ อิมเมจต้นทางถูกเปิดแบบอ่านอย่างเดียว และการอัปเดตล็อก VHDX ที่ค้างอยู่จะถูกนำมาใช้ในหน่วยความจำเท่านั้น
+
+การค้นหาคอมพิวเตอร์ เอาต์พุตแยกตามโฮสต์ CSV/JSON/JSONL และ `-j` ใช้ขั้นตอนการพาร์สเดียวกับไดเรกทอรีหลักฐานทั่วไป `Image` ใน `manifest.json` ระบุอิมเมจต้นฉบับ ส่วน `EvidenceRoot` ระบุพาธสัมพัทธ์ภายในโครงสร้างอิมเมจที่เตรียมไว้ อิมเมจ โวลุ่ม และไฟล์ที่อ่านไม่ได้ รวมถึงชื่อไฟล์ที่แสดงอย่างปลอดภัยไม่ได้ จะถูกรายงานใน `ImageErrors` และในแถวที่ล้มเหลวของ `manifest.csv` หลักฐานที่อ่านได้ยังคงถูกพาร์ส และโปรเซสจะจบด้วยสถานะ 1 หากอินพุตอิมเมจใดไม่สมบูรณ์ ชื่อที่ไม่ปลอดภัยหรือกำกวมจะถูกปฏิเสธ แทนที่จะถูกเปลี่ยนชื่อโดยไม่แจ้ง นอกจากดัชนีไดเรกทอรีที่เตรียมไว้ตามที่อธิบายข้างต้นแล้ว จะไม่แยกสตรีม NTFS ที่มีชื่อ เช่น alternate data stream `Zone.Identifier` ส่วนอาร์ติแฟกต์ที่เก็บรวบรวมไว้แล้วเป็นไฟล์ปกติภายในอิมเมจ triage ยังคงใช้งานได้
 
 คำสั่ง [`mount` แยกต่างหาก](mount.md) เปิดระบบไฟล์ให้โปรแกรมอื่นและยังต้องใช้ Linux FUSE โดย `auto-parse --vhdx` ไม่ได้เรียกใช้คำสั่งนี้
 
@@ -340,6 +342,9 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
 │   │   ├── FirewallLogs-logs.txt
+│   │   ├── IIS-Requests.csv  # when IIS logs are found
+│   │   ├── IIS-SigmaAlerts.csv  # with --sigma or --sigma-rules
+│   │   ├── IIS-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -365,6 +370,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── UAL-SystemIdentity.csv
 │   │   └── UAL-logs.txt
 │   ├── Persistence/
+│   │   ├── PersistenceHunter.csv
+│   │   ├── PersistenceHunter-logs.txt
 │   │   ├── Registry-BCD.csv
 │   │   ├── Registry-BCD-logs.txt
 │   │   ├── Registry-Persistence.csv
@@ -444,9 +451,9 @@ CSV แยกตารางออกจากกันเพราะแต่�
 | `FileAndFolderOpening` | Jump Lists, ทางลัด LNK, Microsoft Office, รายการ MRU, กล่องโต้ตอบ Open และ Save As, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, ถังรีไซเคิล, ShimCache, ดัชนี Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
-| `NetworkActivity` | งาน BITS (การดาวน์โหลดและการอัปโหลดที่เข้าคิวไว้); แคช URL ของ CryptoAPI (การดาวน์โหลดด้วย `certutil -urlcache`, CRL และการตอบกลับ OCSP); บันทึกของไฟร์วอลล์ Windows (การเชื่อมต่อที่อนุญาตและแพ็กเก็ตที่ถูกทิ้ง); โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง; การเชื่อมต่อ ปริมาณการรับส่งข้อมูล และ push notification ของ SRUM; ล็อกการเข้าถึงของ Apache, Nginx และ Tomcat พร้อมการแจ้งเตือน Sigma |
+| `NetworkActivity` | งาน BITS (การดาวน์โหลดและการอัปโหลดที่เข้าคิวไว้); แคช URL ของ CryptoAPI (การดาวน์โหลดด้วย `certutil -urlcache`, CRL และการตอบกลับ OCSP); บันทึกของไฟร์วอลล์ Windows (การเชื่อมต่อที่อนุญาตและแพ็กเก็ตที่ถูกทิ้ง); คำขอ IIS และการแจ้งเตือน Sigma ของคำขอเหล่านั้นเมื่อใช้ `--sigma`; โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง; การเชื่อมต่อ ปริมาณการรับส่งข้อมูล และ push notification ของ SRUM; ล็อกการเข้าถึงของ Apache, Nginx และ Tomcat พร้อมการแจ้งเตือน Sigma |
 | `LateralMovement` | การเชื่อมต่อขาออกของผู้ใช้ผ่าน Remote Desktop, PuTTY และ WinSCP, ไดรฟ์ที่แมปและแชร์; ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect; แคชบิตแมปของ RDP (ไทล์ของหน้าจอระยะไกล); การบันทึกการเข้าถึงของผู้ใช้ (ไคลเอนต์ของบทบาทต่าง ๆ บนเซิร์ฟเวอร์); นโยบายกลุ่มจาก `ntds.dit` และ SYSVOL ของ domain controller; รวมถึงบัญชี คอมพิวเตอร์ และกลุ่มของ Active Directory จาก `ntds.dit` |
-| `Persistence` | การกำหนดค่าบูต (BCD), การเริ่มอัตโนมัติผ่านรีจิสทรี, บริการ, TaskCache, ไฟล์งานตามกำหนดเวลา (`Windows\System32\Tasks` และ `Windows\Tasks\*.job`) |
+| `Persistence` | ผลการตรวจพบของ Persistence Hunter, การกำหนดค่าบูต (BCD), การเริ่มอัตโนมัติผ่านรีจิสทรี, บริการ, TaskCache, ไฟล์งานตามกำหนดเวลา (`Windows\System32\Tasks` และ `Windows\Tasks\*.job`) |
 | `ProcessExecution` | ความเข้ากันได้ของแอปพลิเคชัน, BAM และ DAM, FeatureUsage และรายการที่ปักหมุด, MuiCache, Prefetch, ไทม์ไลน์ Prefetch, กิจกรรมแอปพลิเคชัน/CPU ของ SRUM, UserAssist, ไทม์ไลน์ของ Windows (`ActivitiesCache.db`) |
 | `Registry` | คีย์และค่าของไฮฟ์ทั่วไป รวมถึงเรคคอร์ดที่กู้คืน |
 | `SecurityProducts` | ประวัติการตรวจจับของ Defender; เมทาดาทาการกักกันของ Defender และเนื้อหาที่แยกออกมา (ไม่บังคับ); การตั้งค่าความปลอดภัย (Defender, UAC, การป้องกันข้อมูลรับรอง, RDP, ไฟร์วอลล์, การบันทึก) |
@@ -466,25 +473,31 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 
 ชื่อไฟล์ CSV เริ่มต้นได้แก่ `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
+`PersistenceHunter.csv`,
 `PCA.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
+`PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
-`Registry-SecuritySettings.csv`,
+`Registry-LsaSecrets.csv`,
+`GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` และ
 `ActivitiesCache.csv` ตารางที่ได้จากรีจิสทรีใช้คำนำหน้า `Registry-` รวมถึง
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` และ `Registry-SystemInfo.csv`
 คีย์และค่าของไฮฟ์ทั่วไปอยู่ใน `Registry-Dump.csv` ตาราง Amcache ได้แก่
-`FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
-Registry-Amcache-Files.csv และ `Registry-Amcache-Summary.csv` Jump Lists ใช้
+`FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`
+และ `Registry-Amcache-Summary.csv` Jump Lists ใช้
 `FileAndFolderOpening/JumpLists-AutomaticDestinations.csv` และ
 `JumpLists-CustomDestinations.csv` ไม่มีไดเรกทอรีย่อยสำหรับ Amcache หรือ Jump Lists
 ตาราง SRUM ใช้ชื่อไฟล์ `SRUM-` ไว้ใต้หมวดหมู่ของตนโดยตรง เช่น
 `NetworkActivity/SRUM-NetworkConnections.csv`
+คำขอ IIS อยู่ใน `NetworkActivity/IIS-Requests.csv` พร้อม `IIS-logs.txt` ส่วนผลที่ตรงกับกฎเมื่อใช้ `--sigma` หรือ
+`--sigma-rules` จะอยู่ใน `IIS-SigmaAlerts.csv` ดู
+[ล็อก IIS W3C และ HTTPERR](execution.md#parse-file-iis)
 ตารางของการบันทึกการเข้าถึงของผู้ใช้อยู่ใน `LateralMovement` โดยแยกหนึ่งไฟล์ต่อหนึ่งตาราง เช่น
 `UAL-Clients.csv` และ `UAL-SystemIdentity.csv` พร้อม `UAL-logs.txt` ดู
 [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](../artifacts/ual.md#automatic-parsing)

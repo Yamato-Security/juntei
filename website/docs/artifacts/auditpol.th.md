@@ -36,14 +36,14 @@ Windows Vista และใหม่กว่าเก็บส่วนหัว
   การตั้งค่าที่ไม่รู้จักจะทำให้ `Success` และ `Failure` ว่าง และจะไม่ถูกนับรวมในจำนวนการตั้งค่าที่ตรวจสอบ
   ตารางจำนวนที่เสียหายไม่สามารถเลื่อน word ที่สงวนไว้ให้กลายเป็นการตั้งค่าการตรวจสอบอื่นได้
   ข้อมูลที่เก็บมาอาจมีช่อง (slot) เพิ่มเติมเกินกว่าแค็ตตาล็อกชื่อ/GUID การตั้งค่าและ
-  `SubcategoryId` ที่เป็นตัวเลขของช่องเหล่านั้นจะถูกเก็บไว้โดยมีชื่อ/GUID ว่าง ช่องที่จับคู่ไม่ได้ไม่ได้เป็น
+  `SubcategoryID` ที่เป็นตัวเลขของช่องเหล่านั้นจะถูกเก็บไว้โดยมีชื่อ/GUID ว่าง ช่องที่จับคู่ไม่ได้ไม่ได้เป็น
   หลักฐานของความเสียหายในตัวเอง
 
 
 - **ลำดับเป็นของ Windows เอง** ภายใน category หนึ่ง การตั้งค่าเรียงตามลำดับ message ID ของ
   subcategory ไม่ใช่ตาม GUID โดย Special Logon (`%%12548`, ดัชนี 4 ของ Logon/Logoff) อยู่ก่อน
   IPsec Quick Mode เครื่องมือที่อ่านตามลำดับ GUID จะรายงานค่าเริ่มต้นของ Windows 10 ว่า Special Logon เป็น
-  "No Auditing" และ IPsec Quick Mode เป็น "Success" `SubcategoryId` เป็น ID เดียวกับที่ event 4719
+  "No Auditing" และ IPsec Quick Mode เป็น "Success" `SubcategoryID` เป็น ID เดียวกับที่ event 4719
   (System audit policy was changed) ให้ไว้ จึงจับคู่ทั้งสองได้
 - **นโยบายที่มีผลบังคับใช้ ไม่ใช่แหล่งที่มา** Group Policy และ local policy เขียนค่าเดียวกัน
   `audit.csv` ของ Group Policy (ใน SYSVOL และ `C:\Windows\System32\GroupPolicy`) แสดงสิ่งที่

@@ -36,17 +36,21 @@ Juntei mengurai berkas yang sudah dikumpulkan dari Windows. Gunakan alat akuisis
 
 ## Berkas yang harus dikumpulkan bersama { #files-that-must-travel-together }
 
+Secara default, Juntei mencoba memutar ulang log transaksi basis data ESE di bawah ini dalam memori. Kumpulkan rangkaian lengkap log yang sesuai dan berkas titik pemeriksaan bersama setiap basis data. Jika pemutaran ulang ditolak, Juntei memberi tahu alasannya dan membaca basis data asli. Periksa status pemutaran ulang sebelum menyimpulkan bahwa perubahan terbaru sudah tercakup.
+
 - Kumpulkan hive registry beserta berkas `.LOG`, `.LOG1`, dan `.LOG2` yang berdampingan. Juntei dapat memutar ulang log
   untuk perintah registry dan ShimCache ketika hive dalam kondisi dirty.
-- Kumpulkan `SRUDB.dat` milik SRUM secara konsisten. Saat ini Juntei melaporkan database ESE yang dirty tetapi
-  tidak memutar ulang `SRU*.log`; record yang hanya ada di log tersebut tidak tersedia.
+- Kumpulkan `SRUDB.dat` milik SRUM beserta log transaksi `SRU*.log` dan `SRU.chk` di sampingnya. Jika
+  database dalam kondisi dirty, Juntei memutar ulang log tersebut di memori; tanpa log itu, record yang hanya ada
+  di log tidak tersedia.
 - Kumpulkan `$MFT` bersama `$Extend/$J` jika memungkinkan. Record USN menyimpan referensi berkas induk,
   bukan path lengkap; MFT meningkatkan resolusi path.
 - Kumpulkan `$LogFile` bersama `$MFT` dari volume yang sama dengan waktu yang sedekat mungkin. `$LogFile` berputar
   dengan cepat; pengumpulan yang lebih lambat dapat kehilangan record redo/undo sebelumnya sepenuhnya.
 - Kumpulkan SRUM bersama hive `SOFTWARE` yang bersesuaian untuk me-resolve nama akun dan nama profil Wi-Fi.
-- Kumpulkan seluruh direktori `Sum` milik Pencatatan Akses Pengguna: `SystemIdentity.mdb` menamai role-role dan
-  database `{GUID}.mdb` tahunan. Juntei juga tidak memutar ulang log transaksi `Svc*.log` miliknya.
+- Kumpulkan seluruh direktori `Sum` milik Pencatatan Akses Pengguna: `SystemIdentity.mdb` memberikan nama role-role
+  dan mencantumkan database `{GUID}.mdb` tahunan. Seperti pada SRUM, Juntei memutar ulang log transaksi
+  `Svc*.log` dan `Svc.chk` di samping database yang dirty.
 - Kumpulkan database browser beserta berkas `-wal` di sampingnya (`places.sqlite-wal`,
   `cookies.sqlite-wal`): perubahan terbaru, serta versi halaman lama yang menjadi sumber pemulihan entri
   terhapus, hanya ada di sana sampai browser melakukan checkpoint.
@@ -54,10 +58,10 @@ Juntei mengurai berkas yang sudah dikumpulkan dari Windows. Gunakan alat akuisis
   aktivitas terbaru di berkas `-wal`, dan di Windows 11 setiap tabel dapat berada di sana sementara berkas
   database-nya hanya berupa satu halaman kosong.
 - Kumpulkan seluruh folder `WebCache`: Windows terus membuka `WebCacheV01.dat` selama pengguna masuk (log on),
-  dan perubahan terbarunya hanya ada di log transaksi `V01*.log`, yang tidak diputar ulang oleh Juntei.
+  dan perubahan terbarunya hanya ada di log transaksi `V01*.log`, yang diputar ulang Juntei di memori.
 - Kumpulkan seluruh folder `Applications\Windows` milik Windows Search dari image, volume shadow copy,
   atau setelah menghentikan layanan `WSearch`: `Windows.edb` terbuka selama layanan berjalan, dan
-  perubahan terbarunya hanya ada di log transaksi `MSS*.log`, yang tidak diputar ulang oleh Juntei. Pada
+  perubahan terbarunya hanya ada di log transaksi `MSS*.log`, yang diputar ulang Juntei di memori. Pada
   Windows 11 22H2 dan yang lebih baru, perubahan terbaru `Windows.db` dan `Windows-gather.db` ada di berkas
   `-wal`-nya, yang dibaca oleh Juntei: kumpulkan juga berkas tersebut.
 - Kumpulkan berkas OST dan PST Outlook saat Outlook ditutup, atau dari image disk atau volume shadow
@@ -66,7 +70,7 @@ Juntei mengurai berkas yang sudah dikumpulkan dari Windows. Gunakan alat akuisis
 - Kumpulkan seluruh pohon `Quarantine` Defender agar Entries, ResourceData, dan Resources dapat dicocokkan.
 - Kumpulkan seluruh folder NTDS milik domain controller (`ntds.dit`, setiap `edb*.log`, dan `edb.chk`) pada
   satu titik waktu yang sama, bersama SYSVOL dari domain controller yang sama. Perubahan terbaru database
-  bisa jadi hanya ada di log, yang dicari oleh Juntei tetapi tidak diputar ulang: lihat
+  bisa jadi hanya ada di log, yang diputar ulang Juntei di memori: lihat
   [Database yang dirty](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Peringatan untuk sistem live { #live-system-cautions }

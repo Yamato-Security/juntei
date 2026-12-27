@@ -36,18 +36,21 @@ Juntei analyse des fichiers déjà collectés sur Windows. Utilisez un outil d'a
 
 ## Fichiers à collecter ensemble { #files-that-must-travel-together }
 
+Pour les bases ESE ci-dessous, Juntei tente par défaut de rejouer les journaux de transactions en mémoire. Collectez avec chaque base la séquence complète des journaux correspondants et le fichier de point de contrôle. Si le rejeu est impossible, Juntei en indique la raison et lit la base d’origine. Vérifiez le résultat du rejeu avant de conclure que les dernières modifications figurent dans la base.
+
 - Collectez les ruches du Registre avec les fichiers `.LOG`, `.LOG1` et `.LOG2` adjacents. Juntei peut rejouer les journaux
   pour les commandes de Registre et pour ShimCache lorsque la ruche est dans un état « dirty ».
-- Collectez le `SRUDB.dat` de SRUM de manière cohérente. Juntei signale actuellement une base de données ESE « dirty », mais
-  ne rejoue pas `SRU*.log` ; les enregistrements présents uniquement dans ces journaux ne sont pas disponibles.
+- Collectez le `SRUDB.dat` de SRUM avec les journaux de transactions `SRU*.log` et le fichier `SRU.chk` situés à côté. Lorsque
+  la base de données est dans un état « dirty », Juntei rejoue les journaux en mémoire ; sans eux, les enregistrements
+  présents uniquement dans les journaux ne sont pas disponibles.
 - Collectez `$MFT` à côté de `$Extend/$J` lorsque c'est possible. L'enregistrement USN stocke des références de fichiers parents,
   et non un chemin complet ; la MFT améliore la résolution des chemins.
 - Collectez `$LogFile` avec le `$MFT` du même volume, à des moments aussi proches que possible. `$LogFile` boucle
   rapidement ; une collecte plus tardive peut faire perdre entièrement les enregistrements redo/undo antérieurs.
 - Collectez SRUM avec la ruche `SOFTWARE` correspondante pour résoudre les noms de comptes et de profils Wi-Fi.
 - Collectez l'intégralité du répertoire `Sum` de la journalisation des accès utilisateur : `SystemIdentity.mdb` fournit
-  les noms des rôles et liste les bases de données annuelles `{GUID}.mdb`. Comme pour SRUM, Juntei ne rejoue pas les
-  journaux de transactions `Svc*.log` de l'UAL.
+  les noms des rôles et liste les bases de données annuelles `{GUID}.mdb`. Comme pour SRUM, Juntei rejoue les journaux
+  de transactions `Svc*.log` et le fichier `Svc.chk` situés à côté d'une base de données « dirty ».
 - Collectez les bases de données des navigateurs avec les fichiers `-wal` situés à côté (`places.sqlite-wal`,
   `cookies.sqlite-wal`) : les modifications les plus récentes, ainsi que les versions antérieures des pages à partir
   desquelles les entrées supprimées sont récupérées, ne s'y trouvent que jusqu'au prochain point de contrôle du
@@ -57,11 +60,11 @@ Juntei analyse des fichiers déjà collectés sur Windows. Utilisez un outil d'a
   alors que le fichier de base de données n'est qu'une page vide.
 - Collectez l'intégralité du dossier `WebCache` : Windows garde `WebCacheV01.dat` ouvert tant que l'utilisateur a
   une session ouverte, et ses modifications les plus récentes ne se trouvent que dans les journaux de transactions
-  `V01*.log`, que Juntei ne rejoue pas.
+  `V01*.log`, que Juntei rejoue en mémoire.
 - Collectez l'intégralité du dossier `Applications\Windows` de Windows Search à partir d'une image, d'un cliché
   instantané de volume, ou après avoir arrêté le service `WSearch` : `Windows.edb` est ouvert tant que le service
   s'exécute, et ses modifications les plus récentes ne se trouvent que dans les journaux de transactions `MSS*.log`,
-  que Juntei ne rejoue pas. Sous Windows 11 22H2 et les versions ultérieures, les modifications les plus récentes de
+  que Juntei rejoue en mémoire. Sous Windows 11 22H2 et les versions ultérieures, les modifications les plus récentes de
   `Windows.db` et de `Windows-gather.db` se trouvent dans leurs fichiers `-wal`, que Juntei lit : collectez-les aussi.
 - Collectez les fichiers OST et PST d'Outlook avec Outlook fermé, ou à partir d'une image disque ou d'un cliché
   instantané de volume : Outlook les garde ouverts tant qu'il s'exécute. Cherchez aussi des PST en dehors des dossiers
@@ -69,7 +72,7 @@ Juntei analyse des fichiers déjà collectés sur Windows. Utilisez un outil d'a
 - Collectez l'intégralité de l'arborescence `Quarantine` de Defender afin que Entries, ResourceData et Resources puissent être mis en correspondance.
 - Collectez l'intégralité du dossier NTDS d'un contrôleur de domaine (`ntds.dit`, chaque `edb*.log` et `edb.chk`)
   à un même instant, avec SYSVOL provenant du même contrôleur de domaine. Les modifications les plus récentes de la
-  base de données peuvent ne se trouver que dans les journaux, que Juntei explore mais ne rejoue pas : consultez
+  base de données peuvent ne se trouver que dans les journaux, que Juntei rejoue en mémoire : consultez
   [Une base de données « dirty »](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Précautions sur un système actif { #live-system-cautions }

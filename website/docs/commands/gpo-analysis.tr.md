@@ -166,7 +166,7 @@ olarak yazar (istek üzerine yalnızca Affected tablosu dışarıda bırakılabi
 
 ## Kirli bir veritabanı { #a-dirty-database }
 
-Son Grup İlkesi değişiklikleri yalnızca günlüklerde bulunabilir. Juntei önce etki alanı denetleyicisinin kayıt defterinde (`NTDS\Parameters`) belirtilen klasörleri, ardından `ntds.dit` dosyasının bulunduğu klasörü (genellikle `Windows\NTDS`) denetler. Eşleşen bir kayıt defteri yapılandırması yoksa `Windows\Logs` klasörünü de kullanabilir. Kanıtları değiştirmeden günlükleri bellekte yeniden yürütür. Bu işlem güvenli değilse veya `--no-log-replay` kullanırsanız özgün sayfaları okur. Günlüklerde GPO GUID'lerini aramaya devam eder. Bir GUID tek başına işlemin kaydedildiğini kanıtlamaz.
+Son Grup İlkesi değişiklikleri yalnızca günlüklerde bulunabilir. Juntei önce etki alanı denetleyicisinin kayıt defterinde (`NTDS\Parameters`) belirtilen klasörleri, ardından `ntds.dit` dosyasının bulunduğu klasörü (genellikle `Windows\NTDS`) denetler. Eşleşen bir kayıt defteri yapılandırması yoksa `Windows\Logs` klasörünü de kullanabilir. Kanıtları değiştirmeden günlükleri bellekte yeniden yürütür. Bu işlem güvenli değilse veya `--no-log-replay` kullanırsanız özgün sayfaları okur. Günlüklerde GPO GUID'lerini aramaya devam eder. Bir GUID tek başına işlemin onaylandığını (commit) kanıtlamaz.
 
 Tutarlı bir kopya elde etmek için klasörün tamamının bir kopyasını bir Windows bilgisayarında kurtarın. Bunu
 asla özgün kanıt üzerinde çalıştırmayın:

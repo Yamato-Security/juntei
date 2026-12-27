@@ -118,7 +118,7 @@ UTF-16LE sem ela. Bytes inválidos viram U+FFFD, e `Problems` informa isso. Os f
 |---|---|
 | `Time` | O horário gravado: o horário de início da sessão, o horário de início do comando (com cabeçalhos de invocação) ou o horário de término, como `YYYY-MM-DD HH:MM:SS` no horário local do computador. Vazio para um comando sem horário de início e para texto fora de uma sessão. |
 | `TimeZone` | `Local` quando há um `Time`. A transcrição não informa o deslocamento. |
-| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, ou `Output` para texto fora de qualquer sessão. `InvocationHeader` identifica um horário de início sem o texto do comando. |
+| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, ou `Output` para texto fora de qualquer sessão. `InvocationHeader` registra um horário de início sem o texto do comando. |
 | `Session` | O número da sessão no arquivo, a partir de 1. Vazio fora de uma sessão. |
 | `SessionStart` | O horário de início da sessão. |
 | `Prompt` | O prompt antes do comando, como foi gravado: `PS C:\Users\alice>`, `PS>`, `PS C:\>>` (um prompt aninhado) ou `[SRV01]: PS C:\>`. |

@@ -23,7 +23,7 @@ Use `--min-severity info` para obter o inventário completo de candidatos. O com
 `medium` por padrão; seu perfil pode classificar correspondências parciais com a lista de permissões como `LOW` mesmo quando a ausência de evidências da carga útil ou do
 assinante impede uma comparação completa. Nem uma correspondência com a lista de permissões nem uma entrada desconhecida determinam
 se algo é malicioso. O `auto-parse` já mantém todas as severidades e grava as constatações
-na categoria `persistence/` de cada computador.
+na categoria `Persistence/` de cada computador.
 
 Para focar em um mecanismo, copie seu **ID da verificação** abaixo:
 
@@ -427,7 +427,7 @@ Essas configurações fazem com que um comando ou biblioteca seja executado dura
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | Todos os valores não vazios |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | Todos os valores não vazios |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | Todos os valores não vazios |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | Todos os valores não vazios |
 
 **Como investigar:** implantações de aplicativos remotos podem usar essas configurações intencionalmente. Estabeleça as sessões afetadas e siga os comandos selecionados até as evidências de processos; o registro por si só não mostra um logon remoto.
@@ -1149,7 +1149,7 @@ relatados por esta verificação.
 
 **Como investigar:** `Path` e `SourceFile` identificam o artefato que aciona a ativação. `Value`
 contém o comando do servidor candidato, ou o CLSID se a resolução não estiver disponível. `Description`
-vincula o gatilho ao CLSID e à fonte capturada no Registro. `ResolvedPath`/`Sha256` descrevem apenas
+vincula o gatilho ao CLSID e à fonte capturada no Registro. `ResolvedPath`/`SHA256` descrevem apenas
 uma carga útil resolvida e coletada. Uma associação de AppID apenas com o nome do executável permanece sem resolução.
 Um gatilho pode ser legítimo; sua existência não prova uma entrada na sessão, ativação, execução ou ataque.
 Inspecione a URL da biblioteca, o registro da classe, a carga útil, o contexto do usuário e logs de execução independentes.

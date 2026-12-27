@@ -5,7 +5,7 @@ Juntei es un analizador de artefactos forenses de Windows escrito en Rust, un le
 mientras que Juntei analiza artefactos persistentes del sistema de archivos, del Registro, de ejecución, de actividad del usuario, de uso de recursos
 y de productos de seguridad.
 
-El mismo binario funciona en Windows, macOS y Linux. Los analistas pueden examinar pruebas de Windows recopiladas e imágenes de disco con una interfaz coherente, en lugar de usar un programa distinto para cada artefacto.
+El mismo binario funciona en Windows, macOS y Linux. Los analistas pueden examinar evidencias de Windows recopiladas e imágenes de disco con una interfaz coherente, en lugar de usar un programa distinto para cada artefacto.
 
 ## Objetivos de diseño { #design-goals }
 

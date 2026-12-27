@@ -39,7 +39,6 @@ Collectez `SYSTEM`, `SYSTEM.LOG1` et `SYSTEM.LOG2`. Juntei lit tous les jeux de 
 - L'ordre est utile mais ne constitue pas une chronologie précise universelle ; des doublons apparaissent entre jeux de contrôles/slack.
 - Les entrées `FromSlack` ont été récupérées en dehors du cache actif et exigent une prudence supplémentaire.
 - Un `SYSTEM` incohérent (dirty) sans journaux exploitables peut omettre des enregistrements actuels. Lisez la synthèse de récupération.
-- Les constats signalent des schémas de nommage/de chemin suspects, et non des verdicts de logiciel malveillant.
 
 ## Analyser avec Juntei { #parse-with-juntei }
 
@@ -85,13 +84,13 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `IsCurrent` | Indique si le jeu de contrôles de cette entrée est égal à `SYSTEM\Select\Current` ; vide si cela n'est pas connu de manière sûre. |
 | `SelectCurrent`, `SelectDefault`, `SelectLastKnownGood`, `SelectFailed` | Numéros bruts des jeux de contrôles de `SYSTEM\Select`, pour le contexte et l'analyse de récupération. |
 
-JSON/JSONL conserve en outre les données des entrées, les balises, les sous-enregistrements d'applications empaquetées, les constats structurés,
+JSON/JSONL conserve en outre les données des entrées, les balises, les sous-enregistrements d'applications empaquetées,
 les problèmes du cache et les détails de récupération.
 
 ## Stratégie d'investigation { #investigation-strategy }
 
 1. Privilégiez le jeu de contrôles courant, mais conservez les autres jeux et le slack comme preuves historiques.
-2. Recherchez dans les chemins et les constats ; n'utilisez pas `LastModifiedTimeUTC` comme heure d'exécution.
+2. Recherchez dans les chemins. N’utilisez pas `LastModifiedTimeUTC` comme heure d’exécution.
 3. Lorsque `Executed == Yes`, corroborez avec Prefetch, SRUM, les journaux d'événements ou d'autres traces d'exécution.
 4. Rapprochez les chemins de `$MFT`/USN pour déterminer la création, la suppression et l'historique des métadonnées.
 5. Indiquez si les journaux de transactions ont été rejoués et si le cache actif a pu ne pas être écrit sur disque.

@@ -64,7 +64,7 @@ distribusi WSL.
   `history -c`, `HISTFILE=/dev/null`, `fish --private`), mengecualikan perintah yang diawali spasi
   (`HISTCONTROL` milik bash, `HIST_IGNORE_SPACE` milik zsh, fish secara bawaan) atau perintah yang berulang,
   serta mengedit atau menghapus berkas. Shell juga hanya menyimpan entri terbaru (bash 500 secara bawaan,
-  Node.js 1,000). Perintah yang tidak ada tidak membuktikan apa pun.
+  Node.js 1.000). Perintah yang tidak ada tidak membuktikan apa pun.
 - **Perintah multibaris bash.** Dengan stempel waktu, baris-baris setelah sebuah baris stempel waktu hingga
   stempel waktu berikutnya adalah satu entri, sebagaimana bash membacanya bila `HISTTIMEFORMAT` diatur.
   Perintah yang kemudian ditambahkan ke berkas seperti itu oleh shell tanpa `HISTTIMEFORMAT` tampak sama dan

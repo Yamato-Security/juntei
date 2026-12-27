@@ -36,17 +36,21 @@ Juntei သည် Windows မှ စုဆောင်းထားပြီးသ
 
 ## အတူတကွ ပါရမည့် ဖိုင်များ { #files-that-must-travel-together }
 
+အောက်ပါ ESE ဒေတာဘေ့စ်များအတွက် Juntei သည် ပုံမှန်အားဖြင့် လုပ်ငန်းစဉ် မှတ်တမ်းများကို မမ်မိုရီထဲတွင် ပြန်လည်အသုံးချရန် ကြိုးစားသည်။ ဒေတာဘေ့စ်တစ်ခုစီနှင့်အတူ သက်ဆိုင်ရာ မှတ်တမ်းဖိုင်အစဉ် အပြည့်အစုံနှင့် checkpoint ဖိုင်ကို ကောက်ယူပါ။ ပြန်လည်အသုံးမချနိုင်လျှင် Juntei သည် အကြောင်းရင်းကို ဖော်ပြပြီး မူလဒေတာဘေ့စ်ကို ဖတ်သည်။ နောက်ဆုံးပြောင်းလဲမှုများ ပါဝင်သည်ဟု မယူဆမီ ပြန်လည်အသုံးချမှု အခြေအနေကို စစ်ဆေးပါ။
+
 - Registry hive များကို ဘေးချင်းကပ်ရှိသော `.LOG`၊ `.LOG1` နှင့် `.LOG2` ဖိုင်များနှင့်အတူ စုဆောင်းပါ။ Hive သည် dirty
   ဖြစ်သည့်အခါ Juntei သည် registry ညွှန်ကြားချက်များနှင့် ShimCache အတွက် log များကို replay လုပ်နိုင်ပါသည်။
-- SRUM ၏ `SRUDB.dat` ကို ကိုက်ညီမှုရှိစွာ စုဆောင်းပါ။ Juntei သည် လက်ရှိတွင် dirty ESE database ကို အစီရင်ခံသော်လည်း
-  `SRU*.log` ကို replay မလုပ်ပါ။ ထို log များတွင်သာ ရှိသော record များကို မရရှိနိုင်ပါ။
+- SRUM ၏ `SRUDB.dat` ကို ၎င်းဘေးရှိ `SRU*.log` transaction log များနှင့် `SRU.chk` နှင့်အတူ စုဆောင်းပါ။ Database
+  dirty ဖြစ်သည့်အခါ Juntei သည် log များကို memory ထဲတွင် replay လုပ်ပါသည်။ ၎င်းတို့ မပါလျှင် log များတွင်သာ ရှိသော
+  record များကို မရရှိနိုင်ပါ။
 - ဖြစ်နိုင်လျှင် `$MFT` ကို `$Extend/$J` ဘေးတွင် စုဆောင်းပါ။ USN record သည် path အပြည့်အစုံ မဟုတ်ဘဲ parent file
   reference များကို သိမ်းဆည်းပါသည်။ MFT သည် path ဖြေရှင်းမှုကို ပိုမိုကောင်းမွန်စေပါသည်။
 - `$LogFile` ကို တူညီသော volume ၏ `$MFT` နှင့်အတူ အချိန်အနီးဆုံးတွင် စုဆောင်းပါ။ `$LogFile` သည် အလျင်အမြန်
   လည်ပတ်ထပ်ရေးသောကြောင့် နောက်ကျမှ စုဆောင်းလျှင် အစောပိုင်း redo/undo record များကို လုံးဝ ဆုံးရှုံးနိုင်ပါသည်။
 - Account နှင့် Wi-Fi profile အမည်များကို ဖြေရှင်းရန် SRUM ကို ကိုက်ညီသော `SOFTWARE` hive နှင့်အတူ စုဆောင်းပါ။
 - User Access Logging ၏ `Sum` ဖိုင်တွဲတစ်ခုလုံးကို စုဆောင်းပါ။ `SystemIdentity.mdb` သည် role များနှင့် နှစ်စဉ်
-  `{GUID}.mdb` database များကို အမည်ဖော်ပြပါသည်။ Juntei သည် ၎င်း၏ `Svc*.log` transaction log များကိုလည်း replay မလုပ်ပါ။
+  `{GUID}.mdb` database များကို အမည်ဖော်ပြပါသည်။ SRUM ကဲ့သို့ပင် Juntei သည် dirty database ဘေးရှိ `Svc*.log`
+  transaction log များနှင့် `Svc.chk` ကို replay လုပ်ပါသည်။
 - ဘရောက်ဇာ database များကို ၎င်းတို့ဘေးရှိ `-wal` ဖိုင်များ (`places.sqlite-wal`၊ `cookies.sqlite-wal`) နှင့်အတူ
   စုဆောင်းပါ။ နောက်ဆုံး ပြောင်းလဲမှုများနှင့် ဖျက်ထားသော entry များကို ပြန်လည်ရယူရာ page ဗားရှင်းဟောင်းများသည်
   ဘရောက်ဇာ checkpoint မလုပ်မီအထိသာ ထိုနေရာတွင် ရှိပါသည်။
@@ -54,11 +58,11 @@ Juntei သည် Windows မှ စုဆောင်းထားပြီးသ
   activity များကို `-wal` ဖိုင်တွင် ထားပြီး Windows 11 တွင် database ဖိုင်သည် ဗလာ page တစ်ခု ဖြစ်နေစဉ် table
   တိုင်းသည် ထိုဖိုင်ထဲတွင် ရှိနိုင်ပါသည်။
 - `WebCache` ဖိုင်တွဲတစ်ခုလုံးကို စုဆောင်းပါ။ အသုံးပြုသူ logon ဝင်ထားစဉ် Windows သည် `WebCacheV01.dat` ကို
-  ဖွင့်ထားပြီး ၎င်း၏ နောက်ဆုံး ပြောင်းလဲမှုများသည် Juntei က replay မလုပ်သော `V01*.log` transaction log များတွင်သာ
-  ရှိပါသည်။
+  ဖွင့်ထားပြီး ၎င်း၏ နောက်ဆုံး ပြောင်းလဲမှုများသည် Juntei က memory ထဲတွင် replay လုပ်သော `V01*.log` transaction log
+  များတွင်သာ ရှိပါသည်။
 - Windows Search ၏ `Applications\Windows` ဖိုင်တွဲတစ်ခုလုံးကို image၊ volume shadow copy မှ သို့မဟုတ် `WSearch`
   ဝန်ဆောင်မှုကို ရပ်တန့်ပြီးနောက် စုဆောင်းပါ။ ဝန်ဆောင်မှု လည်ပတ်နေစဉ် `Windows.edb` ကို ဖွင့်ထားပြီး ၎င်း၏ နောက်ဆုံး
-  ပြောင်းလဲမှုများသည် Juntei က replay မလုပ်သော `MSS*.log` transaction log များတွင်သာ ရှိပါသည်။ Windows 11 22H2 နှင့်
+  ပြောင်းလဲမှုများသည် Juntei က memory ထဲတွင် replay လုပ်သော `MSS*.log` transaction log များတွင်သာ ရှိပါသည်။ Windows 11 22H2 နှင့်
   နောက်ပိုင်းတွင် `Windows.db` နှင့် `Windows-gather.db` ၏ နောက်ဆုံး ပြောင်းလဲမှုများသည် Juntei ဖတ်သော ၎င်းတို့၏ `-wal`
   ဖိုင်များတွင် ရှိပါသည်။ ၎င်းတို့ကိုလည်း စုဆောင်းပါ။
 - Outlook ၏ OST နှင့် PST ဖိုင်များကို Outlook ပိတ်ထားစဉ် သို့မဟုတ် disk image သို့မဟုတ် volume shadow copy မှ
@@ -67,7 +71,7 @@ Juntei သည် Windows မှ စုဆောင်းထားပြီးသ
 - Entries၊ ResourceData နှင့် Resources တို့ကို ကိုက်ညီစေနိုင်ရန် Defender `Quarantine` tree တစ်ခုလုံးကို စုဆောင်းပါ။
 - domain controller ၏ NTDS ဖိုင်တွဲတစ်ခုလုံး (`ntds.dit`၊ `edb*.log` အားလုံးနှင့် `edb.chk`) ကို အချိန်တစ်ချိန်တည်းတွင်
   တူညီသော domain controller မှ SYSVOL နှင့်အတူ စုဆောင်းပါ။ Database ၏ နောက်ဆုံး ပြောင်းလဲမှုများသည် log များတွင်သာ
-  ရှိနိုင်ပြီး Juntei သည် ၎င်းတို့ကို ရှာဖွေသော်လည်း replay မလုပ်ပါ။
+  ရှိနိုင်ပြီး Juntei သည် ၎င်းတို့ကို memory ထဲတွင် replay လုပ်ပါသည်။
   [Dirty database](../commands/gpo-analysis.md#a-dirty-database) ကို ကြည့်ပါ။
 
 ## Live စနစ်တွင် သတိပြုရန် { #live-system-cautions }

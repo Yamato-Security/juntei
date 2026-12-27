@@ -1,17 +1,16 @@
 # ESE 命令 { #ese-commands }
 
-`parse-ese` 處理 Extensible Storage Engine（ESE）資料庫。SRUM 的 `SRUDB.dat` 即為 ESE 資料庫；
-選用的 SOFTWARE 登錄區可用來補充帳戶與 Wi-Fi 名稱。Windows Server 的使用者存取記錄資料庫
-（`Current.mdb`、`{GUID}.mdb` 與 `SystemIdentity.mdb`）同樣是 ESE 資料庫；Internet Explorer 與
-舊版 Edge 保存其瀏覽歷程記錄、下載、Cookie 與快取的 `WebCacheV01.dat`、到 Windows 11 21H2 為止的
-Windows Search 索引 `Windows.edb`（22H2 及之後版本的 SQLite 索引由
-[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) 讀取），以及 Windows 10 及更新版本中
-Background Intelligent Transfer Service（BITS）的工作佇列 `qmgr.db` 亦然。
-網域控制站的 Active Directory 資料庫 `ntds.dit` 也是 ESE 資料庫。
-Active Directory 憑證服務（AD CS）憑證授權單位的資料庫，也就是 `Windows\System32\CertLog` 中的
-`<CA name>.edb`，同樣是 ESE 資料庫。
+`parse-ese` 可讀取 Extensible Storage Engine 資料庫。
 
-從執行中系統複製的資料庫通常處於 dirty 狀態：其最新的變更仍只存在於交易記錄檔中。每個 `parse-ese` 命令預設都會在記憶體中重播 dirty 資料庫旁的記錄檔，不會變更任何檔案，並會說明重播了哪些內容；`--no-log-replay` 則會依原樣讀取資料庫。[`ese-recover`](ese-recover.md) 會寫出復原後的副本。請參閱 [ESE 交易記錄重播](ese-recover.md)。
+- SRUM 會將資源使用情形記錄在 `SRUDB.dat`。若另行提供 SOFTWARE 登錄區，還能解析帳戶名稱和 Wi-Fi 名稱。
+- Windows Server 會將使用者存取記錄儲存在 `Current.mdb`、`{GUID}.mdb` 和 `SystemIdentity.mdb`。
+- Internet Explorer 和舊版 Edge 會將瀏覽歷程記錄、下載、Cookie 和快取項目儲存在 `WebCacheV01.dat`。
+- 截至 Windows 11 21H2，Windows Search 一直使用 `Windows.edb`。若要讀取 22H2 以後版本的 SQLite 索引，請使用 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)。
+- 從 Windows 10 起，背景智慧型傳送服務 (BITS) 會將工作佇列儲存在 `qmgr.db`。
+- 網域控制站將 Active Directory 帳戶和群組儲存在 `ntds.dit`。
+- Active Directory 憑證服務的憑證授權單位通常將 `<CA name>.edb` 儲存在 `Windows\System32\CertLog`。
+
+從執行中的系統複製資料庫時，某些最新變更可能只存在於交易記錄中。每個 `parse-ese` 命令預設都會嘗試在記憶體中重播記錄。如果無法重播，Juntei 會說明原因，並直接讀取收集時的資料庫。來源檔案保持不變。使用 `--no-log-replay` 可略過重播，使用 [`ese-recover`](ese-recover.md) 則可寫出復原後的複本。詳見[ESE 交易記錄重播](ese-recover.md)。
 
 ```text
 Version: 1.5.1 (Christmas Release)

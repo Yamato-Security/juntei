@@ -114,7 +114,7 @@ Summary प्रत्येक list की entries, संवादों क�
    और ऐसी files खोजें जिनके नाम credentials या exports जैसे हों।
 3. किसी program को उसके द्वारा अंतिम बार उपयोग किए गए folder से जोड़ने के लिए `LastVisitedPidlMRU` का उपयोग करें, और संवादों का
    उपयोग करने वाले किसी भी program के लिए `CIDSizeMRU` तथा `FirstFolder` का।
-4. Paths और `MftEntry` को `$MFT`, USN Journal, LNK files, jump lists,
+4. Paths और `MFT-Entry` को `$MFT`, USN Journal, LNK files, jump lists,
    ShellBags और RecentDocs से correlate करें।
 
 ## अधिक जानकारी { #further-details }

@@ -131,7 +131,7 @@ transaction log ของรีจิสทรีจะถูกนำมาเ�
 ไดรฟ์ระบบเดิมที่บันทึกไว้ใน SOFTWARE จะถูกแมปไปยังวอลุ่มระบบที่เก็บมา ดังนั้นการเมานต์
 วอลุ่ม `C:` เดิมไว้ภายใต้ป้ายชื่อไดรฟ์หลักฐานอื่นจะไม่ทำให้เมทาดาทาของ payload หายไป
 
-`auto-parse` ก็เรียกใช้ hunter นี้ด้วย และบันทึก `persistence/PersistenceHunter.csv` (หรือ `.json`/`.jsonl`)
+`auto-parse` ก็เรียกใช้ hunter นี้ด้วย และบันทึก `Persistence/PersistenceHunter.csv` (หรือ `.json`/`.jsonl`)
 ไว้ในไดเรกทอรีของแต่ละคอมพิวเตอร์ พร้อม `PersistenceHunter-logs.txt` ไว้ข้างกัน ผลการตรวจพบยังถูกนำเข้า
 ไทม์ไลน์ SIEM `-j <FILE>` แบบเลือกได้ด้วย การวิเคราะห์อัตโนมัติใช้ `--min-severity info` เพื่อเก็บ
 inventory การกำหนดค่าไว้ครบถ้วน รวมถึงรายการที่ตรงกับกฎ allow
@@ -291,7 +291,7 @@ accessibility ขึ้นอยู่กับเมทาดาทาลาย
 
 ## รายละเอียดเพิ่มเติม { #further-details }
 
-- [การใช้งานและโปรไฟล์ของ PyrsistenceSniper](https://github.com/hexastrike/PyrsistenceSniper)
+- [โค้ดและโปรไฟล์ของ PyrsistenceSniper](https://github.com/hexastrike/PyrsistenceSniper)
 - [เทคนิคการคงอยู่ใน MITRE ATT&CK](https://attack.mitre.org/tactics/TA0003/)
 - [Microsoft: Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns)
 - [inventory การเริ่มอัตโนมัติผ่านรีจิสทรี](../artifacts/persistence.md)

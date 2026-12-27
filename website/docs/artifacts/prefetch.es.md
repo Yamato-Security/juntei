@@ -1,6 +1,6 @@
 # Prefetch { #prefetch }
 
-Juntei conserva los registros, los metadatos y los diagnósticos de análisis. Las reglas de detección de cada analizador se evalúan en Juntei Pro. Persistence Hunter conserva sus comprobaciones y perfiles de política existentes.
+Juntei conserva los registros de los artefactos, sus metadatos y los diagnósticos del análisis. Las reglas de detección propias de cada analizador se evalúan en Juntei Pro. Persistence Hunter sigue disponible con sus comprobaciones y perfiles de política existentes.
 
 ## Qué es Prefetch { #what-prefetch-is }
 
@@ -72,7 +72,7 @@ juntei parse-file prefetch -d Prefetch/ -t jsonl \
 | `ExecutableName` | Nombre del ejecutable en el encabezado. No distingue mayúsculas de minúsculas en la mayoría de las búsquedas; conserve la grafía original. |
 | `ExecutablePath` | Ruta cargada resuelta por Juntei cuando es posible. Confírmela con `Files` y con otros artefactos. |
 | `PathValidated` | La ruta seleccionada reproduce el hash de ruta SCCA. Valida la atribución de ruta, no el contenido ni la confianza del archivo. |
-| `PathAmbiguous` | Quedan varios candidatos cargados sin resolver; `ExecutablePath` conserva el nombre de la cabecera. Revise `Files` y otros artefactos. |
+| `PathAmbiguous` | Quedan varios candidatos cargados sin resolver; `ExecutablePath` conserva el nombre del encabezado. Revise `Files` y corrobórelo con otros artefactos. |
 | `PrefetchHash` | Hash que Windows utiliza en el nombre del archivo `.pf`; no es un hash criptográfico del contenido del archivo. |
 | `FormatVersion` | Versión de la estructura de Prefetch; determina los campos disponibles y el número de marcas de tiempo. |
 | `RunCount` | Contador acumulado registrado por Windows. Útil para la frecuencia, no para el historial exacto. |
@@ -94,7 +94,7 @@ juntei parse-file prefetch -d Prefetch/ -t jsonl \
 | `RunTime` | Una hora de ejecución conservada en Prefetch. |
 | `ExecutableName`, `ExecutablePath` | Identidad del programa y contexto de la ruta. |
 | `PathValidated` | La ruta seleccionada reproduce el hash de ruta SCCA. Valida la atribución de ruta, no el contenido ni la confianza del archivo. |
-| `PathAmbiguous` | Quedan varios candidatos cargados sin resolver; `ExecutablePath` conserva el nombre de la cabecera. Revise `Files` y otros artefactos. |
+| `PathAmbiguous` | Quedan varios candidatos cargados sin resolver; `ExecutablePath` conserva el nombre del encabezado. Revise `Files` y corrobórelo con otros artefactos. |
 | `PrefetchHash` | Separa variantes o rutas que comparten un nombre de ejecutable. |
 | `RunCount` | Contador del archivo Prefetch; se repite en cada fila de la línea de tiempo. |
 | `SourceFile` | `.pf` de origen para la validación. |

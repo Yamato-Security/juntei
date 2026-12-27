@@ -51,7 +51,7 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##server#share
 
 - **เวลาของคีย์คือเวลาของรายการ** `Default`, `SshHostKeys` และ `Map Network Drive MRU` เก็บรายการ
   และเวลาเขียนล่าสุดของคีย์คือเวลาที่รายการเปลี่ยนแปลงครั้งล่าสุด เวลานั้นเป็นของรายการแรก
-  (`MruPosition` 0) สำหรับรายการอื่นเป็นเพียงขอบเขตบน คีย์ `Servers\<host>`, เซสชัน,
+  (`MRU-Position` 0) สำหรับรายการอื่นเป็นเพียงขอบเขตบน คีย์ `Servers\<host>`, เซสชัน,
   `Network\<letter>` หรือแชร์ มีเวลาของตัวเอง
 - **บันทึกไว้ไม่ได้แปลว่าใช้งาน** เซสชันของ PuTTY หรือ WinSCP สามารถบันทึกไว้โดยไม่เคยเชื่อมต่อเลย PuTTY
   เขียน `Recent sessions` ใหม่เมื่อเริ่มเซสชันที่บันทึกไว้ และเพิ่ม host key เมื่อติดต่อเซิร์ฟเวอร์

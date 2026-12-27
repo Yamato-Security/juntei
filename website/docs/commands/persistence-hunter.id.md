@@ -131,7 +131,7 @@ identitas hive; salinan di dalam direktori sementara milik pengguna tidak dapat 
 Drive sistem asli yang tercatat di SOFTWARE dipetakan ke volume sistem yang ditangkap, sehingga me-mount
 volume `C:` asli di bawah label drive bukti yang berbeda tidak membuang metadata payload.
 
-`auto-parse` juga menjalankan hunter dan menyimpan `persistence/PersistenceHunter.csv` (atau `.json`/`.jsonl`)
+`auto-parse` juga menjalankan hunter dan menyimpan `Persistence/PersistenceHunter.csv` (atau `.json`/`.jsonl`)
 di dalam direktori setiap komputer, dengan `PersistenceHunter-logs.txt` di sebelahnya. Temuannya juga masuk ke
 timeline SIEM opsional `-j <FILE>`. Analisis otomatis menggunakan `--min-severity info` untuk mempertahankan
 inventaris konfigurasi yang lengkap, termasuk entri yang cocok dengan aturan allow.
@@ -195,7 +195,7 @@ juntei persistence-hunter -d evidence/ --min-severity info -o all-persistence.cs
 | `LOW` | Kondisi wajib dari aturan allow cocok, tetapi metadata penanda tangan tidak cocok atau tidak tersedia |
 | `INFO` | Aturan allow cocok sepenuhnya |
 
-Ini adalah klasifikasi kebijakan, bukan probabilitas kompromi yang terukur. Entri `MEDIUM` default
+Ini adalah klasifikasi kebijakan, bukan probabilitas terukur bahwa sistem telah disusupi. Entri `MEDIUM` default
 bukan bukti adanya malware. `INFO` tidak menetapkan bahwa sebuah berkas memiliki signature yang valid atau bahwa
 penyerang tidak menyalahgunakannya. Kecocokan allow parsial berada di bawah ambang default, jadi sertakan
 `--min-severity low` atau `info` saat meninjau hasil pengumpulan yang minim atau menyesuaikan allowlist.

@@ -23,7 +23,7 @@ juntei auto-parse -d <EVIDENCE> -o <OUTPUT> -j <OUTPUT>/timeline.jsonl
 
 ## Image disk VHDX { #vhdx-disk-images }
 
-Pada volume NTFS dalam citra VHDX, E01, dan Ex01, Juntei membaca berkas Windows Overlay Filter (WOF) lokal per blok (XPRESS4K, XPRESS8K, XPRESS16K, dan LZX). Juntei memeriksa isi setelah dekompresi, melewati alias eksekusi aplikasi dan titik sambung direktori, serta melaporkan berkas yang tidak dapat dibaca di `ImageErrors`. Berkas OneDrive yang sudah diunduh dan folder OneDrive dibaca seperti berkas dan folder lain. Tautan simbolis dan berkas yang hanya tersedia online tidak memiliki data lokal, sehingga menjadi placeholder kosong dan hanya dilaporkan di `ImageErrors` jika parser perlu membacanya.
+Pada volume NTFS dalam image VHDX, E01, dan Ex01, Juntei membaca berkas Windows Overlay Filter (WOF) lokal per blok (XPRESS4K, XPRESS8K, XPRESS16K, dan LZX). Juntei memeriksa isi setelah dekompresi, melewati alias eksekusi aplikasi dan junction direktori, serta melaporkan berkas yang tidak dapat dibaca di `ImageErrors`. Berkas OneDrive yang sudah diunduh dan folder OneDrive dibaca seperti berkas dan folder lain. Tautan simbolis dan berkas yang hanya tersedia online tidak memiliki data lokal, sehingga menjadi placeholder kosong dan hanya dilaporkan di `ImageErrors` jika parser perlu membacanya.
 
 Dengan `--vhdx`, `auto-parse` membaca VHDX secara native di **Linux, macOS, dan Windows** melalui [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser). Tidak perlu mount OS, FUSE, atau hak administrator.
 
@@ -34,17 +34,19 @@ juntei auto-parse -d /cases/vhdx --vhdx -o parsed
 juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 ```
 
-Dengan `--image-layout auto`, Juntei mengenali disk dari direktori `Windows` di akar tanpa penanda koleksi. Untuk koleksi logis, termasuk yang diekstrak langsung ke akar, `--image-layout collection` hanya membaca indeks yang telah diekspor. `--image-layout disk` membaca indeks asli dengan akhiran jalur `:$INDEX_ALLOCATION:$I30`.
+Dengan `--image-layout auto`, volume yang memiliki direktori `Windows` di akarnya dan tidak memiliki penanda koleksi diperlakukan sebagai disk untuk pemulihan indeks direktori. Gunakan `--image-layout collection` untuk koleksi logis, terutama jika koleksi itu telah diratakan ke akar volume; opsi ini hanya membaca indeks yang telah diekspor. Gunakan `--image-layout disk` untuk memulihkan indeks asli secara eksplisit. Sumber asli berakhiran `:$INDEX_ALLOCATION:$I30`.
 
-Parser memerlukan jalur: Juntei menyalin berkas yang dibaca parser ke ruang sementara privat dengan buffer terbatas: hive registri beserta log transaksinya, berkas metadata NTFS, basis data, berkas prefetch, pintasan, Jump List, berkas Outlook, berkas riwayat PSReadLine, berkas indeks Recycle Bin, cache bitmap RDP, log alat akses jarak jauh, berkas riwayat deteksi Defender, dan folder karantina Defender. Log transaksi dan berkas checkpoint di sebelah basis data ESE ikut disalin bersamanya, sehingga basis data yang dirty dibaca dengan log-nya diputar ulang (lihat [Pemutaran Ulang Log ESE](ese-recover.md)). Berkas lain menjadi placeholder kosong dengan waktu modifikasi aslinya, sehingga direktori dan jalur terlihat sama seperti di disk. persistence-hunter membaca isi placeholder dari image hanya saat diperlukan, misalnya berkas eksekusi yang dirujuk entri persistensi. **Sediakan ruang untuk berkas yang disalin**, selain untuk hasil. Wilayah nol ditulis sebagai lubang jika didukung. Nama, struktur, hard link, dan waktu modifikasi dipertahankan. Waktu sumber LNK dan Jump List berasal dari snapshot metadata NTFS asli, bukan salinan sementara. Penyelesaian normal, termasuk kesalahan parser, menghapus salinan; penghentian paksa dapat meninggalkannya. Sumber tetap hanya-baca; log VHDX tertunda diterapkan hanya di memori.
+Juntei menyalin berkas yang diperlukan parser dari volume NTFS dalam citra ke ruang kerja privat. Contohnya meliputi hive registri, metadata NTFS, basis data, log IIS dan server web lain, log Windows Firewall, transkrip PowerShell, riwayat shell, serta tugas terjadwal. Untuk basis data ESE, Juntei juga menyalin log transaksi dan berkas titik pemeriksaan dari folder yang sama untuk [Pemutaran Ulang Log ESE](ese-recover.md). Berkas biasa lainnya umumnya diwakili oleh berkas kosong dengan waktu modifikasi asli. Jika `persistence-hunter` memerlukan isi berkas, misalnya program yang dijalankan saat sistem dimulai, isinya dibaca langsung dari citra.
 
-Penemuan host, CSV/JSON/JSONL, dan `-j` memakai alur biasa. `Image` dalam `manifest.json` menunjukkan image asli; `EvidenceRoot` menunjukkan jalur relatif di dalamnya. Kesalahan baca dan nama tidak aman dicatat dalam `ImageErrors` dan baris gagal `manifest.csv`. Hasil yang terbaca dipertahankan; input tidak lengkap mengembalikan 1. Nama berbahaya atau ambigu tidak diganti. Selain indeks direktori di atas, stream NTFS bernama seperti alternate data stream `Zone.Identifier` tidak diekstrak; artefak yang sudah dikumpulkan sebagai berkas biasa tetap tersedia.
+**Sediakan ruang untuk berkas yang disalin**, selain untuk hasil. Wilayah nol ditulis sebagai lubang jika didukung. Nama, struktur, hard link, dan waktu modifikasi dipertahankan. Waktu modifikasi sumber riwayat PowerShell serta waktu pembuatan/modifikasi/akses sumber LNK dan Jump List berasal dari snapshot metadata NTFS asli, bukan salinan sementara. Penyelesaian normal, termasuk kesalahan parser, menghapus salinan; penghentian paksa dapat meninggalkannya. Sumber tetap hanya-baca; log VHDX tertunda diterapkan hanya di memori.
+
+Penemuan komputer, keluaran per host, CSV/JSON/JSONL, dan `-j` memakai alur penguraian yang sama seperti direktori bukti biasa. `Image` dalam `manifest.json` menunjukkan image asli, dan `EvidenceRoot` menunjukkan jalur relatif di dalam pohon image yang disiapkan. Image, volume, dan berkas yang tidak dapat dibaca, serta nama berkas yang tidak dapat direpresentasikan dengan aman, dilaporkan dalam `ImageErrors` dan baris gagal `manifest.csv`. Bukti yang dapat dibaca tetap diurai, dan proses keluar dengan status 1 jika ada masukan image yang tidak lengkap. Nama yang tidak aman atau ambigu ditolak, bukan diganti namanya diam-diam. Selain indeks direktori di atas, stream NTFS bernama seperti alternate data stream `Zone.Identifier` tidak diekstrak; artefak yang sudah dikumpulkan sebagai berkas biasa tetap tersedia.
 
 Perintah [`mount` terpisah](mount.md) menyediakan sistem berkas bagi program lain dan tetap memerlukan Linux FUSE. `auto-parse --vhdx` tidak memakainya.
 
-Staging secara default memakai direktori privat pada sistem berkas output. Gunakan `--temp-dir` untuk memilih direktori yang sudah ada di disk lain. Metadata asli disimpan terpisah pada sistem berkas output, sehingga disk staging yang penuh tidak menghalangi parsing berkas yang sudah terbaca. Sediakan ruang untuk salinan dan hasil; jika volume output penuh, hasil tidak dapat disimpan. Ctrl+C menghentikan proses parser, membersihkan ruang privat, dan keluar dengan kode 130. SIGKILL atau listrik padam masih dapat meninggalkan salinan. Subdirektori yang tak dapat dibaca dilewati saat pencarian image; root input yang tak terbaca tetap merupakan kesalahan.
+Staging secara default memakai direktori privat pada sistem berkas keluaran. Gunakan `--temp-dir` untuk memilih direktori staging yang sudah ada di disk lain. Metadata sumber asli disimpan terpisah pada sistem berkas keluaran, sehingga disk staging yang penuh tidak menghalangi parsing berkas yang sudah terbaca. Sediakan ruang untuk berkas staging dan hasil; jika sistem berkas keluaran itu sendiri penuh, hasil tidak dapat disimpan. Ctrl+C menghentikan proses parser, membersihkan ruang privat, dan keluar dengan kode 130. Penghentian paksa seperti SIGKILL atau listrik padam masih dapat meninggalkan salinan. Subdirektori yang tak dapat dibaca dilewati saat pencarian image; root input yang tak terbaca tetap merupakan kesalahan.
 
-Direktori staging harus berada di luar direktori output. Di Linux dan macOS, SIGTERM dan SIGHUP juga menghentikan proses parser dan membersihkan ruang kerja.
+Direktori staging harus berada di luar direktori keluaran. Di Linux dan macOS, SIGTERM dan SIGHUP juga menghentikan proses parser dan membersihkan ruang kerja.
 
 ```bash
 juntei auto-parse --vhdx -d evidence.vhdx -o parsed --temp-dir /large-disk/work
@@ -56,7 +58,7 @@ juntei auto-parse --vhdx -d evidence.vhdx -o parsed --temp-dir /large-disk/work
 
 Berikan segmen pertama untuk image terpisah. Simpan semua berkas pendamping, termasuk `.E02`, di sampingnya dengan nama asli. Disk penuh (MBR/GPT) dan volume NTFS tunggal didukung. Gunakan `--vhdx --e01` untuk direktori campuran.
 
-Persyaratan ruang sementara dan metadata sumber tetap sama. Image E01 biasanya berisi seluruh disk, dan semua image di-staging sebelum parsing dimulai, tetapi hanya berkas yang dibaca parser yang disalin, biasanya sebagian kecil dari ruang terpakai. Image dibaca saja. Kekosongan akuisisi dan kerusakan saat membuka atau membaca dilaporkan dalam `ImageErrors` dan `manifest.csv`; hasil yang terbaca dipertahankan dengan kode keluar 1. Hanya data yang diakses yang diperiksa, bukan semua chunk atau hash seluruh media. Berkas logis `.L01` dan `.Lx01` ditolak; tidak ada opsi kata sandi.
+Persyaratan ruang sementara dan metadata sumber tetap sama. Image E01 biasanya berisi seluruh disk, dan semua image di-staging sebelum parsing dimulai, tetapi hanya berkas yang dibaca parser yang disalin, biasanya sebagian kecil dari ruang terpakai. Image hanya dibaca. Celah akuisisi dan kerusakan saat membuka atau membaca dilaporkan dalam `ImageErrors` dan `manifest.csv`; hasil yang terbaca dipertahankan dengan kode keluar 1. Hanya data yang diakses yang diperiksa, bukan semua chunk atau hash seluruh media. Berkas logis `.L01` dan `.Lx01` ditolak; tidak ada opsi kata sandi.
 
 Perintah terpisah `mount` tetap memerlukan Linux FUSE; parsing otomatis native tidak.
 
@@ -66,9 +68,9 @@ juntei auto-parse --e01 -d disk.E01 -o parsed
 juntei auto-parse --vhdx --e01 -d evidence -o parsed -j timeline.jsonl
 ```
 
-Untuk citra VHDX dan E01, Juntei mencocokkan `SYSTEM\MountedDevices` dengan GUID partisi GPT atau dengan tanda tangan disk MBR dan offset awal dalam byte. Hanya kecocokan yang unik yang diberi huruf drive. Ini membantu menemukan basis data Active Directory dan lognya di volume yang berbeda. Lihat `ImageDriveMappings` di `manifest.json` untuk memeriksa setiap pemetaan dan sumbernya.
+Untuk image VHDX dan E01, Juntei mencocokkan `SYSTEM\MountedDevices` dengan GUID partisi GPT atau dengan signature disk MBR dan offset awal dalam byte. Hanya kecocokan yang unik yang diberi huruf drive. Ini membantu menemukan database Active Directory dan log-nya di volume yang berbeda. Lihat `ImageDriveMappings` di `manifest.json` untuk memeriksa setiap pemetaan dan sumbernya.
 
-Saat menganalisis satu citra, jika bukti lain menunjukkan bahwa volume NTFS ketiga yang dapat dibaca adalah drive D, periksa offset byte yang ditampilkan lalu gunakan `--map-drive D=Volume-3`. Ulangi opsi ini untuk drive lain tanpa mengulang huruf atau volume. Pemetaan manual diprioritaskan.
+Saat menganalisis satu image, jika bukti lain menunjukkan bahwa volume NTFS ketiga yang dapat dibaca adalah drive D, periksa offset byte yang ditampilkan lalu gunakan `--map-drive D=Volume-3`. Ulangi opsi ini untuk drive lain tanpa mengulang huruf atau volume. Pemetaan manual diprioritaskan.
 
 ```bash
 juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
@@ -341,6 +343,9 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
 │   │   ├── FirewallLogs-logs.txt
+│   │   ├── IIS-Requests.csv  # when IIS logs are found
+│   │   ├── IIS-SigmaAlerts.csv  # with --sigma or --sigma-rules
+│   │   ├── IIS-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -366,6 +371,8 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── UAL-SystemIdentity.csv
 │   │   └── UAL-logs.txt
 │   ├── Persistence/
+│   │   ├── PersistenceHunter.csv
+│   │   ├── PersistenceHunter-logs.txt
 │   │   ├── Registry-BCD.csv
 │   │   ├── Registry-BCD-logs.txt
 │   │   ├── Registry-Persistence.csv
@@ -444,9 +451,9 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 | `FileAndFolderOpening` | Jump Lists, pintasan LNK, Microsoft Office, daftar MRU, dialog Open dan Save As, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, indeks Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Jurnal USN |
-| `NetworkActivity` | Job BITS (unduhan dan unggahan dalam antrean); cache URL CryptoAPI (unduhan `certutil -urlcache`, CRL, dan respons OCSP); log Windows Firewall (koneksi yang diizinkan dan paket yang dibuang); profil jaringan, antarmuka, share, port proxy, dan route; koneksi, lalu lintas, dan push notification SRUM; log akses Apache, Nginx, dan Tomcat beserta peringatan Sigma-nya |
+| `NetworkActivity` | Job BITS (unduhan dan unggahan dalam antrean); cache URL CryptoAPI (unduhan `certutil -urlcache`, CRL, dan respons OCSP); log Windows Firewall (koneksi yang diizinkan dan paket yang dibuang); permintaan IIS dan, dengan `--sigma`, peringatan Sigma-nya; profil jaringan, antarmuka, share, port proxy, dan route; koneksi, lalu lintas, dan push notification SRUM; log akses Apache, Nginx, dan Tomcat beserta peringatan Sigma-nya |
 | `LateralMovement` | Koneksi keluar Remote Desktop, PuTTY, dan WinSCP milik pengguna, mapped drive, dan share; log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect; cache bitmap RDP (tile dari layar jarak jauh); Pencatatan Akses Pengguna (klien dari role-role sebuah server); Kebijakan Grup dari `ntds.dit` dan SYSVOL milik domain controller; akun, komputer, dan grup Active Directory dari `ntds.dit` |
-| `Persistence` | Konfigurasi boot (BCD), autostart registry, layanan, TaskCache, berkas tugas terjadwal (`Windows\System32\Tasks` dan `Windows\Tasks\*.job`) |
+| `Persistence` | Temuan Persistence Hunter, konfigurasi boot (BCD), autostart registry, layanan, TaskCache, berkas tugas terjadwal (`Windows\System32\Tasks` dan `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Kompatibilitas aplikasi, BAM dan DAM, FeatureUsage dan item yang disematkan, MuiCache, Prefetch, timeline Prefetch, aktivitas aplikasi/CPU SRUM, UserAssist, Linimasa Windows (`ActivitiesCache.db`) |
 | `Registry` | Key dan nilai hive umum, termasuk record yang dipulihkan |
 | `SecurityProducts` | Riwayat deteksi Defender; metadata karantina Defender dan konten hasil ekstraksi opsional; pengaturan keamanan (Defender, UAC, perlindungan kredensial, RDP, firewall, logging) |
@@ -466,17 +473,20 @@ di `NetworkActivity`, `ProcessExecution`, dan `SystemInformation`, dengan berkas
 
 Nama berkas CSV default adalah `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
+`PersistenceHunter.csv`,
 `PCA.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
+`PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
-`Registry-SecuritySettings.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, dan
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Tabel yang berasal dari registry menggunakan prefiks `Registry-`, termasuk
+`Registry-LsaSecrets.csv`,
+`GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, dan `ActivitiesCache.csv`. Tabel yang berasal dari registry menggunakan prefiks `Registry-`, termasuk
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv`, dan `Registry-SystemInfo.csv`.
 Key dan nilai hive umum ada di `Registry-Dump.csv`. Tabel Amcache adalah
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
@@ -485,6 +495,9 @@ dan `Registry-Amcache-Summary.csv`. Jump Lists menggunakan
 `JumpLists-CustomDestinations.csv`. Tidak ada subdirektori Amcache atau Jump Lists.
 Tabel SRUM menggunakan nama berkas `SRUM-` langsung di bawah kategorinya, misalnya
 `NetworkActivity/SRUM-NetworkConnections.csv`.
+Permintaan IIS berada di `NetworkActivity/IIS-Requests.csv`, beserta `IIS-logs.txt`. Dengan `--sigma` atau
+`--sigma-rules`, kecocokan aturan berada di `IIS-SigmaAlerts.csv`; lihat
+[Log IIS W3C dan HTTPERR](execution.md#parse-file-iis).
 Tabel Pencatatan Akses Pengguna berada di `LateralMovement`, satu berkas per tabel, seperti
 `UAL-Clients.csv` dan `UAL-SystemIdentity.csv`, beserta `UAL-logs.txt`; lihat
 [Pencatatan Akses Pengguna (UAL)](../artifacts/ual.md#automatic-parsing).
@@ -716,13 +729,13 @@ Auto-parse juga membaca koneksi jarak jauh milik pengguna (RDP, PuTTY, WinSCP, d
 
 ## Membuat linimasa gabungan kronologis { #build-a-chronological-super-timeline }
 
-Setelah parsing, gunakan [`super-timeline`](super-timeline.md) untuk memperluas waktu menjadi peristiwa berlabel. Tambahkan `--sort` untuk mengurutkannya lintas komputer dan artefak:
+Setelah parsing, gunakan [`super-timeline`](super-timeline.md) untuk mengubah timestamp yang tercatat menjadi peristiwa berlabel. Tambahkan `--sort` untuk mengurutkannya lintas komputer dan artefak:
 
 ```bash
 juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ```
 
-Ekspor `-j, --json-timeline` tetap berupa gabungan rekaman asli JSONL, mempertahankan skema tanpa memperluas atau mengurutkan waktu. Simpan bersama hasil masing-masing parser untuk pemeriksaan bukti.
+Ekspor `-j, --json-timeline` tetap berupa satu berkas JSONL gabungan berisi rekaman asli. Ekspor ini mempertahankan skema parser; ekspor ini tidak menguraikan field timestamp atau mengurutkan peristiwa. Simpan ekspor ini bersama hasil masing-masing parser untuk peninjauan tingkat bukti.
 
 ## Riwayat PowerShell { #powershell-history }
 

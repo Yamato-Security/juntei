@@ -68,10 +68,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | เวลาของเป้าหมาย | `TargetCreated`, `TargetModified`, `TargetAccessed`: สแนปช็อตที่บันทึกไว้ใน LNK เป็นเบาะแสทางประวัติที่มีประโยชน์ ไม่ใช่เมทาดาทาปัจจุบันของเป้าหมาย |
 | ข้อมูลพื้นฐานของเป้าหมาย | `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`: บริบทของเป้าหมาย/การเรียกใช้ที่บันทึกไว้ อาร์กิวเมนต์สามารถเปลี่ยนความหมายได้ |
 | วอลุ่ม | `DriveType`, `VolumeSerialNumber`, `VolumeLabel`: ระบุบริบทแบบ fixed/removable/network และใช้เชื่อมโยงกับทางลัดอื่น |
-| พาธ | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetIDAbsolutePath`: รูปแบบพาธที่เสริมกัน ให้ตรวจสอบกรณีที่ขัดแย้งกันและพาธใน shell namespace |
-| พฤติกรรมการเรียกใช้ | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinId`: วิธีที่ shell เรียกใช้หรือกำหนดค่าเป้าหมาย `Args` มีความสำคัญมาก |
-| ตัวตนใน NTFS | `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`: reference ของเป้าหมาย ณ เวลาที่สร้างลิงก์ ให้จับคู่ทั้งสองค่ากับ `$MFT` |
-| การติดตาม | `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: distributed-link tracking ใช้เพื่อเชื่อมโยงข้อมูล ไม่ควรใช้ระบุตัวผู้กระทำเพียงลำพัง |
+| พาธ | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetID-AbsolutePath`: รูปแบบพาธที่เสริมกัน ให้ตรวจสอบกรณีที่ขัดแย้งกันและพาธใน shell namespace |
+| พฤติกรรมการเรียกใช้ | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinID`: วิธีที่ shell เรียกใช้หรือกำหนดค่าเป้าหมาย `Args` มีความสำคัญมาก |
+| ตัวตนใน NTFS | `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`: reference ของเป้าหมาย ณ เวลาที่สร้างลิงก์ ให้จับคู่ทั้งสองค่ากับ `$MFT` |
+| การติดตาม | `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: distributed-link tracking ใช้เพื่อเชื่อมโยงข้อมูล ไม่ควรใช้ระบุตัวผู้กระทำเพียงลำพัง |
 | บล็อกเพิ่มเติม | `ExtraBlocksPresent`: รายการโครงสร้างเสริมที่มีอยู่ ช่วยอธิบายว่าฟิลด์อื่นใดบ้างที่มีข้อมูลรองรับ |
 | การแสดงผล | `Name`, `IconLocation`, `IconIndex`, `IconEnvironment`, `EnvironmentVariables`: ข้อมูลการแสดงผลและเป้าหมายที่ขยายตัวแปรสภาพแวดล้อมแล้ว ผู้โจมตีอาจใช้ชื่อ/ไอคอนที่ทำให้เข้าใจผิด |
 | โฟลเดอร์ shell | `KnownFolder`, `SpecialFolder`: ตัวระบุโฟลเดอร์ shell ของ Windows ที่ถอดรหัสแล้ว |

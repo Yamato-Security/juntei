@@ -333,8 +333,8 @@ AnyDesk 9.8.3과 Ubuntu의 AnyDesk 8.1.0에서는 DLEAPP가 예상하는 모든 
 plaso 테스트 파일에 있는 TeamViewer 15.50.5에서는 연결 목록이 plaso와 같은 값을, 로그가 plaso와 같은
 1,013개 항목을 냈습니다. 로그의 `Start:` 줄의 오프셋으로 변환하면 로그의 세션은 수신 연결의 시작 및
 종료와 일치합니다. 테스트에서는 같은 요청에 대해 AnyDesk의 연결 목록을 트레이스와도 대조합니다.
-사용이 허가된 실제 Atera나 ScreenConnect 파일은 찾지 못했습니다. 이들의 테스트에는 Synacktiv, JPCERT/CC,
-트렌드마이크로가 공개한 줄(Atera)과 .NET 설정 형식(ScreenConnect)으로 작성한 파일을 사용합니다.
+공개해도 되는 실제 Atera나 ScreenConnect 파일은 찾지 못했습니다. 이들의 테스트에는 Synacktiv, JPCERT/CC,
+Trend Micro가 공개한 줄(Atera)과 .NET 설정 형식(ScreenConnect)으로 작성한 파일을 사용합니다.
 
 ## 예약된 작업 파일 { #scheduled-task-files }
 
@@ -390,7 +390,7 @@ Sigma 검사의 경우, 각 파일의 요청을 같은 필드를 가진 IIS W3C 
 ## 레지스트리 기반 아티팩트 { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)는 할당된 키, 값, 더티 하이브
-트랜잭션 재생, 빈 셀 복구, 셀 슬랙, 하이브 빈 이후의 데이터, 재생으로 제거되거나 대체된 레코드에 대해
+트랜잭션 재생, 빈 셀 복구, 셀 슬랙, 하이브 빈(hive bin) 영역 밖의 데이터, 재생으로 제거되거나 대체된 레코드에 대해
 [yarp](https://github.com/msuhanov/yarp)와 비교됩니다. 아티팩트별 비교는 다음과 같습니다.
 
 - Windows 7 및 더티 상태의 Windows 11 `SYSTEM` 하이브에서 서비스, 값, 실패 시 동작

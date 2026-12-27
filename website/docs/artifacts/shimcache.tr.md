@@ -1,6 +1,6 @@
 # ShimCache (AppCompatCache) { #shimcache-appcompatcache }
 
-Juntei, artefakt kayıtlarını, meta verileri ve ayrıştırma tanılarını korur. Ayrıştırıcıya özgü tespit kuralları Juntei Pro içinde değerlendirilir. Persistence Hunter mevcut kontrollerini ve politika profillerini korur.
+Juntei, artefakt kayıtlarını, meta verileri ve ayrıştırma tanılarını korur. Ayrıştırıcıya özgü tespit kuralları Juntei Pro içinde değerlendirilir. Persistence Hunter, mevcut denetimleri ve ilke profilleriyle kullanılabilir olmaya devam eder.
 
 ## ShimCache nedir { #what-shimcache-is }
 
@@ -39,7 +39,6 @@ ControlSet00N\Control\Session Manager\AppCompatCache\AppCompatCache
 - Sıra faydalıdır, ancak evrensel olarak kesin bir zaman çizelgesi değildir; denetim kümeleri/slack arasında yinelenen kayıtlar görülür.
 - `FromSlack` girdileri etkin önbelleğin dışından kurtarılmıştır ve ek özen gerektirir.
 - Kullanılabilir günlükleri olmayan kirli (dirty) bir `SYSTEM` kovanında güncel kayıtlar eksik olabilir. Kurtarma özetini okuyun.
-- Bulgular, kötü amaçlı yazılım hükümlerini değil, şüpheli adlandırma/yol kalıplarını gösterir.
 
 ## Juntei ile ayrıştırma { #parse-with-juntei }
 
@@ -85,13 +84,13 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `IsCurrent` | Bu girdinin denetim kümesinin `SYSTEM\Select\Current` değerine eşit olup olmadığı; güvenli biçimde bilinmiyorsa boş. |
 | `SelectCurrent`, `SelectDefault`, `SelectLastKnownGood`, `SelectFailed` | Bağlam ve kurtarma analizi için ham `SYSTEM\Select` denetim kümesi numaraları. |
 
-JSON/JSONL ayrıca girdi verilerini, etiketleri, paketlenmiş uygulama alt kayıtlarını, yapılandırılmış bulguları,
+JSON/JSONL ayrıca girdi verilerini, etiketleri, paketlenmiş uygulama alt kayıtlarını,
 önbellek sorunlarını ve kurtarma ayrıntılarını korur.
 
 ## İnceleme stratejisi { #investigation-strategy }
 
 1. Geçerli denetim kümesini tercih edin, ancak diğer kümeleri ve slack'i geçmişe dair kanıt olarak saklayın.
-2. Yollarda ve bulgularda arama yapın; `LastModifiedTimeUTC` değerini yürütme zamanı olarak kullanmayın.
+2. Dosya yollarında arama yapın. `LastModifiedTimeUTC` değerini yürütme zamanı olarak kullanmayın.
 3. `Executed == Yes` olduğunda Prefetch, SRUM, olay günlükleri veya diğer çalışma zamanı izleriyle doğrulayın.
 4. Oluşturma, silme ve meta veri geçmişini belirlemek için yolları `$MFT`/USN ile eşleştirin.
 5. İşlem günlüklerinin yeniden oynatılıp oynatılmadığını ve canlı önbelleğin diske yazılmamış olabileceğini raporlayın.

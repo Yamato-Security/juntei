@@ -78,7 +78,7 @@ juntei parse-registry sam -d evidence/ -t jsonl \
 | `FailedLogonCount`, `LogonCount` | Windows 고유의 갱신 동작을 따르는 누적/상태 카운터. 정확한 이벤트 수가 아니라 컨텍스트로 사용하십시오. |
 | `PasswordHint` | 사용자가 제공한 민감한 힌트. 암호 패턴을 드러낼 수 있으므로 적절히 취급하십시오. |
 | `InternetUserName` | 존재하는 경우 연결된 Microsoft 계정 ID. |
-| `HiddenFromLogonUI` | UI 숨김 상태. 높은 RID/예상치 못한 사용자 지정 계정을 검토하십시오. 사용 안 함을 의미하지 않습니다. |
+| `HiddenFromLogonUI` | UI 숨김 상태(JSON에서는 `HiddenFromLogonUi`). 높은 RID/예상치 못한 사용자 지정 계정을 검토하십시오. 사용 안 함을 의미하지 않습니다. |
 | `HomeDirectory`, `HomeDrive`, `ProfilePath`, `LogonScript` | 로컬 계정 환경/로그온 구성. 비정상적인 스크립트/UNC 경로는 지속성을 나타낼 수 있습니다. |
 | `KeyLastWrittenUTC` | RID 계정 키의 변경 시간. 필드별이 아닌 키 수준입니다. |
 | `NamesKeyLastWrittenUTC` | 사용자 이름 매핑 키의 변경 시간. 계정 수명 주기를 근사하는 데 유용합니다. |

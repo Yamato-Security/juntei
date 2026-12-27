@@ -1,6 +1,6 @@
 # Amcache { #amcache }
 
-Juntei, artefakt kayıtlarını, meta verileri ve ayrıştırma tanılarını korur. Ayrıştırıcıya özgü tespit kuralları Juntei Pro içinde değerlendirilir. Persistence Hunter mevcut kontrollerini ve politika profillerini korur.
+Juntei, artefakt kayıtlarını, meta verileri ve ayrıştırma tanılarını korur. Ayrıştırıcıya özgü tespit kuralları Juntei Pro içinde değerlendirilir. Persistence Hunter, mevcut denetimleri ve ilke profilleriyle kullanılabilir olmaya devam eder.
 
 ## Amcache nedir { #what-amcache-is }
 
@@ -22,7 +22,7 @@ envantere almıştır. Bir yürütülebilir dosya kaydı **varlığın kanıtıd
 C:\Windows\AppCompat\Programs\Amcache.hve
 ```
 
-Kovanı, yanındaki `Amcache.hve.LOG`, `.LOG1` ve `.LOG2` dosyalarıyla birlikte toplayın. Kovan dirty durumundaysa `parse-registry amcache`, kullanılabilir işlem günlüklerini ayrıştırmadan önce bellekte otomatik olarak yeniden oynatır; kanıtı değiştirmez. Kurtarma ayrıntıları ayrıştırıcı günlüğünde veya terminalde yer alır; kayıtlar stdout üzerinden aktarılırken tanı iletileri stderr üzerinden gönderilir. Eksik veya kullanılamayan günlükler eksik kayıtlara ya da tutarsız kovanın okunamamasına yol açabilir.
+Kovanı, yanındaki `Amcache.hve.LOG`, `.LOG1` ve `.LOG2` dosyalarıyla birlikte toplayın. Kovan kirliyse `parse-registry amcache`, kullanılabilir işlem günlüklerini ayrıştırmadan önce bellekte otomatik olarak yeniden oynatır; kanıtı değiştirmez. Kurtarma ayrıntıları ayrıştırıcı günlüğünde veya terminalde yer alır; kayıtlar stdout üzerinden aktarılırken tanı iletileri stderr üzerinden gönderilir. Eksik veya kullanılamayan günlükler eksik kayıtlara ya da tutarsız kovanın okunamamasına yol açabilir.
 
 ## Analist için uyarılar { #analyst-cautions }
 

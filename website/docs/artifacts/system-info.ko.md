@@ -53,7 +53,7 @@ C:\Windows\System32\config\SECURITY
 - **레지스트리 시간은 UTC이며, 표준 시간대는 그 밖의 모든 것을 위한 것입니다.** 키 시간, FILETIME, 대부분의
   이벤트 시간은 UTC입니다. 텍스트 로그, 일부 애플리케이션 로그, 이름이나 문자열에 기록된 날짜
   (`Source OS (Updated on …)` 등)는 로컬 시간일 수 있습니다. `Bias`는 로컬 표준시에서 UTC까지의 분
-  (`UTC = local + Bias`)입니다. `UtcOffset`과 `DaylightUtcOffset`은 두 오프셋을 제공하며,
+  (`UTC = local + Bias`)입니다. `UTC-Offset`과 `DaylightUTC-Offset`은 두 오프셋을 제공하며,
   `TimeZoneDescription`은 일광 절약 시간이 언제 시작되고 끝나는지 알려 줍니다.
 - **표준 시간대는 변경될 수 있습니다.** `TimeZoneLastWrittenUTC`는 키의 마지막 쓰기 시간입니다. Windows는
   `ActiveTimeBias`(그 시점에 적용 중인 오프셋)를 갱신할 때 스스로 키를 다시 기록하므로, 최근 시간이라고 해서
@@ -78,9 +78,9 @@ C:\Windows\System32\config\SECURITY
 - **프로필:** `ProfileList`는 시스템에 프로필을 가졌던 모든 사용자(및 서비스)를 나열하며, 삭제된 계정도
   프로필이 제거될 때까지 포함됩니다. Windows 10 이상은 `LocalProfileLoadTime`과 `LocalProfileUnloadTime`을
   기록하며, 이는 대략 마지막 로그인과 로그아웃입니다.
-- **SID:** 로컬 계정은 `MachineSid-<RID>`, 도메인 계정은 `DomainSid-<RID>`입니다. `MachineSid`는 `SAM`에서
+- **SID:** 로컬 계정은 `MachineSID-<RID>`, 도메인 계정은 `DomainSID-<RID>`입니다. `MachineSID`는 `SAM`에서
   (없으면 `SECURITY`의 `PolAcDmS`에서) 가져옵니다. 두 값은 일치해야 하며, 일치하지 않으면 서로 다른 시스템의
-  하이브인 경우처럼 `Problems`에 그 사실이 표시됩니다. 작업 그룹에서는 `DomainSid`가 비어 있습니다.
+  하이브인 경우처럼 `Problems`에 그 사실이 표시됩니다. 작업 그룹에서는 `DomainSID`가 비어 있습니다.
 - **디렉터리 하나에 시스템 하나.** `-d`를 사용하면 한 디렉터리에 있는 하이브는 하나의 시스템의 것으로
   간주됩니다. `RegBack` 사본과 같은 종류의 두 번째 하이브(`SYSTEM.old`)는 별도의 레코드가 됩니다. `-f`를
   사용하면 지정한 하이브들은 하나의 시스템의 것으로 간주되며, 나머지 하이브는 그 옆에서 찾습니다.
@@ -142,13 +142,13 @@ juntei parse-registry system-info -f SYSTEM -f SOFTWARE -t jsonl \
 
 ## 조사 전략 { #investigation-strategy }
 
-1. 먼저 표준 시간대를 읽습니다. `UtcOffset`, 일광 절약 시간 날짜, 표준 시간대가 최근에 변경되었는지 여부를
+1. 먼저 표준 시간대를 읽습니다. `UTC-Offset`, 일광 절약 시간 날짜, 표준 시간대가 최근에 변경되었는지 여부를
    기록하고, 이를 사용하여 로컬 시간 로그를 변환합니다.
 2. 버전, 빌드, 설치 날짜를 기록합니다. `PreviousVersions`에서 업그레이드를 확인하고, 설치 날짜를 가장 오래된
    파일 시스템 및 이벤트 로그 시간과 비교합니다.
 3. `LastShutdownUTC`를 기록합니다. 그 이후에 새로운 종료 시간 없이 활동이 있다면 충돌, 전원 손실 또는 라이브
    수집을 시사합니다.
-4. `MachineSid`와 `DomainSid`를 사용하여 다른 곳(BAM, `ProfileList`, 이벤트 로그)의 SID에서 로컬 계정과
+4. `MachineSID`와 `DomainSID`를 사용하여 다른 곳(BAM, `ProfileList`, 이벤트 로그)의 SID에서 로컬 계정과
    도메인 계정을 구별하고, 프로필의 로드 및 언로드 시간으로 마지막 로그인을 확인합니다.
 5. 컴퓨터 이름과 도메인 이름을 이벤트 로그와 상관 분석하고, 이름 변경과 도메인 가입은
    `CompNameLastWrittenUTC` 및 `PrimaryDomainLastWrittenUTC`와 상관 분석합니다.

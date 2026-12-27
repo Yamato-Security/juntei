@@ -50,7 +50,7 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##server#share
 
 - **أوقات المفاتيح هي أوقات القوائم.** تحتوي `Default` و`SshHostKeys` و`Map Network Drive MRU` على
   قوائم، وآخر كتابة لمفتاحها هي وقت آخر تغيير للقائمة. ويعود ذلك الوقت إلى العنصر الأول
-  (`MruPosition` 0). أما بالنسبة للعناصر الأخرى فهو مجرد حد أعلى. ولكل من مفتاح `Servers\<host>` أو
+  (`MRU-Position` 0). أما بالنسبة للعناصر الأخرى فهو مجرد حد أعلى. ولكل من مفتاح `Servers\<host>` أو
   الجلسة أو `Network\<letter>` أو المشاركة وقته الخاص.
 - **المحفوظ ليس مستخدمًا بالضرورة.** يمكن حفظ جلسة PuTTY أو WinSCP دون الاتصال أبدًا. يعيد PuTTY كتابة
   `Recent sessions` عند بدء جلسة محفوظة، ويضيف مفتاح مضيف عند الوصول إلى خادم لأول مرة.

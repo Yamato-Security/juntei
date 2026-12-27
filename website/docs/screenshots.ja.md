@@ -1,7 +1,6 @@
 # スクリーンショット { #screenshots }
 
-Juntei のコマンドライン、自動解析、調査結果のフォルダ構成を紹介します。
-画像をクリックすると、元のサイズで表示できます。
+Juntei のコマンドライン、自動解析、調査結果のフォルダー構成を紹介します。画像をクリックすると、元のサイズで表示できます。
 
 ## 1. 起動とコマンド { #1-startup-and-commands }
 
@@ -15,10 +14,7 @@ Juntei のコマンドライン、自動解析、調査結果のフォルダ構�
 
 ## 2. 20 秒未満で自動解析 { #2-automatic-parsing-in-under-20-seconds }
 
-以下は、**MacBook Pro M4** で、**6 台のシステム**から収集した **8.7 GiB の Windows データ**を解析し、
-**4.4 GiB の出力を 20 秒未満で保存**した例です。[auto-parse](commands/auto-parse.md) コマンドが、
-16 個の並列プロセスで 240 個の解析タスクを実行し、482 個の結果ファイルを作成しました。
-**210 タスクが成功し、30 タスクは対象アーティファクトが未収集のためスキップされ、失敗は 0 件でした。**
+以下は、**MacBook Pro M4** で、**6 台のシステム**から収集した **8.7 GiB の Windows データ**を解析し、**4.4 GiB の出力を 20 秒未満で保存**した例です。[auto-parse](commands/auto-parse.md) コマンドが、16 個の並列プロセスで 240 個の解析タスクを実行し、482 個の結果ファイルを作成しました。**210 タスクが成功し、30 タスクは対象アーティファクトが未収集のためスキップされ、失敗は 0 件でした。**
 
 <figure markdown>
 
@@ -32,8 +28,8 @@ Juntei のコマンドライン、自動解析、調査結果のフォルダ構�
 
 <figure markdown>
 
-[![1 台のシステムの結果フォルダ。DFIR カテゴリ別に整理され、アカウントの CSV と解析ログが並ぶ](assets/screenshots/03-OutputFolders.png)](assets/screenshots/03-OutputFolders.png)
+[![1 台のシステムの結果フォルダー。DFIR カテゴリ別に整理され、アカウントの CSV と解析ログが並ぶ](assets/screenshots/03-OutputFolders.png)](assets/screenshots/03-OutputFolders.png)
 
-<figcaption>結果はコンピュータごとに DFIR カテゴリ別に整理されます。アーティファクトの CSV と対応する <code>-logs.txt</code> が並んでいるので、レコードと解析の詳細をすぐに確認できます。</figcaption>
+<figcaption>結果はコンピューターごとに DFIR カテゴリ別に整理されます。アーティファクトの CSV と対応する <code>-logs.txt</code> が並んでいるので、レコードと解析の詳細をすぐに確認できます。</figcaption>
 
 </figure>

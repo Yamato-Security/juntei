@@ -131,7 +131,7 @@ hive identity; a copy inside a user's temporary directory cannot replace that us
 The original system drive recorded in SOFTWARE is mapped to the captured system volume, so mounting
 an original `C:` volume under a different evidence drive label does not discard payload metadata.
 
-`auto-parse` also runs the hunter and saves `persistence/PersistenceHunter.csv` (or `.json`/`.jsonl`)
+`auto-parse` also runs the hunter and saves `Persistence/PersistenceHunter.csv` (or `.json`/`.jsonl`)
 inside each computer directory, with `PersistenceHunter-logs.txt` beside it. Its findings also enter
 the optional `-j <FILE>` SIEM timeline. Automatic parsing uses `--min-severity info` to retain the
 complete configuration inventory, including entries matched by allow rules.

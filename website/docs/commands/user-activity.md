@@ -1,22 +1,20 @@
 # ESE Commands
 
-`parse-ese` handles Extensible Storage Engine databases. SRUM's `SRUDB.dat` is an ESE database;
-the optional SOFTWARE hive enriches account and Wi-Fi names. The User Access Logging databases of
-Windows Server (`Current.mdb`, `{GUID}.mdb` and `SystemIdentity.mdb`) are ESE databases too, as
-is `WebCacheV01.dat`, where Internet Explorer and legacy Edge keep their history, downloads,
-cookies and cache, `Windows.edb`, the Windows Search index up to Windows 11 21H2 (the SQLite
-index of 22H2 and later is read by [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)),
-and `qmgr.db`, the job queue of the Background Intelligent Transfer Service (BITS) in Windows 10 and
-later.
-A domain controller's Active Directory database, `ntds.dit`, is one too.
-So is the database of an Active Directory Certificate Services certification authority,
-`<CA name>.edb` in `Windows\System32\CertLog`.
+`parse-ese` reads Extensible Storage Engine databases.
 
-A database copied from a running system is usually dirty: its newest changes are still only in its
-transaction logs. Every `parse-ese` command replays the logs beside a dirty database in memory by
-default, without changing any file, and says what it replayed; `--no-log-replay` reads the
-database as it is. [`ese-recover`](ese-recover.md) writes a recovered copy. See
-[ESE Log Replay](ese-recover.md).
+- SRUM records resource usage in `SRUDB.dat`. An optional SOFTWARE hive supplies account and Wi-Fi names.
+- Windows Server stores User Access Logging records in `Current.mdb`, `{GUID}.mdb` and `SystemIdentity.mdb`.
+- Internet Explorer and legacy Edge keep history, downloads, cookies and cache entries in `WebCacheV01.dat`.
+- Windows Search used `Windows.edb` through Windows 11 21H2. For the SQLite indexes on 22H2 and later, use [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search).
+- On Windows 10 and later, the Background Intelligent Transfer Service (BITS) queues jobs in `qmgr.db`.
+- Domain controllers store Active Directory accounts and groups in `ntds.dit`.
+- An Active Directory Certificate Services certification authority normally stores `<CA name>.edb` in `Windows\System32\CertLog`.
+
+A database copied from a running system may be dirty, with recent changes still in its transaction
+logs. By default, each `parse-ese` command attempts replay in memory and reports the result.
+If replay is refused, Juntei explains why and reads the database as collected. The source files
+remain unchanged. Use `--no-log-replay` to skip replay or [`ese-recover`](ese-recover.md) to write
+a recovered copy. See [ESE Log Replay](ese-recover.md).
 
 ```text
 Version: 1.5.1 (Christmas Release)

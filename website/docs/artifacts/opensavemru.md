@@ -114,7 +114,7 @@ recent file (the first entry of `*`).
    places, and for files named like credentials or exports.
 3. Use `LastVisitedPidlMRU` to tie a program to the folder it last used, and `CIDSizeMRU` and
    `FirstFolder` for programs that used the dialogs at all.
-4. Correlate the paths and `MftEntry` with the `$MFT`, the USN Journal, LNK files, jump lists,
+4. Correlate the paths and `MFT-Entry` with the `$MFT`, the USN Journal, LNK files, jump lists,
    ShellBags and RecentDocs.
 
 ## Further Details

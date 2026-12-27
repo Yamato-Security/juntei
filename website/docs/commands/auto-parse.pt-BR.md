@@ -34,15 +34,17 @@ juntei auto-parse -d /cases/vhdx --vhdx -o parsed
 juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 ```
 
-Com `--image-layout auto`, o Juntei reconhece um disco por `Windows` na raiz sem marcadores de coleta. Para coletas lógicas, inclusive as extraídas diretamente na raiz, `--image-layout collection` lê apenas índices exportados. `--image-layout disk` lê índices nativos, identificados pelo sufixo `:$INDEX_ALLOCATION:$I30`.
+Com `--image-layout auto`, um volume com `Windows` na raiz e sem marcadores de coleta é tratado como um disco para a recuperação de índices de diretório. Use `--image-layout collection` para uma coleta lógica, especialmente se ela tiver sido achatada na raiz do volume. Essa opção lê apenas índices exportados. Use `--image-layout disk` para recuperar explicitamente os índices nativos. As fontes nativas terminam em `:$INDEX_ALLOCATION:$I30`.
 
-Os parsers precisam de caminhos: o Juntei copia os arquivos que os parsers leem para um espaço temporário privado com buffers limitados: hives do registro e seus logs de transação, arquivos de metadados NTFS, bancos de dados, arquivos de prefetch, atalhos, Jump Lists, arquivos do Outlook, arquivos de histórico do PSReadLine, arquivos de índice da Lixeira, caches de bitmaps do RDP, logs de ferramentas de acesso remoto, arquivos do histórico de detecções do Defender e pastas de quarentena do Defender. Os logs de transação e os arquivos de checkpoint ao lado de um banco de dados ESE são copiados junto com ele, para que um banco de dados sujo seja lido com seus logs reproduzidos (consulte [Reprodução de logs do ESE](ese-recover.md)). Qualquer outro arquivo vira um marcador vazio com o horário de modificação original, de modo que diretórios e caminhos aparecem como no disco. O persistence-hunter lê o conteúdo de um marcador a partir da imagem só quando precisa, por exemplo um executável indicado por uma entrada de persistência. **Reserve espaço para os arquivos copiados**, além dos resultados. Regiões nulas são gravadas como lacunas quando permitido. Nomes, estrutura, hard links e horários de modificação são preservados. Os horários de origem de LNK e Jump Lists vêm dos metadados NTFS originais, nunca dos arquivos temporários. O término normal, mesmo com erros de parser, remove as cópias; uma interrupção forçada pode deixá-las. A origem permanece somente leitura; logs VHDX pendentes são aplicados apenas na memória.
+O Juntei copia os arquivos necessários à análise dos volumes NTFS da imagem para uma área de trabalho privada. Alguns exemplos são as seções do Registro, os metadados NTFS, os bancos de dados, os logs do IIS e de outros servidores Web, os logs do Firewall do Windows, as transcrições do PowerShell, os históricos do shell e as tarefas agendadas. Para os bancos de dados ESE, o Juntei também copia os logs de transações e os arquivos de ponto de verificação da mesma pasta para a [Reprodução de logs do ESE](ese-recover.md). Em geral, os demais arquivos comuns são representados por arquivos vazios com a hora de modificação original. Se o `persistence-hunter` precisar do conteúdo de um arquivo, como um programa de inicialização automática, ele o lê diretamente da imagem.
 
-A descoberta de hosts, CSV/JSON/JSONL e `-j` usam o fluxo habitual. `Image` em `manifest.json` identifica a imagem original; `EvidenceRoot`, o caminho relativo interno. Erros de leitura e nomes inseguros aparecem em `ImageErrors` e nas linhas com falha de `manifest.csv`. Resultados legíveis são preservados; entradas incompletas retornam 1. Nomes perigosos ou ambíguos não são renomeados. Além dos índices de diretório descritos acima, streams NTFS nomeados, como o fluxo de dados alternativo `Zone.Identifier`, não são extraídos; artefatos coletados como arquivos comuns continuam disponíveis.
+**Reserve espaço para os arquivos copiados**, além dos resultados. Regiões nulas são gravadas como lacunas quando permitido. Nomes, estrutura, hard links e horários de modificação são preservados. Os horários de modificação de origem do histórico do PowerShell e os horários de criação, modificação e acesso de origem de LNK e Jump Lists vêm de um snapshot dos metadados NTFS originais, nunca dos arquivos temporários. O término normal, mesmo com erros de parser, remove as cópias; uma interrupção forçada pode deixá-las. A origem permanece somente leitura; logs VHDX pendentes são aplicados apenas na memória.
+
+A descoberta de computadores, a saída por computador, CSV/JSON/JSONL e `-j` usam o mesmo fluxo de análise dos diretórios de evidências comuns. `Image` em `manifest.json` identifica a imagem original, e `EvidenceRoot`, o caminho relativo dentro da árvore da imagem preparada. Imagens, volumes e arquivos ilegíveis, e nomes de arquivo que não podem ser representados com segurança, são relatados em `ImageErrors` e nas linhas com falha de `manifest.csv`. As evidências legíveis continuam sendo analisadas, e o processo termina com status 1 se alguma imagem de entrada estiver incompleta. Nomes inseguros ou ambíguos são rejeitados, em vez de renomeados silenciosamente. Além dos índices de diretório preparados como descrito acima, streams NTFS nomeados, como o fluxo de dados alternativo `Zone.Identifier`, não são extraídos; os artefatos já coletados que estão armazenados como arquivos comuns dentro de uma imagem de triagem continuam disponíveis.
 
 O [`mount` separado](mount.md) expõe o sistema de arquivos a outros programas e ainda exige Linux FUSE. `auto-parse --vhdx` não o utiliza.
 
-A preparação usa por padrão um diretório privado no sistema de arquivos de saída. Use `--temp-dir` para escolher um diretório existente em outro disco. Os metadados originais ficam separados no volume de saída, permitindo analisar arquivos já legíveis mesmo se o disco de preparação encher. Reserve espaço para cópias e resultados; se o volume de saída estiver cheio, os resultados não podem ser salvos. Ctrl+C interrompe os processos, limpa a área privada e sai com código 130. SIGKILL ou falta de energia ainda podem deixar cópias. Subdiretórios inacessíveis são ignorados na busca; uma raiz de entrada ilegível continua sendo um erro.
+A preparação usa por padrão um diretório privado no sistema de arquivos de saída. Use `--temp-dir` para escolher um diretório existente em outro disco. Os metadados originais ficam separados no volume de saída, permitindo analisar arquivos já legíveis mesmo se o disco de preparação encher. Reserve espaço para cópias e resultados; se o volume de saída estiver cheio, os resultados não podem ser salvos. Ctrl+C interrompe os processos, limpa a área privada e sai com código 130. Um encerramento forçado, como SIGKILL ou falta de energia, ainda pode deixar cópias. Subdiretórios inacessíveis são ignorados na busca de imagens; uma raiz de entrada ilegível continua sendo um erro.
 
 O diretório de preparação deve ficar fora do diretório de saída. No Linux e no macOS, SIGTERM e SIGHUP também interrompem os processos de análise e limpam a área de trabalho.
 
@@ -340,6 +342,9 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
 │   │   ├── FirewallLogs-logs.txt
+│   │   ├── IIS-Requests.csv  # when IIS logs are found
+│   │   ├── IIS-SigmaAlerts.csv  # with --sigma or --sigma-rules
+│   │   ├── IIS-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -365,6 +370,8 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   │   ├── UAL-SystemIdentity.csv
 │   │   └── UAL-logs.txt
 │   ├── Persistence/
+│   │   ├── PersistenceHunter.csv
+│   │   ├── PersistenceHunter-logs.txt
 │   │   ├── Registry-BCD.csv
 │   │   ├── Registry-BCD-logs.txt
 │   │   ├── Registry-Persistence.csv
@@ -443,9 +450,9 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 | `FileAndFolderOpening` | Jump Lists, atalhos LNK, Microsoft Office, listas MRU, caixas de diálogo Abrir e Salvar como, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Lixeira, ShimCache, índice do Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Diário USN |
-| `NetworkActivity` | Trabalhos do BITS (downloads e uploads na fila); cache de URLs da CryptoAPI (downloads do `certutil -urlcache`, CRLs e respostas OCSP); logs do Firewall do Windows (conexões permitidas e pacotes descartados); perfis de rede, interfaces, compartilhamentos, proxies de porta e rotas; conexões, tráfego e notificações push do SRUM; logs de acesso do Apache, do Nginx e do Tomcat com seus alertas Sigma |
+| `NetworkActivity` | Trabalhos do BITS (downloads e uploads na fila); cache de URLs da CryptoAPI (downloads do `certutil -urlcache`, CRLs e respostas OCSP); logs do Firewall do Windows (conexões permitidas e pacotes descartados); solicitações do IIS e, com `--sigma`, seus alertas Sigma; perfis de rede, interfaces, compartilhamentos, proxies de porta e rotas; conexões, tráfego e notificações push do SRUM; logs de acesso do Apache, do Nginx e do Tomcat com seus alertas Sigma |
 | `LateralMovement` | Conexões de saída dos usuários por Área de Trabalho Remota, PuTTY e WinSCP, unidades mapeadas e compartilhamentos; logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect; caches de bitmaps do RDP (os blocos das telas remotas); Registro de acesso do usuário (os clientes das funções de um servidor); Política de Grupo do `ntds.dit` e do SYSVOL de um controlador de domínio; contas, computadores e grupos do Active Directory do `ntds.dit` |
-| `Persistence` | Configuração de inicialização (BCD), inicializações automáticas do Registro, serviços, TaskCache, arquivos de tarefas agendadas (`Windows\System32\Tasks` e `Windows\Tasks\*.job`) |
+| `Persistence` | Constatações do Persistence Hunter, configuração de inicialização (BCD), inicializações automáticas do Registro, serviços, TaskCache, arquivos de tarefas agendadas (`Windows\System32\Tasks` e `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Compatibilidade de aplicativos, BAM e DAM, FeatureUsage e itens fixados, MuiCache, Prefetch, linha do tempo do Prefetch, atividade de aplicativos/CPU do SRUM, UserAssist, Linha do tempo do Windows (`ActivitiesCache.db`) |
 | `Registry` | Chaves e valores gerais dos hives, incluindo registros recuperados |
 | `SecurityProducts` | Histórico de detecções do Defender; metadados da quarentena do Defender e conteúdo extraído opcional; configurações de segurança (Defender, UAC, proteção de credenciais, RDP, firewall, registro em log) |
@@ -465,25 +472,31 @@ em `NetworkActivity`, `ProcessExecution` e `SystemInformation`, com um arquivo c
 
 Os nomes de arquivo CSV padrão são `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
+`PersistenceHunter.csv`,
 `PCA.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
+`PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
-`Registry-SecuritySettings.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` e
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. As tabelas derivadas do Registro usam o prefixo `Registry-`, incluindo
+`Registry-LsaSecrets.csv`,
+`GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` e `ActivitiesCache.csv`. As tabelas derivadas do Registro usam o prefixo `Registry-`, incluindo
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` e `Registry-SystemInfo.csv`.
 As chaves e valores gerais dos hives ficam em `Registry-Dump.csv`. As tabelas do Amcache são
-`FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
-Registry-Amcache-Files.csv e `Registry-Amcache-Summary.csv`. As Jump Lists usam
+`FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`
+e `Registry-Amcache-Summary.csv`. As Jump Lists usam
 `FileAndFolderOpening/JumpLists-AutomaticDestinations.csv` e
 `JumpLists-CustomDestinations.csv`. Não há subdiretórios para o Amcache nem para as Jump Lists.
 As tabelas do SRUM usam nomes de arquivo `SRUM-` diretamente sob sua categoria, por exemplo
 `NetworkActivity/SRUM-NetworkConnections.csv`.
+As solicitações do IIS ficam em `NetworkActivity/IIS-Requests.csv`, com `IIS-logs.txt`. Com `--sigma` ou
+`--sigma-rules`, as correspondências com as regras ficam em `IIS-SigmaAlerts.csv`; consulte
+[Logs W3C do IIS e HTTPERR](execution.md#parse-file-iis).
 As tabelas do Registro de acesso do usuário ficam em `LateralMovement`, um arquivo por tabela, como
 `UAL-Clients.csv` e `UAL-SystemIdentity.csv`, com `UAL-logs.txt`; consulte
 [Registro de acesso do usuário (UAL)](../artifacts/ual.md#automatic-parsing).

@@ -68,10 +68,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | 대상 시간 | `TargetCreated`, `TargetModified`, `TargetAccessed`: LNK에 기록된 스냅샷입니다. 유용한 과거 단서이지만 현재 대상의 메타데이터는 아닙니다. |
 | 대상 기본 정보 | `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`: 기록된 대상/실행 컨텍스트입니다. 인수에 따라 의미가 달라질 수 있습니다. |
 | 볼륨 | `DriveType`, `VolumeSerialNumber`, `VolumeLabel`: 고정/이동식/네트워크 컨텍스트를 식별하고 다른 바로 가기와 상관 분석합니다. |
-| 경로 | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetIDAbsolutePath`: 서로 보완적인 경로 표현입니다. 불일치 여부와 셸 네임스페이스 경로를 검토하십시오. |
-| 실행 동작 | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinId`: 셸이 대상을 실행하거나 구성하는 방식입니다. `Args`가 특히 중요합니다. |
-| NTFS 식별 정보 | `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`: 링크 생성 시점의 대상 참조입니다. 두 값을 모두 `$MFT`와 대조하십시오. |
-| 추적 | `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: 분산 링크 추적 정보입니다. 상관 분석에 사용하되 이것만으로 행위 주체를 판단하지 마십시오. |
+| 경로 | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetID-AbsolutePath`: 서로 보완적인 경로 표현입니다. 불일치 여부와 셸 네임스페이스 경로를 검토하십시오. |
+| 실행 동작 | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinID`: 셸이 대상을 실행하거나 구성하는 방식입니다. `Args`가 특히 중요합니다. |
+| NTFS 식별 정보 | `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`: 링크 생성 시점의 대상 참조입니다. 두 값을 모두 `$MFT`와 대조하십시오. |
+| 추적 | `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: 분산 링크 추적 정보입니다. 상관 분석에 사용하되 이것만으로 행위 주체를 판단하지 마십시오. |
 | 추가 블록 | `ExtraBlocksPresent`: 존재하는 선택적 구조의 목록입니다. 다른 어떤 필드가 뒷받침되는지 설명합니다. |
 | 표시 정보 | `Name`, `IconLocation`, `IconIndex`, `IconEnvironment`, `EnvironmentVariables`: 표시 정보와 환경 변수가 확장된 대상 데이터입니다. 공격자는 오해를 유발하는 이름/아이콘을 사용할 수 있습니다. |
 | 셸 폴더 | `KnownFolder`, `SpecialFolder`: 디코딩된 Windows 셸 폴더 식별자입니다. |

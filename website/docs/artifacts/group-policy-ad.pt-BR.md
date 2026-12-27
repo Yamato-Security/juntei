@@ -50,8 +50,7 @@ guarda cópias das pastas de GPO que um computador aplicou, e `C:\Windows\System
 política local. O Juntei as lê da mesma forma que o SYSVOL. O
 [guia de arquivos de Política de Grupo e estado das políticas no Registro](group-policy.md) descreve essas
 chaves e arquivos; o `gpo-analysis` os lê com os mesmos analisadores. A contrapartida nos logs de eventos é o
-log
-`Microsoft-Windows-GroupPolicy/Operational`: os eventos 5312 e 5313 listam os GPOs aplicados e os que foram
+log `Microsoft-Windows-GroupPolicy/Operational`: os eventos 5312 e 5313 listam os GPOs aplicados e os que foram
 filtrados, com o motivo, como `Denied (WMI Filter)` ou `Denied (Security)`. Analise-o com o
 [Hayabusa](https://github.com/Yamato-Security/hayabusa); o `gpo-analysis` não lê logs de eventos.
 

@@ -46,7 +46,7 @@ juntei parse-registry services -d evidence/ -o analysis/services.jsonl -t jsonl
 
 撰寫指令碼與處理巢狀值時建議使用 JSONL；使用試算表或時間軸檢視器時則建議使用 CSV。
 
-## 5. 從可靠的識別碼開始樞紐分析 { #5-pivot-from-a-reliable-identifier }
+## 5. 以可靠的識別碼為樞紐展開調查 { #5-pivot-from-a-reliable-identifier }
 
 從檔案名稱、完整路徑、SHA-1/SHA-256、使用者 SID、MFT 項目／序號、工作 GUID、服務名稱或時間範圍
 開始。只對 Windows 不區分大小寫處理的欄位進行大小寫正規化。

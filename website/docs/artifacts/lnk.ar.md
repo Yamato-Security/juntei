@@ -69,10 +69,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | أوقات الهدف | `TargetCreated`، `TargetModified`، `TargetAccessed`: لقطات مسجلة في ملف LNK؛ وهي دلائل تاريخية مفيدة، وليست البيانات الوصفية الحالية للهدف. |
 | أساسيات الهدف | `FileSize`، `RelativePath`، `WorkingDirectory`، `FileAttributes`، `HeaderFlags`: سياق الهدف/التشغيل المسجل. ويمكن للوسيطات أن تغيّر المعنى. |
 | وحدة التخزين | `DriveType`، `VolumeSerialNumber`، `VolumeLabel`: تحدد سياق التخزين الثابت/القابل للإزالة/الشبكي وتربط الاختصارات الأخرى. |
-| المسارات | `LocalPath`، `NetworkPath`، `CommonPath`، `TargetIDAbsolutePath`: تمثيلات متكاملة للمسار. راجع حالات التعارض ومسارات مساحة أسماء الواجهة. |
-| سلوك التشغيل | `Args`، `ShowWindow`، `HotKey`، `ShimLayer`، `DarwinId`: كيفية تشغيل الواجهة للهدف أو تهيئته. و`Args` حاسمة الأهمية. |
-| هوية NTFS | `TargetMFTEntryNumber`، `TargetMFTSequenceNumber`: مرجع الهدف عند إنشاء الارتباط؛ طابق كليهما مع `$MFT`. |
-| التتبع | `MachineID`، `MachineMACAddress`، `TrackerCreatedOn`، `VolumeDroid`، `FileDroid`، `VolumeDroidBirth`، `FileDroidBirth`: تتبع الارتباطات الموزعة. استخدمها للربط، لا للإسناد وحده. |
+| المسارات | `LocalPath`، `NetworkPath`، `CommonPath`، `TargetID-AbsolutePath`: تمثيلات متكاملة للمسار. راجع حالات التعارض ومسارات مساحة أسماء الواجهة. |
+| سلوك التشغيل | `Args`، `ShowWindow`، `HotKey`، `ShimLayer`، `DarwinID`: كيفية تشغيل الواجهة للهدف أو تهيئته. و`Args` حاسمة الأهمية. |
+| هوية NTFS | `TargetMFT-EntryNumber`، `TargetMFT-SequenceNumber`: مرجع الهدف عند إنشاء الارتباط؛ طابق كليهما مع `$MFT`. |
+| التتبع | `MachineID`، `MachineMAC-Address`، `TrackerCreatedOn`، `VolumeDroid`، `FileDroid`، `VolumeDroidBirth`، `FileDroidBirth`: تتبع الارتباطات الموزعة. استخدمها للربط، لا للإسناد وحده. |
 | الكتل الإضافية | `ExtraBlocksPresent`: قائمة بالبنى الاختيارية المتاحة؛ وتوضح الحقول الأخرى المدعومة. |
 | العرض | `Name`، `IconLocation`، `IconIndex`، `IconEnvironment`، `EnvironmentVariables`: بيانات العرض وبيانات الهدف بعد توسيع متغيرات البيئة. ويمكن للمهاجمين استخدام أسماء/أيقونات مضللة. |
 | مجلدات الواجهة | `KnownFolder`، `SpecialFolder`: معرّفات مجلدات واجهة Windows بعد فك ترميزها. |

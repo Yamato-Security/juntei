@@ -38,7 +38,7 @@ ruches système `SYSTEM` et `SOFTWARE` pour l'hôte et les noms d'utilisateurs.
 
 - **Le propriétaire du profil n'est pas nécessairement le compte du processus.** Un programme démarré avec un autre
   compte peut afficher une fenêtre dans la session de cet utilisateur et laisser des métadonnées dans le cache de cet utilisateur.
-  `User` et `UserSid` identifient le propriétaire de la ruche, et non le contexte de sécurité du processus.
+  `User` et `UserSID` identifient le propriétaire de la ruche, et non le contexte de sécurité du processus.
 - **Pas d'heure par programme.** `KeyLastWrittenUTC` est la dernière écriture de la clé : la modification la plus récente de
   l'un quelconque de ses programmes, et non le moment où un programme particulier s'est exécuté. Prefetch, BAM, UserAssist et les journaux d'événements fournissent
   des heures.

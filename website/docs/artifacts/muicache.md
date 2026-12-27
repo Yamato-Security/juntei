@@ -38,7 +38,7 @@ Collect `UsrClass.dat` with its transaction logs for every profile, and the syst
 
 - **Profile owner is not necessarily the process account.** A program started with another
   account can display a window in this user's session and leave metadata in this user's cache.
-  `User` and `UserSid` identify the hive's owner, not the process security context.
+  `User` and `UserSID` identify the hive's owner, not the process security context.
 - **No time per program.** `KeyLastWrittenUTC` is the key's last write: the most recent change to
   any of its programs, not when a particular one ran. Prefetch, BAM, UserAssist and event logs give
   times.

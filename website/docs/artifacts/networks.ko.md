@@ -57,7 +57,7 @@ C:\Windows\System32\config\SYSTEM (ControlSet00N\…)
 - **처음과 마지막만.** 각 프로필에는 모든 연결이 아니라 첫 연결과 마지막 연결 하나씩만 있습니다. 프로필 키의
   마지막 쓰기 시간은 대개 마지막 연결과 일치합니다.
 - **이름은 반복됩니다.** Windows는 관리되지 않는 유선 네트워크에 "Network", "Network 2" 등의 이름을
-  붙입니다. Wi-Fi SSID는 고유하지 않습니다. `GatewayMac`과 `DnsSuffix`로 네트워크를 구별하고, 이를 DHCP
+  붙입니다. Wi-Fi SSID는 고유하지 않습니다. `GatewayMAC`과 `DNS-Suffix`로 네트워크를 구별하고, 이를 DHCP
   로그 및 자산 목록과 상관 분석하십시오. 게이트웨이 MAC이 반드시 Wi-Fi 액세스 포인트의 BSSID인 것은 아니며,
   그것만으로 물리적 위치를 확정할 수 없습니다.
 - **공유, 프록시, 경로**는 구성 정보입니다. 공유나 포트 프록시는 설정만 되고 한 번도 사용되지 않을 수
@@ -122,7 +122,7 @@ juntei parse-registry networks -d evidence/ -t jsonl \
 
 1. 프로필을 `LastConnectedUTC`로 정렬하고 인시던트 전후의 네트워크를 확인합니다. 알 수 없는 Wi-Fi 네트워크,
    모바일 핫스팟, VPN 등입니다.
-2. `GatewayMac`과 `DnsSuffix`를 사용하여 같은 이름의 네트워크를 구별하고, 여러 호스트에 걸쳐 같은 네트워크를
+2. `GatewayMAC`과 `DNS-Suffix`를 사용하여 같은 이름의 네트워크를 구별하고, 여러 호스트에 걸쳐 같은 네트워크를
    대조합니다.
 3. 모든 포트 프록시와 공유를 확인합니다. 내부 호스트의 3389나 445로 향하는 포트 프록시, 또는 스테이징 폴더
    (`C:\ProgramData`, `C:\Users\Public`)의 공유는 단서가 됩니다. 이벤트 로그(`netsh` 프로세스 생성,

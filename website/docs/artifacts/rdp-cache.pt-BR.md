@@ -136,8 +136,7 @@ eventos a partir deles.
 1. Abra as colagens e procure textos: nomes de computadores e de usuários, caminhos de arquivos, comandos, janelas
    de console, barras de endereço de navegadores e caixas de diálogo.
 2. Reconstrua as telas com o RdpCacheStitcher a partir de uma pasta de blocos salvos com `--extract`.
-3. Descubra a quais computadores o usuário se conectou, a partir do Registro do cliente (`parse-registry
-   remote-access`), dos arquivos `.rdp` e das Jump Lists do `mstsc.exe`. Nesses computadores, procure os logons RDP
+3. Descubra a quais computadores o usuário se conectou, a partir do Registro do cliente (`parse-registry remote-access`), dos arquivos `.rdp` e das Jump Lists do `mstsc.exe`. Nesses computadores, procure os logons RDP
    correspondentes e as entradas do Registro de acesso do usuário (UAL).
 4. Use os horários do `$MFT` dos arquivos de cache, e os das cópias deles nas cópias de sombra de volume, para
    restringir quando os blocos foram gravados.

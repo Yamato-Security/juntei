@@ -160,7 +160,7 @@ items, folders, deleted चिह्नित items, प्रति store items
 | `DateCreated`, `DateModified`, `DateAccessed` | फ़ाइल के समय जैसे indexer ने उन्हें copy किया (UTC)। |
 | `ItemDate` | `System_ItemDate`: item की अपनी date, जैसे किसी message का sent time या किसी photo की date taken; फ़ाइल के लिए आमतौर पर second तक उसका modification time। |
 | `GatherTime` | `System_Search_GatherTime`: जब indexer ने item को पढ़ा (UTC)। |
-| `GatherLastModified` | Gatherer row का `LastModified`: item का modification time जब crawler ने उसे queue में डाला (UTC)। शून्य या एक टिक का मतलब है कि समय तय नहीं है। यह केवल संग्रहकर्ता के मूल डेटा में रहता है। |
+| `GatherLastModified` | Gatherer row का `LastModified`: item का modification time जब crawler ने उसे queue में डाला (UTC)। शून्य या एक tick का अर्थ है कि समय set नहीं है; ऐसे मान केवल gatherer के raw data में रहते हैं। |
 | `Title`, `Author` | `System_Title` और `System_Author`। |
 | `AutoSummary` | `System_Search_AutoSummary`: item के text की शुरुआत। |
 | `CompName` | `System_ComputerName`: वह computer जिसका यह index है। |

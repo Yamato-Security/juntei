@@ -42,8 +42,7 @@ Collect `SOFTWARE`, every `NTUSER.DAT`, and their transaction logs. `SYSTEM` nam
   local time; some installers don't write it, and some write another format (kept as written in
   `InstallDateRaw`). An update can rewrite the entry without changing the date, or change the date
   without the program changing much: compare `InstallDate` with `KeyLastWrittenUTC`.
-- **Uninstalled software.** A program removed cleanly loses its keys. Use `parse-registry read
-  --recover-deleted` for deleted `Uninstall` keys, and Amcache, Prefetch and the `$MFT` for traces
+- **Uninstalled software.** A program removed cleanly loses its keys. Use `parse-registry read --recover-deleted` for deleted `Uninstall` keys, and Amcache, Prefetch and the `$MFT` for traces
   left behind.
 - **Per-user registrations.** `NTUSER.DAT` entries identify software registered for a profile.
   That scope does not establish who ran the installer or whether administrator rights were used.
@@ -58,7 +57,7 @@ Collect `SOFTWARE`, every `NTUSER.DAT`, and their transaction logs. `SYSTEM` nam
 - **Publisher.** This is registry metadata supplied by the installer, not verified signature
   information.
 - **Architecture.** `Wow6432Node` holds 32-bit programs on 64-bit Windows (`Architecture` `x86`,
-  `Wow64` `True`); other entries are the system's own architecture (empty). A package's
+  `WOW64` `True`); other entries are the system's own architecture (empty). A package's
   architecture is its own (`x64`, `neutral`, …).
 - **WSL.** `Version` is the WSL version from the distribution's `Flags` (`0x8`: it runs in WSL 2's
   virtual machine). The distribution's own `Version` value (in `Details`) is its file system's

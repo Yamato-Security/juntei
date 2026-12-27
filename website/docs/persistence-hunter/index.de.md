@@ -23,7 +23,7 @@ Verwenden Sie `--min-severity info` für das vollständige Kandidateninventar. D
 `medium`; sein Profil kann teilweise Übereinstimmungen mit der Zulassungsliste als `LOW` einstufen, selbst wenn fehlende Belege zu Payload oder
 Signierer einen vollständigen Vergleich verhindern. Weder eine Übereinstimmung mit der Zulassungsliste noch ein unbekannter Eintrag entscheidet,
 ob etwas bösartig ist. `auto-parse` behält bereits alle Schweregrade bei und schreibt die Ergebnisse
-in die Kategorie `persistence/` jedes Computers.
+in die Kategorie `Persistence/` jedes Computers.
 
 Um sich auf einen Mechanismus zu konzentrieren, kopieren Sie dessen **Check-ID** aus der folgenden Liste:
 
@@ -427,7 +427,7 @@ Diese Einstellungen sorgen dafür, dass ein Befehl oder eine Bibliothek während
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | Alle nicht leeren Werte |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | Alle nicht leeren Werte |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | Alle nicht leeren Werte |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | Alle nicht leeren Werte |
 
 **Untersuchungshinweise:** Bereitstellungen von Remoteanwendungen können diese Einstellungen absichtlich verwenden. Ermitteln Sie die betroffenen Sitzungen und verfolgen Sie die ausgewählten Befehle bis in die Prozessbelege; die Registrierung allein zeigt keine Remoteanmeldung.
@@ -1149,7 +1149,7 @@ von dieser Prüfung nicht gemeldet.
 
 **Untersuchungshinweise:** `Path` und `SourceFile` identifizieren das Artefakt, das die Aktivierung auslöst. `Value`
 enthält den Kandidaten für den Serverbefehl oder die CLSID, wenn keine Auflösung möglich ist. `Description`
-verknüpft den Auslöser mit der CLSID und der gesicherten Registry-Quelle. `ResolvedPath`/`Sha256` beschreiben nur
+verknüpft den Auslöser mit der CLSID und der gesicherten Registry-Quelle. `ResolvedPath`/`SHA256` beschreiben nur
 eine aufgelöste, gesicherte Payload. Eine AppID-Zuordnung, die nur aus dem Namen einer ausführbaren Datei besteht, bleibt unaufgelöst.
 Ein Auslöser kann legitim sein; seine Existenz beweist weder eine Anmeldung noch eine Aktivierung, Ausführung oder einen Angriff.
 Prüfen Sie die Bibliotheks-URL, die Klassenregistrierung, die Payload, den Benutzerkontext und unabhängige Ausführungsprotokolle.

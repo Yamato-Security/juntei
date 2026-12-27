@@ -51,7 +51,7 @@ Automation အတွက် `-q` ကို အသုံးပြုပြီး t
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## စာလုံးအကြီးအသေးနှင့် path များ { #case-and-paths }
+## Path များကို quote လုပ်ခြင်း { #case-and-paths }
 
 Space၊ `$`၊ shell metacharacter များ သို့မဟုတ် backslash များ ပါဝင်သော Windows path များကို သင်၏ shell လိုအပ်သည့်အတိုင်း
 quote လုပ်ပါ။ Bash ကဲ့သို့သော shell များတွင် single quote များက `$MFT` နှင့် `$J` ကို variable များအဖြစ် မပြောင်းလဲစေရန်

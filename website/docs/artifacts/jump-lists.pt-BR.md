@@ -1,6 +1,6 @@
 # Jump Lists { #jump-lists }
 
-O Juntei preserva registros, metadados e diagnósticos de análise. As regras de detecção específicas dos parsers são avaliadas no Juntei Pro. As verificações e os perfis de política existentes do Persistence Hunter continuam disponíveis.
+O Juntei preserva os registros dos artefatos, os metadados e os diagnósticos de análise. As regras de detecção específicas dos parsers são avaliadas no Juntei Pro. As verificações e os perfis de política existentes do Persistence Hunter continuam disponíveis.
 
 ## O que são Jump Lists { #what-jump-lists-are }
 
@@ -68,21 +68,21 @@ arquivos únicos `JumpLists.json` ou `JumpLists.jsonl`; a estrutura dos registro
 | Grupo de campos | Campos e interpretação |
 |---|---|
 | Origem | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: o contêiner da Jump List e seus horários do sistema de arquivos. |
-| Aplicativo | `AppId`, `AppIdDescription`: AppID do nome do arquivo e mapeamento de aplicativo conhecido. Não infira a identidade a partir de um hash desconhecido. |
+| Aplicativo | `AppID`, `AppID-Description`: AppID do nome do arquivo e mapeamento de aplicativo conhecido. Não infira a identidade a partir de um hash desconhecido. |
 | Contêiner | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: estrutura/versão da DestList e contexto do cabeçalho. |
 | Ordenação | `MRU`, `EntryNumber`: posição de uso mais recente e identificador hexadecimal da entrada/do fluxo. |
 | Metadados de uso | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: ciclo de vida/uso/estado de fixação da DestList. Interprete conforme a versão. |
-| Host/caminho | `Hostname`, `MacAddress`, `Path`, `DisplayPath`: local do destino e contexto de rastreamento. Host/MAC não é atribuição isolada. |
+| Host/caminho | `Hostname`, `MAC-Address`, `Path`, `DisplayPath`: local do destino e contexto de rastreamento. Host/MAC não é atribuição isolada. |
 | IDs de rastreamento | `FileBirthDroid`, `FileDroid`, `VolumeBirthDroid`, `VolumeDroid`: correlacione destinos movidos e o rastreamento do LNK incorporado. |
 | Notas | `Notes`: informa sobre fluxos desvinculados, sobras recuperadas ou outro contexto do analisador. |
-| LNK incorporado | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetIDAbsolutePath`, `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`, `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: interprete conforme descrito em [Atalhos LNK](lnk.md). |
+| LNK incorporado | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetID-AbsolutePath`, `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`, `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: interprete conforme descrito em [Atalhos LNK](lnk.md). |
 | LNK adicional | `NetworkPath`, `Name`, `IconLocation`: campos de rede e de apresentação do atalho incorporado. |
 | Validação | `Problems`: fluxos ausentes, truncamento, divergência de contagens ou danos no link. |
 
 ## Campos CSV de CustomDestinations { #customdestinations-csv-fields }
 
-A saída personalizada começa com `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
-`AppIdDescription` e `EntryName` (nome da categoria ou `Tasks`), seguidos de todos os campos de LNK incorporado
+A saída personalizada começa com `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
+`AppID-Description` e `EntryName` (nome da categoria ou `Tasks`), seguidos de todos os campos de LNK incorporado
 listados acima, e então `Notes`, `NetworkPath`, `Name`, `IconLocation` e `Problems`.
 
 O JSON/JSONL preserva adicionalmente o cabeçalho da DestList, a pontuação/soma de verificação/repositório de propriedades de cada entrada,

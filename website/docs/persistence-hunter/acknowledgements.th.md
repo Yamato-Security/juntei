@@ -1,7 +1,7 @@
 # กิตติกรรมประกาศของ Persistence Hunter { #persistence-hunter-acknowledgements }
 
 คำสั่ง `persistence-hunter` ของ Juntei ต่อยอดมาจากงานล่าหากลไกการคงอยู่ (persistence hunting) ของชุมชนสองรุ่น
-ขอขอบคุณผู้เขียนและผู้มีส่วนร่วมที่เผยแพร่เทคนิค การพัฒนา และงานวิจัยของตน
+ขอขอบคุณผู้เขียนและผู้มีส่วนร่วมที่เผยแพร่เทคนิค โค้ด และงานวิจัยของตน
 ให้ผู้ตรวจสอบได้ใช้งาน
 
 ## PyrsistenceSniper: โปรเจกต์ Python { #pyrsistencesniper-the-python-project }
@@ -14,7 +14,7 @@
 
 โปรเจกต์ Python นี้ใช้สัญญาอนุญาต MIT Juntei เก็บรักษาประกาศลิขสิทธิ์และสัญญาอนุญาตไว้ใน
 [`THIRD_PARTY_NOTICES/PyrsistenceSniper-LICENSE.txt`](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/PyrsistenceSniper-LICENSE.txt)
-การพัฒนาของ Juntei ทำงานแบบออฟไลน์โดยไม่ต้องใช้ Python interpreter การจัดการชุดข้อมูลที่เก็บรวบรวม
+ตัวโปรแกรมของ Juntei ทำงานแบบออฟไลน์โดยไม่ต้องใช้ Python interpreter การจัดการชุดข้อมูลที่เก็บรวบรวม
 การรายงานความครอบคลุม และการตีความหลักฐานที่ไม่สมบูรณ์อย่างระมัดระวังมีอธิบายไว้ใน
 [คู่มือคำสั่ง](../commands/persistence-hunter.md)
 

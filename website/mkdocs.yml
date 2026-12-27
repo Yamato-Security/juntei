@@ -471,7 +471,7 @@ plugins:
         Mounting Disk Images: Disk-Images einbinden
         Files: Dateien
         Registry: Registry
-        Common Output Patterns: Gemeinsame Ausgabemuster
+        Common Output Patterns: Übliche Ausgabemuster
         Artifacts: Artefakte
         Artifact Guide: Artefaktleitfaden
         Process Execution: Prozessausführung
@@ -1070,8 +1070,8 @@ plugins:
         Web Access Logs: Журнали доступу вебсерверів
         Lateral Movement: Латеральне переміщення
         Remote Access (User Side): Віддалений доступ (з боку користувача)
-        Remote Access Tool Logs: Журнали засобів віддаленого доступу
-        Group Policy Analysis: "Аналіз групових політик"
+        Remote Access Tool Logs: Журнали інструментів віддаленого доступу
+        Group Policy Analysis: "Аналіз групової політики"
         Group Policy in Active Directory: "Групові політики в Active Directory"
         Active Directory Accounts: "Облікові записи Active Directory"
         User Access Logging (UAL): Журналювання доступу користувачів (UAL)
@@ -1678,7 +1678,7 @@ plugins:
         Parser Validation: التحقق من المحللات
         DFIR Glossary: مسرد DFIR
         ESE: ESE
-        ESE Log Replay: "إعادة تشغيل سجلات ESE"
+        ESE Log Replay: "إعادة تطبيق سجلات ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch

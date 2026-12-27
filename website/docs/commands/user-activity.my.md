@@ -1,22 +1,16 @@
 # ESE ညွှန်ကြားချက်များ { #ese-commands }
 
-`parse-ese` သည် Extensible Storage Engine ဒေတာဘေ့စ်များကို ကိုင်တွယ်သည်။ SRUM ၏ `SRUDB.dat` သည် ESE ဒေတာဘေ့စ် ဖြစ်သည်။
-ရွေးချယ်နိုင်သော SOFTWARE hive က အကောင့်နှင့် Wi-Fi အမည်များကို ဖြည့်စွက်ပေးသည်။ Windows Server ၏ အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း
-(User Access Logging) ဒေတာဘေ့စ်များ (`Current.mdb`၊ `{GUID}.mdb` နှင့် `SystemIdentity.mdb`) သည်လည်း ESE ဒေတာဘေ့စ်များ ဖြစ်သည်။
-Internet Explorer နှင့် legacy Edge တို့က ၎င်းတို့၏ history၊ download များ၊ cookie များနှင့် cache ကို သိမ်းဆည်းသော
-`WebCacheV01.dat`၊ Windows 11 21H2 အထိ Windows Search အညွှန်း ဖြစ်သော `Windows.edb` (22H2 နှင့် နောက်ပိုင်း၏ SQLite
-အညွှန်းကို [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) က ဖတ်သည်) နှင့် Windows 10 နှင့်
-နောက်ပိုင်းရှိ Background Intelligent Transfer Service (BITS) ၏ job queue ဖြစ်သော `qmgr.db` တို့သည်လည်း ESE
-ဒေတာဘေ့စ်များ ဖြစ်သည်။
-Domain controller ၏ Active Directory ဒေတာဘေ့စ်ဖြစ်သော `ntds.dit` သည်လည်း ESE ဒေတာဘေ့စ် ဖြစ်သည်။
-Active Directory Certificate Services certification authority ၏ ဒေတာဘေ့စ်ဖြစ်သော `Windows\System32\CertLog`
-ရှိ `<CA name>.edb` သည်လည်း ESE ဒေတာဘေ့စ် ဖြစ်သည်။
+`parse-ese` သည် Extensible Storage Engine ဒေတာဘေ့စ်များကို ဖတ်သည်။
 
-လည်ပတ်နေသော စနစ်မှ ကူးယူထားသော ဒေတာဘေ့စ်သည် များသောအားဖြင့် dirty ဖြစ်နေပြီး ၎င်း၏ နောက်ဆုံး ပြောင်းလဲမှုများသည်
-၎င်း၏ transaction log များတွင်သာ ရှိနေသေးသည်။ `parse-ese` ညွှန်ကြားချက်တိုင်းသည် မူလအားဖြင့် dirty ဒေတာဘေ့စ်ဘေးရှိ log များကို
-memory ထဲတွင် မည်သည့်ဖိုင်ကိုမျှ မပြောင်းလဲဘဲ replay လုပ်ပြီး replay လုပ်ခဲ့သည့်အရာကို ဖော်ပြသည်။ `--no-log-replay` သည်
-ဒေတာဘေ့စ်ကို ရှိသည့်အတိုင်း ဖတ်သည်။ [`ese-recover`](ese-recover.md) သည် recover လုပ်ထားသော မိတ္တူကို ရေးသည်။
-[ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း](ese-recover.md) ကို ကြည့်ပါ။
+- SRUM သည် ရင်းမြစ်အသုံးပြုမှုကို `SRUDB.dat` တွင် မှတ်တမ်းတင်သည်။ SOFTWARE hive ကိုပါ ပေးထားလျှင် အကောင့်နှင့် Wi-Fi အမည်များကို ဖော်ထုတ်နိုင်သည်။
+- Windows Server သည် အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်းများကို `Current.mdb`၊ `{GUID}.mdb` နှင့် `SystemIdentity.mdb` တို့တွင် သိမ်းဆည်းသည်။
+- Internet Explorer နှင့် Edge ဗားရှင်းဟောင်းတို့သည် ကြည့်ရှုမှုမှတ်တမ်း၊ ဒေါင်းလုဒ်များ၊ cookie များနှင့် cache အချက်အလက်များကို `WebCacheV01.dat` တွင် သိမ်းဆည်းသည်။
+- Windows 11 21H2 အထိ Windows Search က `Windows.edb` ကို အသုံးပြုခဲ့သည်။ 22H2 နှင့် နောက်ပိုင်း SQLite အညွှန်းများအတွက် [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) ကို သုံးပါ။
+- Windows 10 မှစ၍ Background Intelligent Transfer Service (BITS) သည် အလုပ်တန်းစီစာရင်းကို `qmgr.db` တွင် သိမ်းဆည်းသည်။
+- ဒိုမိန်းထိန်းချုပ်စက်များသည် Active Directory အကောင့်များနှင့် အုပ်စုများကို `ntds.dit` တွင် သိမ်းဆည်းသည်။
+- Active Directory Certificate Services ရှိ အသိအမှတ်ပြုလက်မှတ် ထုတ်ပေးသည့် အဖွဲ့သည် ပုံမှန်အားဖြင့် `<CA name>.edb` ကို `Windows\System32\CertLog` တွင် သိမ်းဆည်းသည်။
+
+လည်ပတ်နေသည့်စနစ်မှ ကူးယူသော ဒေတာဘေ့စ်၏ နောက်ဆုံးပြောင်းလဲမှုများသည် လုပ်ငန်းစဉ် မှတ်တမ်းများတွင်သာ ရှိနေနိုင်သည်။ `parse-ese` အမိန့်တစ်ခုစီသည် ပုံမှန်အားဖြင့် မှတ်တမ်းများကို မမ်မိုရီထဲတွင် ပြန်လည်အသုံးချရန် ကြိုးစားသည်။ မရပါက Juntei က အကြောင်းရင်းကို ဖော်ပြပြီး ကောက်ယူထားသည့်အတိုင်း ဒေတာဘေ့စ်ကို ဖတ်သည်။ မူရင်းဖိုင်များ မပြောင်းလဲပါ။ ပြန်လည်အသုံးချခြင်းကို ကျော်ရန် `--no-log-replay` ကို သုံးပါ။ ပြန်လည်ရယူထားသည့် မိတ္တူရေးရန် [`ese-recover`](ese-recover.md) ကို သုံးပါ။ [ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း](ese-recover.md) ကို ကြည့်ပါ။
 
 ```text
 Version: 1.5.1 (Christmas Release)

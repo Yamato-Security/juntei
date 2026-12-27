@@ -153,7 +153,7 @@ biçimde korunur; erişim koşulları değerlendirilmez. Hasarlı bir tanımlay�
 
 ## İnceleme stratejisi { #investigation-strategy }
 
-1. `ThreatName`, `Path`, `QuarantineTime`, `EntryId` ve karmalardan başlayın.
+1. `ThreatName`, `Path`, `QuarantineTime`, `EntryID` ve karmalardan başlayın.
 2. `Problems` alanını doğrulayın ve kaydedilen boyutu kurtarılan içerikle karşılaştırın.
 3. SHA-256 değerini diğer ana bilgisayarlara, EDR, sandbox ve tehdit istihbaratı verilerine pivot olarak kullanın.
 4. Özgün yolu/zamanı `$MFT`, USN Journal, Prefetch, Amcache ve olay günlükleriyle ilişkilendirin.

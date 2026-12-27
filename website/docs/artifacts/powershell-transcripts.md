@@ -56,8 +56,7 @@ transcripts with `--command-output`.
 - **A session can end without a footer.** Closing the window or ending the process leaves no end
   time, and the output of the last command may be incomplete.
 - **Transcripts can be changed or removed.** They are plain text in a folder the user can write
-  to, unless the output directory is protected. Windows PowerShell 2.0 (`powershell.exe -Version
-  2`, where it is installed) ignores the policy. A missing transcript doesn't show that PowerShell
+  to, unless the output directory is protected. Windows PowerShell 2.0 (`powershell.exe -Version 2`, where it is installed) ignores the policy. A missing transcript doesn't show that PowerShell
   didn't run.
 - **Juntei recognizes PowerShell's default prompt** (`PS <location>>`). After a command start time,
   the next line is the command whatever the prompt. Without invocation headers, a custom prompt

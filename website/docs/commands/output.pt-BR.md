@@ -50,7 +50,7 @@ Use `-q` para automação e `-K` quando os códigos de cor do terminal forem ina
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## Maiúsculas/minúsculas e caminhos { #case-and-paths }
+## Caminhos entre aspas { #case-and-paths }
 
 Coloque entre aspas os caminhos do Windows que contêm espaços, `$`, metacaracteres do shell ou barras invertidas, conforme
 exigido pelo seu shell. Em shells do tipo Bash, aspas simples impedem que `$MFT` e `$J` se tornem variáveis:

@@ -23,7 +23,7 @@ Utilice `--min-severity info` para obtener el inventario completo de candidatos.
 `medium`; su perfil puede clasificar las coincidencias parciales con la lista de permitidos como `LOW` incluso cuando la falta de evidencias de la carga útil o del
 firmante impide una comparación completa. Ni una coincidencia con la lista de permitidos ni una entrada desconocida determinan
 si algo es malicioso. `auto-parse` ya conserva todas las gravedades y escribe los hallazgos
-en la categoría `persistence/` de cada equipo.
+en la categoría `Persistence/` de cada equipo.
 
 Para centrarse en un mecanismo, copie su **ID de comprobación** de la lista siguiente:
 
@@ -427,7 +427,7 @@ Esta configuración hace que un comando o una biblioteca se ejecute durante el a
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | Todos los valores no vacíos |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | Todos los valores no vacíos |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | Todos los valores no vacíos |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | Todos los valores no vacíos |
 
 **Cómo investigar:** las implementaciones de aplicaciones remotas pueden utilizar esta configuración de forma intencionada. Determine las sesiones afectadas y siga los comandos seleccionados en las evidencias de procesos; el registro por sí solo no muestra un inicio de sesión remoto.
@@ -599,7 +599,7 @@ Los servicios de Windows y los componentes extensibles del sistema ofrecen mucha
 
 **ID de comprobación:** `netsh_helper` · **ATT&CK del catálogo:** [T1546.007](https://attack.mitre.org/techniques/T1546/007/)
 
-**Qué comprueba Juntei:** enumera los valores no vacíos bajo la clave de registro de aplicaciones auxiliares `NetSh` del equipo. Las aplicaciones auxiliares pueden ampliar `netsh.exe` con comandos basados en DLL.
+**Qué comprueba Juntei:** enumera los valores no vacíos bajo la clave del Registro de aplicaciones auxiliares `NetSh` del equipo. Las aplicaciones auxiliares pueden ampliar `netsh.exe` con comandos basados en DLL.
 
 **Evidencias examinadas:**
 
@@ -682,7 +682,7 @@ Los servicios de Windows y los componentes extensibles del sistema ofrecen mucha
 
 **ID de comprobación:** `snmp_extension_agent` · **ATT&CK del catálogo:** [T1574](https://attack.mitre.org/techniques/T1574/)
 
-**Qué comprueba Juntei:** enumera los valores bajo la clave de registro `ExtensionAgents` del servicio SNMP. Los valores pueden identificar otra ubicación del Registro en lugar de una ruta directa a una DLL.
+**Qué comprueba Juntei:** enumera los valores bajo la clave del Registro `ExtensionAgents` del servicio SNMP. Los valores pueden identificar otra ubicación del Registro en lugar de una ruta directa a una DLL.
 
 **Evidencias examinadas:**
 
@@ -1149,7 +1149,7 @@ que aparecen en comentarios XML.
 
 **Cómo investigar:** `Path` y `SourceFile` identifican el artefacto desencadenante de la activación. `Value`
 contiene el comando del servidor candidato o, si la resolución no está disponible, el CLSID. `Description`
-vincula el desencadenador con el CLSID y con el origen del Registro capturado. `ResolvedPath`/`Sha256` describen únicamente
+vincula el desencadenador con el CLSID y con el origen del Registro capturado. `ResolvedPath`/`SHA256` describen únicamente
 una carga útil resuelta y recopilada. Una asociación de AppID que solo contiene el nombre del ejecutable queda sin resolver.
 Un desencadenador puede ser legítimo; su existencia no demuestra un inicio de sesión, una activación, una ejecución ni un ataque.
 Inspeccione la URL de la biblioteca, el registro de la clase, la carga útil, el contexto del usuario y registros de ejecución independientes.

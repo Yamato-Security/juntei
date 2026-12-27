@@ -1,21 +1,21 @@
 # システム情報 { #system-information }
 
-## それは何ですか { #what-it-is }
+## システム情報とは { #what-it-is }
 
-システムの 4 つのマシン ハイブは、アナリストがタイムラインを読む前に必要なことを示します。
+システムの 4 つのマシン ハイブには、アナリストがタイムラインを読む前に知っておくべき情報が記録されています。
 
-- その名前 (NetBIOS、DNS ホスト名、DNS ドメイン) およびそのドメインまたはワークグループ。
-- Windows のバージョン、ビルドおよび更新リビジョン、Windows がインストールまたは最後にアップグレードされた時期。
-- タイムゾーン。システムが保持している現地時間を示します。
-- 最後に正常にシャットダウンしたとき。
-- プロセッサ アーキテクチャとコード ページ。
-- 最後にサインインしたユーザーと、サインインしたすべてのユーザーのプロファイル。
-- SID: コンピュータ (ローカル アカウントに RID を加えたもの) とそのドメイン。
-- アップグレード元の Windows バージョン。
+- 名前 (NetBIOS 名、DNS ホスト名、DNS ドメイン) と、所属するドメインまたはワークグループ
+- Windows のバージョン、ビルド、更新リビジョンと、Windows がインストールされた日時または最後にアップグレードされた日時
+- タイムゾーン (システムが記録したローカル時刻を読み解く基準になります)
+- 最後に正常にシャットダウンした日時
+- プロセッサ アーキテクチャとコード ページ
+- 最後にサインインしたユーザーと、これまでにサインインしたすべてのユーザーのプロファイル
+- SID: コンピューターの SID (ローカル アカウントの SID はこれに RID を付けたもの) とドメインの SID
+- アップグレード前の Windows のバージョン
 
-`parse-registry system-info` は、これらすべてを使用してシステムごとに 1 つのレコードを書き込みます。
+`parse-registry system-info` は、これらすべてを含むレコードをシステムごとに 1 件書き込みます。
 
-<span class="evidence-strength">この証拠から判断できること:</span> ハイブを収集、または最後に書き込んだ時点でのシステム構成です。キーの時刻は、その構成の各部分を最後に変更した時刻を示します。
+<span class="evidence-strength">この証拠から判断できること:</span> ハイブを収集した時点 (または最後に書き込まれた時点) のシステム構成です。キーの時刻は、構成の各部分が最後に変更された時刻を示します。
 
 ## 場所 { #location }
 
@@ -45,21 +45,21 @@ C:\Windows\System32\config\SECURITY
   Policy\PolMachineAccountS                           the computer account's SID in the domain
 ```
 
-トランザクション ログを含む 4 つのハイブを収集します。それらのどれか一つだけでも、それが持つものを与えます。
+4 つのハイブをトランザクション ログとともに収集します。どれか 1 つだけでも、そのハイブにある情報は得られます。
 
 ## 分析時の注意点 { #analyst-cautions }
 
-- **レジストリ時間は UTC です。** キー時刻、FILETIME、およびほとんどのイベント時刻は UTC です。テキスト ログ、一部のアプリケーション ログ、および名前または文字列 (`Source OS (Updated on …)` など) に書き込まれた日付はローカルである可能性があります。 `Bias` は、現地標準時から UTC (`UTC = local + Bias`) までの分です。 `UtcOffset` と `DaylightUtcOffset` は 2 つのオフセットを示し、`TimeZoneDescription` は夏時間の開始時刻と終了時刻を示します。
-- **タイム ゾーンは変更される可能性があります。** `TimeZoneLastWrittenUTC` はキーの最後の書き込みです。 Windows は、`ActiveTimeBias` (その時点で有効なオフセット) を更新するときに独自にキーを書き換えるため、最近誰かがゾーンを変更したことを証明するものではありません。イベント ログと比較します: セキュリティ 4616 (変更されたシステム時刻) およびシステム ログの `Microsoft-Windows-Kernel-General` イベント。
-- **`StandardStart` と `DaylightStart` はカーネルの `TIME_FIELDS` であり、`SYSTEMTIME`s ではありません。** 曜日は最後のフィールドであり、3 番目のフィールドではありません (次のゾーンの `TZI` 値のように) `SOFTWARE`）。 US ゾーンでは、平日が日曜日 (0) であるため、どちらのレイアウトも同じように読み取られます。 Juntei はそれらを `TIME_FIELDS` としてデコードします。イースター島の公共システム (第 1 土曜日の 22:00) では違いが示されています。 0 の月は、夏時間がないことを意味します。
-- **Windows 11 は「Windows 10」と言っています。** `ProductName` は `Windows 10 …` を Windows 11 に保持します。 22000 以降のビルドは Windows 11 であり、概要にはそのように記載されています。 `CurrentVersion` は、Windows、8.1、10、および 11 上の `6.3` です。 `Version` は、`CurrentMajorVersionNumber` (10) が存在する場合はそれを使用します。
-- **`InstallDate` は機能アップグレードに伴い移動します。** 新しいリリースへのインプレース アップグレード (1809 から 21H2 など) によりリセットされます。各アップグレードが独自の `InstallDate` に置き換えられたリリースは、`PreviousVersions` (`Setup\Source OS`) にあります。最初の `InstallDate` は、元のインストールに最も近いものです。 `Source OS` キーの名前の日付はタイムゾーンを示しません。
-- **`ShutdownTime` は最後の正常なシャットダウンです。** クラッシュまたは電源喪失により更新されません。これをイベント ログ (6006、6008、1074) およびハイブへの最後の書き込み時刻と比較します。
-- **`LastLoggedOnUser` はサインイン画面の最後のユーザーですが、** はすべてのログオンではありません。リモート デスクトップ、`runas`、サービス、スケジュールされたタスクすべてが設定するわけではありません。 `LogonUiLastWrittenUTC` は最後に設定されたときのものです。
-- **Profiles:** `ProfileList` には、システム上にプロファイルを持っていたすべてのユーザー (およびサービス) がリストされます。プロファイルが削除されるまで、削除されたアカウントも含まれます。 Windows 10 以降は、`LocalProfileLoadTime` と `LocalProfileUnloadTime` を書き込みます: 最後のサインインとサインアウトについて。
-- **SID:** ローカル アカウントは `MachineSid-<RID>`、ドメイン アカウントは `DomainSid-<RID>` です。 `MachineSid` は `SAM` から取得されます (または `SECURITY` の `PolAcDmS` から取得されます)。 2 つは一致する必要があります。そうでない場合は、別のシステムのハイブと同様に、`Problems` がそうします。 `DomainSid` はワークグループ内で空です。
-- **1 つのディレクトリ、1 つのシステム。** `-d` では、1 つのディレクトリ内のハイブが 1 つのシステムになります。 `RegBack` コピーと同じ種類の 2 番目のハイブ (`SYSTEM.old`) は、それぞれ独自のレコードです。 `-f` では、指定されたハイブは 1 つのシステムのものであり、他のハイブはその隣で検索されます。
-- **コントロール セット:** 最後に使用されたコントロール セット Windows のみが読み取られます。 `parse-registry read` はその他を示します。
+- **レジストリの時刻は UTC です。タイムゾーンはそれ以外のすべてに使います。** キーの時刻、FILETIME、ほとんどのイベントの時刻は UTC です。テキスト ログ、一部のアプリケーション ログ、名前や文字列に書き込まれた日付 (`Source OS (Updated on …)` など) は、ローカル時刻の場合があります。`Bias` はローカル標準時から UTC までの差 (分) です (`UTC = local + Bias`)。`UTC-Offset` と `DaylightUTC-Offset` は 2 つのオフセットを示し、`TimeZoneDescription` は夏時間の開始日時と終了日時を示します。
+- **タイムゾーンは変更されることがあります。** `TimeZoneLastWrittenUTC` はキーの最終書き込み時刻です。Windows は `ActiveTimeBias` (その時点で有効なオフセット) を更新するときにも自動的にキーを書き換えるため、この時刻が最近であっても、誰かがタイムゾーンを変更したとは限りません。イベント ログと比較してください: Security ログの 4616 (システム時刻の変更) と、System ログの `Microsoft-Windows-Kernel-General` イベントです。
+- **`StandardStart` と `DaylightStart` はカーネルの `TIME_FIELDS` であり、`SYSTEMTIME` ではありません。** 曜日は最後のフィールドであり、(`SOFTWARE` にあるタイムゾーンの `TZI` 値のような) 3 番目のフィールドではありません。米国のタイムゾーンでは曜日が日曜日 (0) なので、どちらのレイアウトで読んでも同じ結果になります。Juntei はこれらを `TIME_FIELDS` としてデコードします。イースター島のタイムゾーンを使う公開データのシステム (第 1 土曜日の 22:00) では、この違いが表れます。月が 0 の場合は、夏時間がないことを意味します。
+- **Windows 11 でも「Windows 10」と表示されます。** Windows 11 でも `ProductName` は `Windows 10 …` のままです。ビルド 22000 以降は Windows 11 であり、概要にもそのように表示されます。`CurrentVersion` は Windows 8.1、10、11 で `6.3` です。`Version` には、`CurrentMajorVersionNumber` (10) があればそれを使います。
+- **`InstallDate` は機能アップグレードで変わります。** 新しいリリースへのインプレース アップグレード (例: 1809 から 21H2) でリセットされます。各アップグレードで置き換えられたリリースは、それぞれの `InstallDate` とともに `PreviousVersions` (`Setup\Source OS`) にあります。それらのうち最も古い `InstallDate` が、最初のインストールに最も近い日時です。`Source OS` キーの名前にある日付には、タイムゾーンが示されていません。
+- **`ShutdownTime` は最後の正常なシャットダウンです。** クラッシュや電源断では更新されません。イベント ログ (6006、6008、1074) や、ハイブへの最後の書き込み時刻と比較してください。
+- **`LastLoggedOnUser` はサインイン画面に表示される最後のユーザーで、** すべてのログオンを示すものではありません。リモート デスクトップ、`runas`、サービス、スケジュールされたタスクは、必ずしもこの値を設定しません。`LogonUiLastWrittenUTC` は、この値が最後に設定された時刻の目安です。
+- **プロファイル:** `ProfileList` には、システム上にプロファイルを持ったことのあるすべてのユーザー (およびサービス) が記録されています。削除されたアカウントも、プロファイルが削除されるまでは含まれます。Windows 10 以降は `LocalProfileLoadTime` と `LocalProfileUnloadTime` を書き込みます。これらは最後のサインインとサインアウトのおおよその時刻です。
+- **SID:** ローカル アカウントは `MachineSID-<RID>`、ドメイン アカウントは `DomainSID-<RID>` です。`MachineSID` は `SAM` から取得します (ない場合は `SECURITY` の `PolAcDmS` から取得します)。2 つは一致するはずです。一致しない場合は、異なるシステムのハイブを組み合わせた場合と同じように、`Problems` にそのことが記録されます。ワークグループでは `DomainSID` は空です。
+- **1 つのディレクトリに 1 つのシステム。** `-d` では、1 つのディレクトリ内のハイブを 1 つのシステムのものとして扱います。`RegBack` のコピーや、同じ種類の 2 つ目のハイブ (`SYSTEM.old`) は、それぞれ別のレコードになります。`-f` では、指定したハイブを 1 つのシステムのものとして扱い、ほかのハイブはその隣から探します。
+- **コントロール セット:** Windows が最後に使用したコントロール セットだけを読み取ります。ほかのコントロール セットは `parse-registry read` で確認できます。
 
 ## Juntei で解析する { #parse-with-juntei }
 
@@ -82,42 +82,42 @@ juntei parse-registry system-info -f SYSTEM -f SOFTWARE -t jsonl \
   | jq '{Host, TimeZoneDescription, ProductName, Build, LastShutdown}'
 ```
 
-概要には、システムごとに、Windows バージョン、インストール日、タイム ゾーン (単語)、キーが最後に書き込まれたときに有効なオフセット、最後のシャットダウン、ドメインまたはワークグループ、最後にサインインしたユーザー、SID、プロファイルの数、およびアップグレード元のバージョンが表示されます。 `auto-parse` は、見つかったシステムをリストするときに、各システムのタイムゾーンも出力します。
+概要には、システムごとに Windows のバージョン、インストール日時、タイムゾーンの説明、キーが最後に書き込まれた時点で有効だったオフセット、最後のシャットダウン、ドメインまたはワークグループ、最後にサインインしたユーザー、SID、プロファイルの数、アップグレード前のバージョンが表示されます。`auto-parse` も、見つかったシステムを一覧表示するときに、各システムのタイムゾーンを表示します。
 
 ## 出力フィールド { #output-fields }
 
 | フィールド | 解釈 |
 |---|---|
-| `Host`, `SourcePath`, `SoftwarePath`, `SamPath`, `SecurityPath` | ホスト、およびハイブの読み取り (`SourcePath` は `SYSTEM` ハイブ、それ以外の場合は最初に読み取られます)。 |
-| `CompName`, `Hostname`, `Domain` | NetBIOS 名 (`SYSTEM`、それ以外の場合は `SECURITY` の `PolAcDmN`)、DNS ホスト名、および DNS ドメイン (`Tcpip\Parameters`)。 |
-| `PrimaryDomain`, `DNS-Domain` | コンピューターが参加しているドメインまたはそのワークグループ (`PolPrDmN`)、およびドメインの DNS 名 (`PolDnDDN`)。 |
-| `ProductName`, `Edition`, `DisplayVersion`, `Version`, `Build`, `Ubr`, `ServicePack`, `InstallationType` | `CurrentVersion`: 表記されている製品名、`EditionID`、`DisplayVersion` (その他の場合は `ReleaseId`)、メジャー バージョンとマイナー バージョン (その他の場合は `CurrentVersion`)、ビルド、アップデートのビルド リビジョン、`CSDVersion`、および `Client`、 `Server` または `Server Core`。 |
-| `InstallDateUTC`, `InstallTimeUTC` | `InstallDate` (2 番目まで) および `InstallTime` (100 ns、Windows 10 以降): インストールまたは最後の機能アップグレード。 |
-| `RegisteredOwner`, `RegisteredOrganization`, `SystemRoot` | 書いてある通り。 |
-| `TimeZone`, `TimeZoneDescription` | `TimeZoneKeyName` (その他の場合は `StandardName`)、およびそのオフセットと夏時間の日付を含むワードでのゾーン。 |
-| `UTC-Offset`, `DaylightUTC-Offset` | 現地標準時間の UTC からのオフセット、および夏時間 (夏時間なしの空白)。 |
+| `Host`, `SourcePath`, `SoftwarePath`, `SamPath`, `SecurityPath` | ホストと、読み取ったハイブ (`SourcePath` は `SYSTEM` ハイブ、ない場合は最初に読み取ったハイブ)。 |
+| `CompName`, `Hostname`, `Domain` | NetBIOS 名 (`SYSTEM`、ない場合は `SECURITY` の `PolAcDmN`)、DNS ホスト名と DNS ドメイン (`Tcpip\Parameters`)。 |
+| `PrimaryDomain`, `DNS-Domain` | コンピューターが参加しているドメインまたはワークグループ (`PolPrDmN`)、およびドメインの DNS 名 (`PolDnDDN`)。 |
+| `ProductName`, `Edition`, `DisplayVersion`, `Version`, `Build`, `Ubr`, `ServicePack`, `InstallationType` | `CurrentVersion` から: 書かれたままの製品名、`EditionID`、`DisplayVersion` (ない場合は `ReleaseId`)、メジャー バージョンとマイナー バージョン (ない場合は `CurrentVersion`)、ビルド、更新ビルド リビジョン、`CSDVersion`、および `Client`、`Server`、`Server Core` のいずれか。 |
+| `InstallDateUTC`, `InstallTimeUTC` | `InstallDate` (秒単位) と `InstallTime` (100 ns 単位、Windows 10 以降): インストールまたは最後の機能アップグレードの日時。 |
+| `RegisteredOwner`, `RegisteredOrganization`, `SystemRoot` | 書かれたまま。 |
+| `TimeZone`, `TimeZoneDescription` | `TimeZoneKeyName` (ない場合は `StandardName`) と、オフセットと夏時間の日付を含むタイムゾーンの説明。 |
+| `UTC-Offset`, `DaylightUTC-Offset` | ローカル標準時の UTC からのオフセットと、夏時間のオフセット (夏時間がない場合は空)。 |
 | `BiasMinutes`, `ActiveBiasMinutes`, `StandardBiasMinutes`, `DaylightBiasMinutes` | `Bias`、`ActiveTimeBias` (キーが書き込まれたときに有効)、`StandardBias`、`DaylightBias`。 |
-| `StandardName`, `DaylightName` | 書かれているように、多くの場合、リソース参照 (`@tzres.dll,-112`) です。 |
-| `StandardStart`, `DaylightStart` | 標準時間と夏時間の開始時刻、言葉で表すと (`first Sunday of November, 02:00`)。 |
-| `DynamicDaylightTimeDisabled`, `RealTimeIsUniversal` | 動的夏時間はオフになります。ハードウェアクロックはUTCを維持します。 |
-| `TimeZoneLastWrittenUTC` | タイムゾーンキーの最後の書き込み。 |
-| `LastShutdownUTC` | `ShutdownTime`: 最後のクリーンなシャットダウン。 |
-| `CurrentControlSet`, `ProcessorArchitecture`, `AnsiCodePage`, `OemCodePage` | コントロール セットは、`PROCESSOR_ARCHITECTURE`、`ACP`、および `OEMCP` を読み取りました。 |
-| `LastLoggedOnUser`, `LastLoggedOnSamUser`, `LastLoggedOnUserSID`, `LastLoggedOnDisplayName`, `LogonUiLastWrittenUTC` | サインイン画面の最後のユーザーとそのキーの最後の書き込み。 |
+| `StandardName`, `DaylightName` | 書かれたまま。多くの場合はリソース参照 (`@tzres.dll,-112`) です。 |
+| `StandardStart`, `DaylightStart` | 標準時と夏時間の開始日時の説明 (`first Sunday of November, 02:00`)。 |
+| `DynamicDaylightTimeDisabled`, `RealTimeIsUniversal` | 動的な夏時間調整が無効かどうか。ハードウェア クロックが UTC で動いているかどうか。 |
+| `TimeZoneLastWrittenUTC` | タイムゾーンのキーの最終書き込み時刻。 |
+| `LastShutdownUTC` | `ShutdownTime`: 最後の正常なシャットダウン。 |
+| `CurrentControlSet`, `ProcessorArchitecture`, `AnsiCodePage`, `OemCodePage` | 読み取ったコントロール セット、`PROCESSOR_ARCHITECTURE`、`ACP`、`OEMCP`。 |
+| `LastLoggedOnUser`, `LastLoggedOnSamUser`, `LastLoggedOnUserSID`, `LastLoggedOnDisplayName`, `LogonUiLastWrittenUTC` | サインイン画面に表示される最後のユーザーと、そのキーの最終書き込み時刻。 |
 | `MachineSID`, `DomainSID`, `MachineAccountSID` | コンピューターの SID、そのドメインの SID (`PolPrDmS`)、およびドメイン内のコンピューター アカウントの SID (`PolMachineAccountS`)。 |
-| `CompNameLastWrittenUTC`, `PrimaryDomainLastWrittenUTC`, `VersionLastWrittenUTC` | コンピューターが最後に名前を付けられた時期、ドメインまたはワークグループに最後に参加した時期、および最後に更新された時期 (`CurrentVersion` のキー)。 |
-| `PreviousVersions` | 各 `Source OS` キー: バージョン、インストール日、およびキーの名前に含まれる日付 (JSON: それぞれ 1 つのオブジェクト)。 |
-| `Profiles` | 各プロファイル: SID、フォルダー、キー時刻、最後のロードおよびアンロード (JSON: それぞれ 1 つのオブジェクト)。 |
-| `TransactionLogStatus`, `LogsApplied` | 4 つのハイブすべてにわたるレジストリ回復コンテキスト。 |
-| `Problems` | 間違ったタイプまたはサイズの値 (バイト数は保持される)、およびコンピューターの SID が異なる `SAM` と `SECURITY`。 |
+| `CompNameLastWrittenUTC`, `PrimaryDomainLastWrittenUTC`, `VersionLastWrittenUTC` | コンピューター名が最後に設定された時刻、ドメインまたはワークグループに最後に参加した時刻、最後に更新された時刻 (`CurrentVersion` のキー) の目安。 |
+| `PreviousVersions` | 各 `Source OS` キー: バージョン、そのインストール日、キーの名前にある日付 (JSON ではそれぞれ 1 つのオブジェクト)。 |
+| `Profiles` | 各プロファイル: SID、フォルダー、キーの時刻、最後のロードとアンロード (JSON ではそれぞれ 1 つのオブジェクト)。 |
+| `TransactionLogStatus`, `LogsApplied` | 4 つのハイブ全体のレジストリ復旧の状況。 |
+| `Problems` | 型またはサイズが正しくない値 (バイト列は保持します) と、コンピューターの SID が異なる `SAM` と `SECURITY`。 |
 
 ## 調査戦略 { #investigation-strategy }
 
-1. まずタイム ゾーンを読みます。`UtcOffset`、夏時間の日付、およびゾーンが最近変更されたかどうかに注意してください。これを使用して現地時間のログを変換します。
-2. バージョン、ビルド、インストール日をメモします。 `PreviousVersions` でアップグレードを確認し、インストール日を最も古いファイル システムおよびイベント ログの時刻と比較します。
-3. 注 `LastShutdownUTC`: 新しいシャットダウン時間がないその後のアクティビティは、クラッシュ、電源喪失、またはライブ コレクションを示唆しています。
-4. `MachineSid` および `DomainSid` を使用して、他の SID (BAM、`ProfileList`、イベント ログ) のローカル アカウントとドメイン アカウント、および最後のサインインのプロファイルのロード時間とアンロード時間を区別します。
-5. コンピューター名とドメイン名をイベント ログと関連付け、名前変更とドメイン参加のために `CompNameLastWrittenUTC` および `PrimaryDomainLastWrittenUTC` を関連付けます。
+1. まずタイムゾーンを確認します。`UTC-Offset`、夏時間の日付、タイムゾーンが最近変更されたかどうかを記録し、それを使ってローカル時刻のログを変換します。
+2. バージョン、ビルド、インストール日を記録します。`PreviousVersions` でアップグレードを確認し、インストール日を、ファイル システムとイベント ログの最も古い時刻と比較します。
+3. `LastShutdownUTC` を記録します。その後に活動があるのに新しいシャットダウン時刻がない場合は、クラッシュ、電源断、またはライブ収集が考えられます。
+4. `MachineSID` と `DomainSID` を使って、ほかの場所 (BAM、`ProfileList`、イベント ログ) にある SID がローカル アカウントかドメイン アカウントかを区別します。最後のサインインは、プロファイルのロードとアンロードの時刻で確認します。
+5. コンピューター名とドメイン名をイベント ログと関連付けます。名前変更とドメイン参加については、`CompNameLastWrittenUTC` と `PrimaryDomainLastWrittenUTC` とも関連付けます。
 
 ## さらに詳しい情報 { #further-details }
 
@@ -127,4 +127,4 @@ juntei parse-registry system-info -f SYSTEM -f SOFTWARE -t jsonl \
 - [Microsoft: セキュリティ識別子](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-identifiers)
 - [libyal winreg-kb: タイムゾーン](https://github.com/libyal/winreg-kb/blob/main/docs/sources/system-keys/Time-zones.md)
 - [libyal winreg-kb: Windows 製品情報](https://github.com/libyal/winreg-kb/blob/main/docs/sources/system-keys/Windows-product-information.md)
-- [ys-レジストリ-パーサー](https://github.com/Yamato-Security/ys-registry-parser)
+- [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)

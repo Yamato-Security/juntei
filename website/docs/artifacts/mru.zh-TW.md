@@ -71,7 +71,7 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
   | jq 'select(.Value | test("powershell|cmd|mshta"; "i"))'
 ```
 
-摘要會列出每個清單的項目數，以及最後有日期的項目（輸入的位址，以及每個
+摘要會先顯示每個清單有多少個項目，接著列出日期最新的項目（輸入的位址，以及每個
 清單最新的一筆項目），由新到舊排列。
 
 ## 輸出欄位 { #output-fields }

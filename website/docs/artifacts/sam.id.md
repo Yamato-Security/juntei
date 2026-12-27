@@ -79,7 +79,7 @@ juntei parse-registry sam -d evidence/ -t jsonl \
 | `FailedLogonCount`, `LogonCount` | Penghitung kumulatif/kondisi dengan perilaku pembaruan khas Windows; gunakan sebagai konteks, bukan jumlah peristiwa yang tepat. |
 | `PasswordHint` | Petunjuk sensitif yang diberikan pengguna; dapat mengungkap pola kata sandi. Tangani dengan semestinya. |
 | `InternetUserName` | Identitas akun Microsoft yang terkait, jika ada. |
-| `HiddenFromLogonUI` | Kondisi penyembunyian dari UI. Tinjau RID tinggi/akun kustom yang tidak terduga; tidak berarti nonaktif. |
+| `HiddenFromLogonUI` | Kondisi penyembunyian dari UI (`HiddenFromLogonUi` di JSON). Tinjau RID tinggi/akun kustom yang tidak terduga; tidak berarti nonaktif. |
 | `HomeDirectory`, `HomeDrive`, `ProfilePath`, `LogonScript` | Konfigurasi lingkungan/logon akun lokal; skrip/path UNC yang tidak biasa dapat mengindikasikan persistensi. |
 | `KeyLastWrittenUTC` | Waktu perubahan key akun RID. Tingkat key, bukan spesifik per field. |
 | `NamesKeyLastWrittenUTC` | Waktu perubahan key pemetaan nama pengguna; perkiraan siklus hidup akun yang berguna. |

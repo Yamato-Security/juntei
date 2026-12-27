@@ -51,7 +51,7 @@ hive tersebut memberikan SID setiap pengguna.
 
 - **Waktu key adalah waktu daftar.** `Default`, `SshHostKeys`, dan `Map Network Drive MRU` menyimpan daftar,
   dan last write key-nya adalah saat daftar tersebut terakhir berubah. Waktu itu milik item pertama
-  (`MruPosition` 0). Untuk item lainnya, waktu itu hanyalah batas atas. Key `Servers\<host>`, sesi,
+  (`MRU-Position` 0). Untuk item lainnya, waktu itu hanyalah batas atas. Key `Servers\<host>`, sesi,
   `Network\<letter>`, atau share memiliki waktunya sendiri.
 - **Disimpan bukan berarti digunakan.** Sesi PuTTY atau WinSCP dapat disimpan tanpa pernah terhubung. PuTTY
   menulis ulang `Recent sessions` ketika sesi yang disimpan dimulai, dan menambahkan host key ketika sebuah server

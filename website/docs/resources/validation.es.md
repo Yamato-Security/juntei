@@ -136,8 +136,8 @@ El crate usn de [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-pars
 bifurcación mantenida de [Sootmark usn](https://github.com/Sootmark/usn). En seis diarios reales,
 las rutas de directorio principal de Juntei, que tienen en cuenta el tiempo, coincidieron con las
 de un analizador independiente siempre que este resolvió una ruta. Juntei también resolvió 4321
-registros que la comparación dejó sin resolver. Su carver no produjo registros falsos al probarse
-con 880 MB de datos de `$MFT`.
+registros que la comparación dejó sin resolver. Su recuperación (carving) no produjo registros falsos al
+probarse con 880 MB de datos de `$MFT`.
 
 ## Índices de directorios ($I30) { #directory-indexes-i30 }
 
@@ -147,7 +147,7 @@ lee los registros INDX y su espacio residual. En dos flujos `$I30` de un volumen
 entradas en uso y en el espacio residual coincidieron con las de
 [dfir_ntfs](https://github.com/msuhanov/dfir_ntfs) de Maxim Suhanov, con los mismos nombres y horas.
 Cuando dfir_ntfs informa de una referencia al directorio principal que supera los 32 bits (bytes
-que sobrescribieron el directorio principal), Juntei deja vacío el directorio principal.
+escritos encima de esa referencia), Juntei deja vacío el directorio principal.
 
 ## Sector de arranque ($Boot) { #boot-sector-boot }
 
@@ -383,7 +383,7 @@ comandos difieren, por el espacio final que Juntei elimina. Las listas de conexi
 archivos de prueba de plaso, dieron los valores de plaso, y su registro dio las 1013 entradas de plaso; convertida con el
 desfase de sus líneas `Start:`, la sesión del registro coincide con el inicio y el final de la conexión entrante. Las
 pruebas también cotejan la lista de conexiones de AnyDesk con sus trazas para las mismas solicitudes. No se encontraron
-archivos reales de Atera ni de ScreenConnect con una licencia adecuada: sus pruebas usan archivos escritos a partir de las
+archivos reales de Atera ni de ScreenConnect que se puedan publicar: sus pruebas usan archivos escritos a partir de las
 líneas que publicaron Synacktiv, JPCERT/CC y Trend Micro (Atera) y del formato de configuración de .NET (ScreenConnect).
 
 ## Archivos de tareas programadas { #scheduled-task-files }

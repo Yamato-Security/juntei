@@ -110,7 +110,7 @@ JSON/JSONL aynı alanlara ve adlara sahiptir; sayılar sayı olarak, boş değer
 2. Kullanıcı hesabı olan sahiplere (`S-1-5-21-…`) bakın: şüpheli bir hesabın hangi dosyalara sahip
    olduğuna ve sistem dizinlerindeki dosyalara hangi hesapların sahip olduğuna.
 3. Programların çalıştığı veya yüklendiği dizinlerde aşırı izin veren ACL'leri arayın: `(F)`, `(M)` veya `(W)` ile
-   `Everyone`, `Authenticated Users` veya `User` ve NULL DACL'ler.
+   `Everyone`, `Authenticated Users` veya `Users` ve NULL DACL'ler.
 4. Yalnızca tek bir dosyanın veya olağandışı bir dosya kümesinin kullandığı bir tanımlayıcı, normal kurulum
    dışında oluşturulmuş veya değiştirilmiş dosyaları gösterebilir.
 5. Sahiplik ve izin değişikliklerini Security olay günlüğü girdileriyle (4670, SACL ile 4663) ve

@@ -50,7 +50,7 @@ Automation के लिए `-q` का और जब terminal color codes अ�
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## Case और paths { #case-and-paths }
+## Paths को quote करना { #case-and-paths }
 
 Spaces, `$`, shell metacharacters या backslashes वाले Windows paths को अपने shell की आवश्यकता के अनुसार
 quote करें। Bash-जैसे shells पर, single quotes `$MFT` और `$J` को variables बनने से रोकते हैं:

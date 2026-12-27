@@ -42,7 +42,7 @@ C:\Users\<user>\NTUSER.DAT
   會在該處保存設定的工具（Process Explorer、Autoruns……）之後會重新寫入該機碼：
   此時 `FirstUsedUTC` 為空，而 `KeyLastWrittenUTC` 只代表最後一次設定變更。以 `-accepteula`
   執行的工具，或以其他使用者身分執行的工具（PsExec 的遠端端以 SYSTEM 執行），會寫入該使用者的機碼。
-- **是順序，不是時間。** 清單項目具有順序（`MruPosition` 0 為最新），但只有清單機碼的
+- **是順序，不是時間。** 清單項目具有順序（`MRU-Position` 0 為最新），但只有清單機碼的
   最後寫入時間能標示最新項目的日期。較舊的項目是在更早、時間未知的時點使用的。
 - **手動輸入的名稱。** WinRAR 的 `ArcName` 是建立壓縮檔時所輸入的名稱：通常是不含資料夾的檔案名稱。
 - **Adobe 路徑**會依 Adobe 寫入的形式保留（`/C/Users/alice/a.pdf` 即

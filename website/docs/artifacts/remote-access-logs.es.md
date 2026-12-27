@@ -165,7 +165,7 @@ Un archivo que no es UTF-8 ni UTF-16 válido se lee con sus bytes no válidos re
 | `Time` | La hora del evento: UTC (RFC 3339, terminada en `Z`) cuando la herramienta escribe UTC o un desfase, una hora local sin desfase cuando no escribe ninguno de los dos, o vacío cuando no hay una fecha completa (el `SPLog.txt` de Splashtop), no hay ninguna hora (el `user.config` de ScreenConnect) o no hay forma de distinguir el día del mes (Atera). La precisión es la escrita. |
 | `EndTime` | El final de la conexión, en las listas de conexiones de TeamViewer (UTC). |
 | `TimeWritten` | La fecha y la hora exactamente como las escribe el registro. |
-| `TimeZone` | Cómo se obtuvo `Time`: `UTC`, un desfase escrito como `+09:00`, `Local` o `Local (no year)`. Si el desfase no es válido, `Time` queda vacío. Consulta `Problems`. |
+| `TimeZone` | Cómo se obtuvo `Time`: `UTC`, un desfase escrito como `+09:00`, `Local` o `Local (no year)`. Si el desfase no es válido, `Time` queda vacío. Consulte `Problems`. |
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` o `ScreenConnect`. |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting`, o `Line` con `--all-lines`. |
 | `Direction` | `Incoming` o `Outgoing`, desde el lado que escribió el registro, cuando el registro lo indica. |

@@ -368,7 +368,7 @@ decode လုပ်ပါသည်။
 `parse-file defender-logs` သည် တူညီသော parser ၏ `read_mplog` ဖြင့် log များကို ဖတ်ပါသည်။ DFIRArtifactMuseum ၏
 အများသုံး protection log သုံးခုတွင် parser သည် Intrinsec ၏ [mplog_parser](https://github.com/Intrinsec/mplog_parser) ဖတ်သော row
 တိုင်းကို ဖတ်ပြီး ထို parser လွတ်သွားသော entry များကိုလည်း ဖတ်ပါသည်။ Juntei ၏ စမ်းသပ်မှုများသည် log များ၏ ကိုယ်ပိုင် စာသားထဲရှိ
-entry အမျိုးအစား တစ်ခုစီကို ရေတွက်ပြီး parser ဖတ်သော value တိုင်းသည် column တစ်ခုခု သို့မဟုတ် `Details` ထဲတွင် ရှိကြောင်း
+entry များကို အမျိုးအစားအလိုက် ရေတွက်ပြီး parser ဖတ်သော value တိုင်းသည် column တစ်ခုခု သို့မဟုတ် `Details` ထဲတွင် ရှိကြောင်း
 စစ်ဆေးပါသည်။
 
 ## အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ { #remote-access-tool-logs }
@@ -380,7 +380,7 @@ space ကြောင့် command line နှစ်ခုသာ ကွဲပ�
 စာရင်းများသည် plaso ၏ value များကို ပေးခဲ့ပြီး ၎င်း၏ log သည် plaso ၏ entry 1,013 ခုကို ပေးခဲ့ပါသည်။ ၎င်း၏ `Start:`
 စာကြောင်းများ၏ offset ဖြင့် ပြောင်းလဲလိုက်သောအခါ log ၏ session သည် အဝင် ချိတ်ဆက်မှု၏ စတင်ချိန်နှင့် ပြီးဆုံးချိန်နှင့်
 ကိုက်ညီပါသည်။ စမ်းသပ်မှုများသည် တူညီသော တောင်းဆိုချက်များအတွက် AnyDesk ၏ connection စာရင်းကို ၎င်း၏ trace များနှင့်လည်း
-တိုက်စစ်ပါသည်။ license ရှိသော အစစ်အမှန် Atera သို့မဟုတ် ScreenConnect ဖိုင်များကို မတွေ့ရပါ- ၎င်းတို့၏ စမ်းသပ်မှုများသည်
+တိုက်စစ်ပါသည်။ ထုတ်ဝေခွင့်ရှိသော အစစ်အမှန် Atera သို့မဟုတ် ScreenConnect ဖိုင်များကို မတွေ့ရပါ- ၎င်းတို့၏ စမ်းသပ်မှုများသည်
 Synacktiv၊ JPCERT/CC နှင့် Trend Micro ထုတ်ပြန်ခဲ့သော စာကြောင်းများ (Atera) နှင့် .NET ၏ settings format (ScreenConnect)
 မှ ရေးထားသော ဖိုင်များကို အသုံးပြုပါသည်။
 

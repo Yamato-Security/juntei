@@ -53,7 +53,7 @@ C:\Windows\System32\config\SECURITY
 - **登錄檔時間為 UTC；時區則用於其他所有時間。** 機碼時間、FILETIME 以及大多數
   事件時間均為 UTC。文字記錄、部分應用程式記錄，以及寫入名稱或字串中的日期
   （例如 `Source OS (Updated on …)`）可能是當地時間。`Bias` 是從當地標準
-  時間到 UTC 的分鐘數（`UTC = local + Bias`）。`UtcOffset` 與 `DaylightUtcOffset` 提供兩種時差，
+  時間到 UTC 的分鐘數（`UTC = local + Bias`）。`UTC-Offset` 與 `DaylightUTC-Offset` 提供兩種時差，
   而 `TimeZoneDescription` 則說明日光節約時間的開始與結束時間。
 - **時區可能被變更。** `TimeZoneLastWrittenUTC` 是該機碼的最後寫入時間。Windows 在更新
   `ActiveTimeBias`（當時生效的時差）時也會自行重寫此機碼，因此
@@ -79,10 +79,10 @@ C:\Windows\System32\config\SECURITY
 - **設定檔：** `ProfileList` 會列出曾在系統上擁有設定檔的每位使用者（及服務），
   已刪除的帳戶在其設定檔被移除之前也包含在內。Windows 10 及更新版本會寫入
   `LocalProfileLoadTime` 與 `LocalProfileUnloadTime`：大約是最後一次登入與登出的時間。
-- **SID：** 本機帳戶為 `MachineSid-<RID>`，網域帳戶為 `DomainSid-<RID>`。
-  `MachineSid` 取自 `SAM`（否則取自 `SECURITY` 的 `PolAcDmS`）。兩者應該相符；
+- **SID：** 本機帳戶為 `MachineSID-<RID>`，網域帳戶為 `DomainSID-<RID>`。
+  `MachineSID` 取自 `SAM`（否則取自 `SECURITY` 的 `PolAcDmS`）。兩者應該相符；
   若不相符，`Problems` 會加以說明，就如同來自不同系統之登錄區的情況。在工作群組中，
-  `DomainSid` 為空白。
+  `DomainSID` 為空白。
 - **一個目錄，一個系統。** 使用 `-d` 時，同一目錄中的登錄區視為同一個系統。
   `RegBack` 副本與同類型的第二個登錄區（`SYSTEM.old`）則各自成為獨立的記錄。
   使用 `-f` 時，所指定的登錄區視為同一個系統，其他登錄區則會在其旁邊尋找。
@@ -144,13 +144,13 @@ juntei parse-registry system-info -f SYSTEM -f SOFTWARE -t jsonl \
 
 ## 調查策略 { #investigation-strategy }
 
-1. 先讀取時區：記下 `UtcOffset`、日光節約時間日期，以及時區是否
+1. 先讀取時區：記下 `UTC-Offset`、日光節約時間日期，以及時區是否
    在近期被變更過。並據以轉換當地時間的記錄。
 2. 記下版本、組建與安裝日期。檢查 `PreviousVersions` 中的升級紀錄，並將
    安裝日期與最舊的檔案系統及事件記錄時間比較。
 3. 記下 `LastShutdownUTC`：若在此之後仍有活動，卻沒有新的關機時間，則暗示發生過當機、斷電
    或屬於執行中系統的收集。
-4. 使用 `MachineSid` 與 `DomainSid`，在其他地方（BAM、
+4. 使用 `MachineSID` 與 `DomainSID`，在其他地方（BAM、
    `ProfileList`、事件記錄）的 SID 中區分本機帳戶與網域帳戶，並以設定檔的載入與卸載時間掌握最後幾次登入。
 5. 將電腦與網域名稱與事件記錄交叉比對，並以 `CompNameLastWrittenUTC`
    與 `PrimaryDomainLastWrittenUTC` 找出重新命名與加入網域的情形。

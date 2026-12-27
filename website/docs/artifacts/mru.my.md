@@ -47,7 +47,7 @@ Profile တိုင်းအတွက် `NTUSER.DAT` ကို ၎င်း၏
 - **စကားလုံးများသည် ရိုက်ထည့်ခဲ့သည့်အတိုင်း ဖြစ်သည်။** WordWheelQuery သည် ရှာတွေ့ခဲ့သည့်အရာကို မဟုတ်ဘဲ
   ရိုက်ထည့်ခဲ့သော စာသားကို သိမ်းထားသည်။
 - **အစီအစဉ်ကို စာရင်းမှ ရယူသည်။** RunMRU ၏ `MRUList` နှင့် WordWheelQuery ၏ `MRUListEx` က အစီအစဉ်ကို
-  ပေးသည်။ ကျန်စာရင်းများအတွက်မူ value ၏ နံပါတ်က ပေးသည် (`url1` နှင့် `File1` တို့သည် နောက်ဆုံးဖြစ်သည်)။
+  ပေးသည်။ ကျန်စာရင်းများအတွက်မူ value ၏ နံပါတ်က ပေးသည် (`url1` နှင့် `File1` တို့သည် အသစ်ဆုံး ဖြစ်သည်)။
 
 ## Juntei ဖြင့် ခွဲခြမ်းစိတ်ဖြာခြင်း { #parse-with-juntei }
 
@@ -75,8 +75,8 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
   | jq 'select(.Value | test("powershell|cmd|mshta"; "i"))'
 ```
 
-အကျဉ်းချုပ်တွင် စာရင်းအလိုက် entry များနှင့် နောက်ဆုံးရက်စွဲပါသော entry များ (ရိုက်ထည့်ခဲ့သော လိပ်စာများနှင့်
-စာရင်းတစ်ခုစီ၏ နောက်ဆုံး entry) ကို အသစ်ဆုံးမှစ၍ ဖော်ပြသည်။
+အကျဉ်းချုပ်သည် စာရင်းတစ်ခုစီတွင် entry မည်မျှရှိသည်ကို ဖော်ပြပြီးနောက် နောက်ဆုံးရက်စွဲများ ပါသော entry များ (ရိုက်ထည့်ခဲ့သော
+လိပ်စာများနှင့် စာရင်းတစ်ခုစီ၏ နောက်ဆုံး entry) ကို အသစ်ဆုံးမှစ၍ ဖော်ပြသည်။
 
 ## ထုတ်ယူမှု field များ { #output-fields }
 
@@ -84,7 +84,7 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host၊ profile ပိုင်ရှင် (path သို့မဟုတ် shell ဖိုင်တွဲများမှ)၊ စနစ်၏ `ProfileList` မှ SID နှင့် hive။ |
 | `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint` သို့မဟုတ် `Wordpad`။ |
-| `MRU-Position`, `IsMostRecent` | စာရင်းထဲရှိ နေရာ (0 သည် နောက်ဆုံးဖြစ်သည်)။ စာရင်းက value ကို အမည်မဖော်ပါက ဗလာဖြစ်သည်။ |
+| `MRU-Position`, `IsMostRecent` | စာရင်းထဲရှိ နေရာ (0 သည် အသစ်ဆုံး ဖြစ်သည်)။ စာရင်းက value ကို အမည်မဖော်ပါက ဗလာဖြစ်သည်။ |
 | `ValueName` | `a`, `0`, `url1`, `File1`, … |
 | `Value` | ညွှန်ကြားချက် (၎င်း၏ `\1` မပါ)၊ path၊ ရှာဖွေစကားလုံး၊ လိပ်စာ သို့မဟုတ် ဖိုင်။ |
 | `TypedTimeUTC` | `TypedURLsTime` မှ လိပ်စာကို ရိုက်ထည့်ခဲ့သည့်အချိန်။ |

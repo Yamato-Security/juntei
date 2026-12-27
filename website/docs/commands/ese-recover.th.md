@@ -26,6 +26,8 @@ Juntei อ่านบันทึกเหล่านั้นและเล�
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
 | `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `qmgr.db` | `C:\ProgramData\Microsoft\Network\Downloader\` | `edb` |
+| `<CA name>.edb` | `C:\Windows\System32\CertLog\` | `edb` |
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
@@ -51,7 +53,7 @@ domain controller เก็บฐานข้อมูล Active Directory ไ�
 
 ## ในพาร์เซอร์ { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` และ `parse-ese windows-search` จะเล่นซ้ำบันทึก
+`parse-ese bits`, `parse-ese certlog`, `parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` และ `parse-ese windows-search` จะเล่นซ้ำบันทึก
 เป็นค่าเริ่มต้นเมื่อฐานข้อมูลอยู่ในสถานะ dirty และมีบันทึกกับเช็กพอยต์อยู่ข้างฐานข้อมูล คอนโซลจะแสดงสิ่งที่ถูกเล่นซ้ำ:
 
 ```text

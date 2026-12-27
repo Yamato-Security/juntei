@@ -7,7 +7,7 @@ Microsoft Defender escribe un archivo de historial de detecciones por cada detec
 - el identificador, el nombre, la gravedad y la categoría de la amenaza;
 - qué hizo Defender y si tuvo éxito;
 - si la amenaza se estaba ejecutando;
-- el usuario y el proceso implicados, y qué detectó la amenaza;
+- el usuario y el proceso implicados, y qué la detectó;
 - la entrada de cuarentena, si existe;
 - cada recurso en el que se encontró la amenaza: archivos, miembros de archivos comprimidos, descargas, procesos, valores del Registro,
   servicios, líneas de comandos y comportamientos.
@@ -103,7 +103,7 @@ de detecciones se notifica y se omite. Los demás archivos se siguen leyendo.
 | `ThreatStatus`, `ThreatStatusID` | Estado de la amenaza según Defender. Un número sin nombre documentado se conserva con un `ThreatStatus` vacío. |
 | `ThreatStatusErrorCode` | Código de error del último cambio de estado; 0 significa que tuvo éxito. |
 | `ExecutionStatus`, `ExecutionStatusID` | Si Defender vio la amenaza en ejecución cuando la detectó. |
-| `DetectionSource`, `DetectionSourceTypeID` | Qué detectó la amenaza: `Real-time`, `IOAV` (descargas y archivos adjuntos), `User`, `System`, `AMSI` y otros. |
+| `DetectionSource`, `DetectionSourceTypeID` | El origen de la detección (lo que detectó la amenaza): `Real-time`, `IOAV` (descargas y archivos adjuntos), `User`, `System`, `AMSI` y otros. |
 | `User`, `UserSource` | El valor `DomainUser` que registró Defender y su base (`DomainUser`). Vacío cuando el archivo no nombra a ningún usuario. |
 | `Process` | El proceso implicado (`ProcessName`); puede ser `Unknown`. |
 | `ResourceIndex`, `ResourceCount` | Posición de este recurso y número de recursos de la detección. |

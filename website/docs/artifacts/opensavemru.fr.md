@@ -114,7 +114,7 @@ récent de chaque ruche (la première entrée de `*`).
    ainsi que des fichiers dont le nom évoque des identifiants ou des exports.
 3. Utilisez `LastVisitedPidlMRU` pour relier un programme au dossier qu'il a utilisé en dernier, et `CIDSizeMRU` et
    `FirstFolder` pour les programmes qui ont utilisé les boîtes de dialogue.
-4. Corrélez les chemins et `MftEntry` avec le `$MFT`, le Journal USN, les fichiers LNK, les Jump Lists,
+4. Corrélez les chemins et `MFT-Entry` avec le `$MFT`, le Journal USN, les fichiers LNK, les Jump Lists,
    ShellBags et RecentDocs.
 
 ## Plus de détails { #further-details }

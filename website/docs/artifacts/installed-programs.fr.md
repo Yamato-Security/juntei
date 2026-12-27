@@ -58,7 +58,7 @@ Collectez `SOFTWARE`, chaque `NTUSER.DAT` et leurs journaux de transactions. `SY
 - **Éditeur.** Il s'agit de métadonnées du Registre fournies par le programme d'installation, et non d'informations
   de signature vérifiées.
 - **Architecture.** `Wow6432Node` contient les programmes 32 bits sous Windows 64 bits (`Architecture` `x86`,
-  `Wow64` `True`) ; les autres entrées relèvent de l'architecture propre du système (vide). L'architecture d'un package
+  `WOW64` `True`) ; les autres entrées relèvent de l'architecture propre du système (vide). L'architecture d'un package
   est la sienne (`x64`, `neutral`, …).
 - **WSL.** `Version` est la version de WSL déduite du `Flags` de la distribution (`0x8` : elle s'exécute dans la
   machine virtuelle de WSL 2). La valeur `Version` propre à la distribution (dans `Details`) est la version de son système de fichiers,

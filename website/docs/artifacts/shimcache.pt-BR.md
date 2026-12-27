@@ -1,6 +1,6 @@
 # ShimCache (AppCompatCache) { #shimcache-appcompatcache }
 
-O Juntei preserva registros, metadados e diagnósticos de análise. As regras de detecção específicas dos parsers são avaliadas no Juntei Pro. As verificações e os perfis de política existentes do Persistence Hunter continuam disponíveis.
+O Juntei preserva os registros dos artefatos, os metadados e os diagnósticos de análise. As regras de detecção específicas dos parsers são avaliadas no Juntei Pro. As verificações e os perfis de política existentes do Persistence Hunter continuam disponíveis.
 
 ## O que é o ShimCache { #what-shimcache-is }
 
@@ -39,7 +39,6 @@ Colete `SYSTEM`, `SYSTEM.LOG1` e `SYSTEM.LOG2`. O Juntei lê todos os conjuntos 
 - A ordem é útil, mas não é uma linha do tempo precisa universal; ocorrem duplicatas entre conjuntos de controle/slack.
 - Entradas `FromSlack` foram recuperadas fora do cache ativo e exigem cautela adicional.
 - Um `SYSTEM` sujo (dirty) sem logs utilizáveis pode omitir registros atuais. Leia o resumo da recuperação.
-- Os achados indicam padrões suspeitos de nomes/caminhos, não vereditos de malware.
 
 ## Analisar com o Juntei { #parse-with-juntei }
 
@@ -85,13 +84,13 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `IsCurrent` | Se o conjunto de controle desta entrada é igual a `SYSTEM\Select\Current`; vazio se isso não for conhecido com segurança. |
 | `SelectCurrent`, `SelectDefault`, `SelectLastKnownGood`, `SelectFailed` | Números brutos dos conjuntos de controle de `SYSTEM\Select`, para contexto e análise de recuperação. |
 
-JSON/JSONL preserva adicionalmente os dados da entrada, tags, sub-registros de aplicativos empacotados, achados estruturados,
+JSON/JSONL preserva adicionalmente os dados da entrada, tags, sub-registros de aplicativos empacotados,
 problemas do cache e detalhes da recuperação.
 
 ## Estratégia de investigação { #investigation-strategy }
 
 1. Prefira o conjunto de controle atual, mas mantenha os outros conjuntos e o slack como evidência histórica.
-2. Pesquise caminhos e achados; não use `LastModifiedTimeUTC` como horário de execução.
+2. Pesquise os caminhos. Não use `LastModifiedTimeUTC` como horário de execução.
 3. Onde `Executed == Yes`, corrobore com Prefetch, SRUM, logs de eventos ou outros vestígios de execução.
 4. Associe os caminhos ao `$MFT`/USN para determinar o histórico de criação, exclusão e metadados.
 5. Relate se os logs de transação foram reproduzidos e se o cache em execução pode não ter sido gravado em disco.

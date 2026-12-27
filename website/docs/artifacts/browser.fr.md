@@ -86,7 +86,12 @@ que le navigateur ne soit relancé.
   actives et aux autres preuves.
 - L'absence de ligne supprimée ne signifie pas que rien n'a été supprimé : un espace mis à zéro et un point de contrôle
   ne laissent rien à récupérer. Les cookies supprimés ne sont pas encore récupérés.
-- Le contenu détermine la famille du navigateur. Un chemin de profil compatible précise `Browser` (Chrome, Firefox, etc.) ; un chemin contradictoire ne remplace pas la famille. Sinon, le libellé est `Chromium-based`, `Firefox-based` ou `Safari` (`Unknown` si indéterminé). `User` et `Profile` proviennent du chemin et peuvent être perdus lors de la copie.
+- `Browser` provient d'abord du contenu de la base de données : ses tables distinguent une base de type Chromium d'une
+  base de type Firefox. Un dossier de profil de la même famille nomme ensuite le navigateur (Chrome, Edge, Firefox…) ;
+  un dossier d'une autre famille, par exemple lorsque des preuves sont copiées dans un autre profil, n'y change rien.
+  Sans dossier de navigateur, le libellé est `Chromium-based`, `Firefox-based` ou `Safari` ; lorsque ni le contenu ni
+  le chemin ne permettent de trancher, il vaut `Unknown`. `User` et `Profile` proviennent uniquement du chemin et sont
+  perdus lorsque les fichiers sont copiés ailleurs.
 - Les journaux de rollback (`-journal`) ne sont pas lus. Le `WebCacheV01.dat` d'Internet Explorer et de l'ancien Edge
   est lu par `parse-ese webcache` : voir [Internet Explorer et l'ancien Edge](webcache.md).
 
@@ -192,7 +197,7 @@ Chaque table commence par ces champs :
 | `Count` | Le nombre de fois où la valeur a été saisie. |
 | `GUID` | L'identifiant de l'entrée chez Firefox, que nomment les enregistrements de suppression. |
 | `Sources` | La provenance à partir de laquelle Firefox a enregistré l'entrée, dans les versions qui la conservent (séparées par une barre verticale en CSV). |
-| `RowID` | Identifiant de ligne ; vide/null si perdu lors de la récupération. Un zéro réellement enregistré reste `0`. |
+| `RowID` | L'identifiant de ligne de l'entrée. Vide lorsqu'un enregistrement récupéré l'a perdu. Un identifiant de ligne égal à zéro reste `0`. |
 
 ## Analyse automatique { #automatic-parsing }
 

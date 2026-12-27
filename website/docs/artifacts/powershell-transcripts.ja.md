@@ -74,7 +74,7 @@ PowerShell は UTF-8 で書き込みます (Windows PowerShell の場合はバ�
 |---|---|
 | `Time` | 書き込まれた時刻です。セッションの開始時刻、コマンドの開始時刻 (呼び出しヘッダーがある場合)、または終了時刻を、コンピューターのローカル時刻で `YYYY-MM-DD HH:MM:SS` の形式で示します。開始時刻のないコマンドと、セッション外のテキストでは空です。 |
 | `TimeZone` | `Time` がある場合は `Local`。トランスクリプトにはオフセットが書かれていません。 |
-| `EntryType` | `TranscriptStart`、`Command`、`TranscriptEnd`、またはセッション外のテキストの場合は `Output`。 開始時刻だけが残り、コマンド本文がない場合は `InvocationHeader`。 |
+| `EntryType` | `TranscriptStart`、`Command`、`TranscriptEnd`、またはセッション外のテキストの場合は `Output`。開始時刻だけが残り、コマンド本文がない場合は `InvocationHeader`。 |
 | `Session` | ファイル内でのセッションの番号 (1 から)。セッション外では空です。 |
 | `SessionStart` | セッションの開始時刻。 |
 | `Prompt` | 書かれているとおりの、コマンドの前のプロンプト。`PS C:\Users\alice>`、`PS>`、`PS C:\>>` (入れ子のプロンプト)、または `[SRV01]: PS C:\>` です。 |

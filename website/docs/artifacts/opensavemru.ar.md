@@ -114,7 +114,7 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
    على الشبكة، وعن ملفات تحمل أسماء تشبه بيانات الاعتماد أو عمليات التصدير.
 3. استخدم `LastVisitedPidlMRU` لربط برنامج بالمجلد الذي استخدمه آخر مرة، و`CIDSizeMRU` و
    `FirstFolder` للبرامج التي استخدمت مربعات الحوار أصلًا.
-4. اربط المسارات و`MftEntry` بـ `$MFT` ودفتر يومية USN وملفات LNK وJump Lists
+4. اربط المسارات و`MFT-Entry` بـ `$MFT` ودفتر يومية USN وملفات LNK وJump Lists
    وShellBags وRecentDocs.
 
 ## مزيد من التفاصيل { #further-details }

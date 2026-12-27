@@ -185,10 +185,10 @@ program, sehingga menghasilkan satu catatan: nama aplikasinya menjadi `Command`,
 komentarnya `Description`, sedangkan pemicunya ditulis dengan kata-kata yang sama seperti pemicu XML tugas
 (`Every 3 days from 2024-03-05T09:00:00 (local time)`).
 
-Pembacaan dibatasi: berkas yang lebih besar dari 8 MiB tidak dibaca, dan sebuah berkas dibaca hingga 65,536
+Pembacaan dibatasi: berkas yang lebih besar dari 8 MiB tidak dibaca, dan sebuah berkas dibaca hingga 65.536
 elemen, kedalaman 128 tingkat, masing-masing 256 pemicu, tindakan, dan principal, serta 256 elemen tak dikenal
-yang masing-masing panjangnya hingga 16,384 karakter. Deklarasi tipe dokumen tidak digunakan dan entitas tidak
-pernah diekspansi. Berkas `.job` dibaca hingga 256 pemicu dan 4,096 byte data setelahnya.
+yang masing-masing panjangnya hingga 16.384 karakter. Deklarasi tipe dokumen tidak digunakan dan entitas tidak
+pernah diekspansi. Berkas `.job` dibaca hingga 256 pemicu dan 4.096 byte data setelahnya.
 
 ## Field keluaran { #output-fields }
 

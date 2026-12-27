@@ -137,8 +137,7 @@ them.
 1. Open the collages and look for text: computer and user names, file paths, commands, console
    windows, browser address bars and dialog boxes.
 2. Rebuild screens with RdpCacheStitcher from a folder of tiles saved with `--extract`.
-3. Find the computers the user connected to, from the client's registry (`parse-registry
-   remote-access`), `.rdp` files and the Jump Lists of `mstsc.exe`. On those computers, look for the
+3. Find the computers the user connected to, from the client's registry (`parse-registry remote-access`), `.rdp` files and the Jump Lists of `mstsc.exe`. On those computers, look for the
    matching RDP logons and User Access Logging records.
 4. Use the cache files' `$MFT` times, and those of their copies in volume shadow copies, to narrow
    down when tiles were written.

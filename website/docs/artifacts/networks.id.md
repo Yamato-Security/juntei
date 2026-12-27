@@ -57,7 +57,7 @@ profil ke UTC.
 - **Hanya pertama dan terakhir.** Setiap profil memiliki satu koneksi pertama dan satu koneksi terakhir, bukan setiap
   koneksi. Waktu penulisan terakhir key profil biasanya sesuai dengan koneksi terakhir.
 - **Nama berulang.** Windows menamai jaringan kabel yang tidak dikelola "Network", "Network 2", dan seterusnya.
-  SSID Wi-Fi tidak unik. Gunakan `GatewayMac` dan `DnsSuffix` untuk membedakan jaringan, dan
+  SSID Wi-Fi tidak unik. Gunakan `GatewayMAC` dan `DNS-Suffix` untuk membedakan jaringan, dan
   korelasikan dengan log DHCP dan inventaris aset. MAC gateway belum tentu merupakan BSSID access point Wi-Fi dan dengan sendirinya tidak menetapkan lokasi fisik.
 - **Share, proxy, dan route** merupakan konfigurasi: sebuah share atau port proxy dapat dibuat dan
   tidak pernah digunakan. Setiap nilai tidak memiliki waktunya sendiri; waktu penulisan terakhir key adalah saat salah satunya
@@ -124,7 +124,7 @@ persistent route.
 
 1. Urutkan profil berdasarkan `LastConnectedUTC` dan periksa jaringan di sekitar waktu insiden: jaringan
    Wi-Fi yang tidak dikenal, mobile hotspot, VPN.
-2. Gunakan `GatewayMac` dan `DnsSuffix` untuk membedakan jaringan dengan nama yang sama, dan untuk mencocokkan
+2. Gunakan `GatewayMAC` dan `DNS-Suffix` untuk membedakan jaringan dengan nama yang sama, dan untuk mencocokkan
    jaringan di berbagai host.
 3. Periksa setiap port proxy dan share. Port proxy ke port 3389 atau 445 milik host internal, atau share
    dari folder staging (`C:\ProgramData`, `C:\Users\Public`), merupakan petunjuk. Korelasikan dengan log

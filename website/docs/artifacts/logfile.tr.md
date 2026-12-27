@@ -46,7 +46,7 @@ bunun hiç gerçekleşmediğinin kanıtı değildir.
 - LSN'ler (log sequence number, günlük sıra numarası) kayıtları **tek bir birimin günlüğü içinde** sıralar. Bunlar saat
   zamanı değildir ve ana bilgisayarlar veya birimler arasında karşılaştırılmamalıdır. Döngüsel tamponun daha eski
   geçişlerine ait kayıtlar, daha yeni etkinlikle birlikte varlığını sürdürebilir.
-- İşlem tablosu yuvaları yeniden kullanılır. Yalnızca `TransactionId` yerine `TransactionFirstLsn`, `TransactionId`, istemci
+- İşlem tablosu yuvaları yeniden kullanılır. Yalnızca `TransactionID` yerine `TransactionFirstLSN`, `TransactionID`, istemci
   kimliği ve kaynak ile gruplayın. Zincirler, saklanan verilerin dışına işaret edebilir.
 - Dosya referansları bir girdi numarası **ve bir sıra numarası** içerir. Aksi takdirde bir MFT girdisinin yeniden
   kullanılması, ilgisiz dosyaların aynı dosya gibi görünmesine neden olabilir.
@@ -100,7 +100,7 @@ Bir seferde bir günlüğün tamamı ve ayrıştırılmış kayıtları bellekte
 bellek kullanımını ve iş yükünü artırır. `--raw-data` çıktı boyutunu büyük ölçüde artırabilir. `auto-parse` içinde, belleği kısıtlı bir
 makinede eşzamanlı ayrıştırıcı işlemlerini sınırlamak için `-T` kullanın.
 
-Yanındaki bir MFT okunamazsa Juntei uyarı verir ve günlüğü yollar olmadan dışa aktarır; bu durumda `MftSource`
+Yanındaki bir MFT okunamazsa Juntei uyarı verir ve günlüğü yollar olmadan dışa aktarır; bu durumda `MFT-Source`
 null kalır. Bu zenginleştirme hatası okunabilir birincil kanıtları atmaz.
 Eksik veya belirsiz MFT eşleşmeleri de bir uyarı ve özette bir `Logs without a matching MFT`
 sayısı üretir; bunlar ayrıştırma hatası olarak sayılmaz.
@@ -181,7 +181,7 @@ Her dosya adı nesnesi dosya ve üst dizin referanslarını (`Raw`, `EntryNumber
 `Size`, `AllocatedSize`, `Attr` ve `ReparseValue` değerlerini içerir. `NameEscaped`, kaçış dizileriyle
 gösterilen geçersiz UTF-16'yı belirtir. Bir reparse değeri bir reparse etiketi veya genişletilmiş öznitelik boyutu olabilir.
 
-Zaman damgası nesneleri hem `Utc` değerini hem de tamsayı `Filetime` değerini korur; bir gözcü (sentinel) veya geçersiz değer,
+Zaman damgası nesneleri hem `UTC` değerini hem de tamsayı `Filetime` değerini korur; bir gözcü (sentinel) veya geçersiz değer,
 özgün tamsayısını korurken null bir UTC gösterimine sahip olabilir. `RedoTimes` ve `UndoTimes`
 `Created`, `Modified`, `Changed` ve `Accessed` içerir; eksik üyelerin değerleri null olur.
 
@@ -208,7 +208,7 @@ bir dosya adını içerir. Dizin girdisi güncellemeleri, adın kendisi günlü�
 ```bash
 jq 'select(any(.RedoFileNames[]?, .UndoFileNames[]?;
   .Name | endswith(".encrypted"))) |
-  {Lsn, TransactionId, TransactionFirstLsn, RedoOperation, UndoOperation,
+  {LSN, TransactionID, TransactionFirstLSN, RedoOperation, UndoOperation,
    RedoFileNames, UndoFileNames}' logfile.jsonl
 ```
 

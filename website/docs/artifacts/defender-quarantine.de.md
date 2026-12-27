@@ -153,7 +153,7 @@ der anderen Streams.
 
 ## Untersuchungsstrategie { #investigation-strategy }
 
-1. Beginnen Sie mit `ThreatName`, `Path`, `QuarantineTime`, `EntryId` und den Hashes.
+1. Beginnen Sie mit `ThreatName`, `Path`, `QuarantineTime`, `EntryID` und den Hashes.
 2. Prüfen Sie `Problems` und vergleichen Sie die aufgezeichnete Größe mit dem wiederhergestellten Inhalt.
 3. Pivotieren Sie mit dem SHA-256 in Daten anderer Hosts, EDR, Sandbox und Threat Intelligence.
 4. Korrelieren Sie ursprünglichen Pfad und Zeit mit `$MFT`, USN-Journal, Prefetch, Amcache und Ereignisprotokollen.

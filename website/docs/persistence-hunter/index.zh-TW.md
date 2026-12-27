@@ -23,7 +23,7 @@ juntei persistence-hunter -d evidence/ --min-severity info -o PersistenceHunter.
 `medium`；其設定檔可能會將部分符合允許清單的項目歸類為 `LOW`，即使因缺少酬載或
 簽署者證據而無法進行完整比對。符合允許清單或是陌生的項目，都無法斷定
 某個項目是否為惡意。`auto-parse` 已經會保留所有嚴重性等級，並將發現項目寫入
-每部電腦的 `persistence/` 類別下。
+每部電腦的 `Persistence/` 類別下。
 
 若要聚焦於某個機制，請從下方複製其**檢查 ID**：
 
@@ -427,7 +427,7 @@ ATT&CK ID 是沿用自檢查目錄的對應關係，也是延伸學習的連結�
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | 所有非空白的值 |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | 所有非空白的值 |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | 所有非空白的值 |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | 所有非空白的值 |
 
 **調查方式：**遠端應用程式部署可能會刻意使用這些設定。請確立受影響的工作階段，並循著所選的命令追查處理程序證據；單憑註冊並不能顯示曾有遠端登入。
@@ -1149,7 +1149,7 @@ COM CLSID 的 `.library-ms` 媒體櫃 XML 檔案，以及名為 `<name>.{CLSID}`
 
 **調查方式：**`Path` 與 `SourceFile` 可識別觸發啟用的跡證。`Value`
 包含候選的伺服器命令；若無法解析，則為 CLSID。`Description`
-將觸發項目連結到 CLSID 與已擷取的登錄來源。`ResolvedPath`/`Sha256` 只描述
+將觸發項目連結到 CLSID 與已擷取的登錄來源。`ResolvedPath`/`SHA256` 只描述
 已解析且已收集的酬載。只有執行檔名稱的 AppID 關聯會保持未解析。
 觸發項目可能是合法的；它的存在並不能證明曾有登入、啟用、執行或攻擊。
 請檢查媒體櫃 URL、類別註冊、酬載、使用者脈絡以及獨立的執行記錄。

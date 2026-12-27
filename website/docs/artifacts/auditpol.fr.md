@@ -35,14 +35,14 @@ l'hôte.
   de paramètre inconnus laissent `Success` et `Failure` vides et sont exclus des décomptes de paramètres audités.
   Une table de décompte endommagée ne peut pas transformer le mot réservé en un autre paramètre d'audit.
   Les captures peuvent contenir des emplacements supplémentaires au-delà du catalogue de noms/GUID. Leurs paramètres et leur
-  `SubcategoryId` numérique sont conservés avec des noms/GUID vides ; un emplacement non mappé n'est pas en soi
+  `SubcategoryID` numérique sont conservés avec des noms/GUID vides ; un emplacement non mappé n'est pas en soi
   une preuve de corruption.
 
 
 - **L'ordre est celui de Windows.** Au sein d'une catégorie, les paramètres suivent l'ordre des
   identifiants de message des sous-catégories, et non celui de leurs GUID. Special Logon (`%%12548`, index
   4 de Logon/Logoff) précède IPsec Quick Mode. Les outils qui les lisent dans l'ordre des GUID signalent la valeur par
-  défaut de Windows 10 comme Special Logon « No Auditing » et IPsec Quick Mode « Success ». `SubcategoryId` est le
+  défaut de Windows 10 comme Special Logon « No Auditing » et IPsec Quick Mode « Success ». `SubcategoryID` est le
   même identifiant que celui que donne l'événement 4719 (la stratégie d'audit du système a été modifiée), ce qui permet de faire correspondre les deux.
 - **La stratégie en vigueur, pas sa source.** La stratégie de groupe et la stratégie locale écrivent la même valeur.
   Le fichier `audit.csv` de la stratégie de groupe (dans SYSVOL et `C:\Windows\System32\GroupPolicy`) montre ce qui

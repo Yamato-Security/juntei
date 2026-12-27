@@ -1,6 +1,6 @@
 # Prefetch { #prefetch }
 
-Juntei 保留鑑識成品記錄、中繼資料及剖析診斷資訊。各剖析器的偵測規則由 Juntei Pro 評估。Persistence Hunter 的現有檢查與原則設定檔仍可使用。
+Juntei 會保留跡證記錄、中繼資料及剖析診斷資訊。各剖析器的偵測規則由 Juntei Pro 評估。Persistence Hunter 的現有檢查與原則設定檔仍可使用。
 
 ## 什麼是 Prefetch { #what-prefetch-is }
 

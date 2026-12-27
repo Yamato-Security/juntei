@@ -57,7 +57,7 @@ des profils en UTC.
 - **Première et dernière uniquement.** Chaque profil possède une première et une dernière connexion, et non chaque
   connexion. La dernière écriture de la clé du profil correspond généralement à la dernière connexion.
 - **Les noms se répètent.** Windows nomme les réseaux filaires non gérés « Network », « Network 2 », etc.
-  Les SSID Wi-Fi ne sont pas uniques. Utilisez `GatewayMac` et `DnsSuffix` pour distinguer les réseaux, et
+  Les SSID Wi-Fi ne sont pas uniques. Utilisez `GatewayMAC` et `DNS-Suffix` pour distinguer les réseaux, et
   corrélez-les avec les journaux DHCP et l'inventaire des actifs. L'adresse MAC d'une passerelle n'est pas nécessairement le BSSID d'un point d'accès Wi-Fi et ne permet pas à elle seule d'établir un emplacement physique.
 - **Les partages, proxys et routes** relèvent de la configuration : un partage ou un proxy de port peut être configuré et
   ne jamais être utilisé. Chaque valeur n'a pas d'horodatage propre ; la dernière écriture de la clé correspond au moment où l'une d'entre elles
@@ -124,7 +124,7 @@ route persistante.
 
 1. Triez les profils par `LastConnectedUTC` et examinez les réseaux autour de l'incident : réseaux
    Wi-Fi inconnus, points d'accès mobiles, VPN.
-2. Utilisez `GatewayMac` et `DnsSuffix` pour distinguer les réseaux portant le même nom, et pour faire correspondre un
+2. Utilisez `GatewayMAC` et `DNS-Suffix` pour distinguer les réseaux portant le même nom, et pour faire correspondre un
    réseau entre plusieurs hôtes.
 3. Examinez chaque proxy de port et chaque partage. Un proxy de port vers le port 3389 ou 445 d'un hôte interne, ou le partage
    d'un dossier de préparation (`C:\ProgramData`, `C:\Users\Public`), constitue une piste. Corrélez avec les journaux

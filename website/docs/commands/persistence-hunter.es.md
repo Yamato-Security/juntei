@@ -131,7 +131,7 @@ la identidad de un hive; una copia situada en el directorio temporal de un usuar
 La unidad del sistema original registrada en SOFTWARE se asigna al volumen del sistema capturado, de modo que montar
 un volumen `C:` original con una letra de unidad de evidencia distinta no descarta los metadatos de las cargas útiles.
 
-`auto-parse` también ejecuta el buscador y guarda `persistence/PersistenceHunter.csv` (o `.json`/`.jsonl`)
+`auto-parse` también ejecuta el buscador y guarda `Persistence/PersistenceHunter.csv` (o `.json`/`.jsonl`)
 dentro del directorio de cada equipo, con `PersistenceHunter-logs.txt` a su lado. Sus hallazgos también se incorporan a
 la línea de tiempo SIEM opcional de `-j <FILE>`. El análisis automático utiliza `--min-severity info` para conservar el
 inventario completo de la configuración, incluidas las entradas que coinciden con reglas de permitidos.
@@ -195,7 +195,7 @@ juntei persistence-hunter -d evidence/ --min-severity info -o all-persistence.cs
 | `LOW` | Las condiciones estrictas de una regla de permitidos coincidieron, pero los metadatos del firmante no coincidieron o no estaban disponibles |
 | `INFO` | Una regla de permitidos coincidió por completo |
 
-Se trata de clasificaciones de directiva, no de probabilidades medidas de compromiso. Una entrada `MEDIUM`
+Se trata de clasificaciones según una directiva, no de probabilidades medidas de que el sistema esté comprometido. Una entrada `MEDIUM`
 predeterminada no demuestra la presencia de malware. `INFO` no establece que un archivo tenga una firma válida ni que
 un atacante no haya abusado de él. Una coincidencia parcial con la lista de permitidos queda por debajo del umbral predeterminado, por lo que debe incluir
 `--min-severity low` o `info` al revisar recopilaciones escasas o al ajustar la lista de permitidos.

@@ -36,14 +36,14 @@ host का नाम बताता है।
   setting flags `Success` और `Failure` को खाली छोड़ते हैं और audited-setting गिनती से बाहर रखे जाते हैं।
   क्षतिग्रस्त count table आरक्षित word को किसी अन्य audit setting में नहीं बदल सकती।
   Captures में name/GUID catalogue से परे अतिरिक्त slots हो सकते हैं। उनकी settings और
-  संख्यात्मक `SubcategoryId` खाली names/GUIDs के साथ रखे जाते हैं; unmapped slot अपने-आप में
+  संख्यात्मक `SubcategoryID` खाली names/GUIDs के साथ रखे जाते हैं; unmapped slot अपने-आप में
   corruption का साक्ष्य नहीं है।
 
 
 - **क्रम Windows का अपना है।** किसी category के भीतर settings subcategories के message IDs
   के क्रम में होती हैं, उनके GUIDs के क्रम में नहीं। Special Logon (`%%12548`, Logon/Logoff का index
   4) IPsec Quick Mode से पहले आता है। जो टूल इन्हें GUID क्रम में पढ़ते हैं, वे Windows 10 के
-  default को Special Logon "No Auditing" और IPsec Quick Mode "Success" के रूप में report करते हैं। `SubcategoryId` वही
+  default को Special Logon "No Auditing" और IPsec Quick Mode "Success" के रूप में report करते हैं। `SubcategoryID` वही
   ID है जो event 4719 (System audit policy was changed) देता है, इसलिए दोनों का मिलान किया जा सकता है।
 - **लागू नीति, उसका स्रोत नहीं।** Group Policy और local policy एक ही value लिखते हैं।
   Group Policy का `audit.csv` (SYSVOL और `C:\Windows\System32\GroupPolicy` में) दिखाता है कि क्या

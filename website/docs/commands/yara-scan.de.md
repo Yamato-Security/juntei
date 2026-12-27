@@ -1,6 +1,6 @@
 # YARA-Scan { #yara-scan }
 
-Gesammelte Dateien mit einer portablen Rust-Engine untersuchen. Windows, macOS und Linux werden unterstützt. Dateien werden nur als Daten gelesen, niemals ausgeführt. Der Befehl ist unabhängig von der automatischen Artefaktanalyse.
+Juntei untersucht gesammelte Dateien mit der portablen Rust-Engine. Windows, macOS und Linux werden unterstützt. Dateien werden nur als Daten gelesen, niemals ausgeführt. Der Befehl ist unabhängig von der automatischen Artefaktanalyse.
 
 ## Regeln auswählen { #choose-rules }
 
@@ -13,11 +13,11 @@ juntei yara-scan -d evidence/ --ruleset full -o yara-full/ -t jsonl
 juntei yara-scan -d evidence/ --rules local-rules/ -o yara-offline/
 ```
 
-`--rules <FILE_OR_DIRECTORY>`: Lokale UTF-8-Regeldatei oder ein Verzeichnis verwenden, ohne Download. Verzeichnisse werden rekursiv durchsucht. Includes bleiben im gewählten Regelverzeichnis und werden einmal in Abhängigkeitsreihenfolge aufgelöst. Ungültige oder nicht unterstützte Regeln beenden die Kompilierung, statt stillschweigend verworfen zu werden.
+`--rules <FILE_OR_DIRECTORY>`: Lokale UTF-8-Regeldatei oder lokales Regelverzeichnis; kein Download. Verzeichnisse werden rekursiv durchsucht. Includes bleiben im gewählten Regelverzeichnis und werden einmal in Abhängigkeitsreihenfolge aufgelöst. Ungültige oder nicht unterstützte Regeln beenden die Kompilierung, statt stillschweigend verworfen zu werden.
 
 ## Grenzen und Umfang { #limits-and-scope }
 
-Alle regulären Dateien sind geeignet, auch wiederhergestellte Quarantäneinhalte. Symbolische Links und Spezialdateien werden übersprungen. Archive und Datenträgerabbilder werden nicht entpackt; laufender Arbeitsspeicher wird nicht untersucht. Stabile extrahierte Dateien und ein neues Ausgabeverzeichnis außerhalb der Beweise verwenden.
+Alle regulären Dateien sind geeignet, auch wiederhergestellte Quarantäneinhalte. Symbolische Links und Spezialdateien werden übersprungen. Archive und Datenträgerabbilder werden nicht entpackt; laufender Arbeitsspeicher wird nicht untersucht. Verwenden Sie stabile extrahierte Dateien und ein neues Ausgabeverzeichnis außerhalb der Beweise.
 
 - `-T, --threads <N>`: Parallele Scans; standardmäßig CPU-Anzahl, höchstens 8.
 - `--timeout <SECONDS>`: Zeitlimit für die Auswertung jeder Datei in Sekunden; Standard: 60.
@@ -26,13 +26,13 @@ Alle regulären Dateien sind geeignet, auch wiederhergestellte Quarantäneinhalt
 
 ## Ergebnisse { #results }
 
-- `YaraDetections.csv` / `YaraDetections.jsonl`: Treffer je Regel und Datei, mit relativen Pfaden, Beweisrechnernamen, Hashwerten, Metadaten und begrenzten Trefferpositionen. Getroffene Bytes werden nicht exportiert.
+- `YaraDetections.csv` / `YaraDetections.jsonl`: Treffer je Regel und Datei, mit relativen Pfaden, den Computernamen aus den Beweisen, Hashwerten, Metadaten und begrenzten Trefferpositionen. Getroffene Bytes werden nicht exportiert.
 - `YaraFiles.csv` / `YaraFiles.jsonl`: Abdeckung je Datei, einschließlich übersprungener Dateien, Lesefehler, Zeitüberschreitungen und Teilergebnisse.
 - `Summary.json`: Abschlussstatus, Einstellungen, Anzahlen, Engine-Version und Quellhashwerte.
 - `Rules.yar`: Exakte heruntergeladene Regeln oder ein aufgelöster Schnappschuss lokaler Regeln.
 - `CompilationWarnings.txt` / `CompilationError.txt`: Kompilierungswarnungen oder Fehler bei fehlgeschlagener Kompilierung.
 
-Exit-Codes: 0 bedeutet vollständig, 3 unvollständige Abdeckung, 2 Einrichtungs-/Ausgabefehler und 130 Abbruch. Ein Treffer ist ein Ermittlungsansatz, kein Kompromittierungsnachweis. Keine Treffer beweisen keine Sicherheit. Regeltitel und Artefaktkontext prüfen. Quarantäneinhalte müssen vor ihrer Identifizierung entschlüsselt werden.
+Exit-Codes: 0 bedeutet vollständig, 3 unvollständige Abdeckung, 2 Einrichtungs-/Ausgabefehler und 130 Abbruch. Ein Treffer ist ein Ermittlungsansatz, kein Nachweis einer Kompromittierung; fehlende Treffer beweisen nicht, dass das System sauber ist. Prüfen Sie Regeltitel und Artefaktkontext. Die Quarantäne muss dekodiert werden, bevor sich ihre Inhalte identifizieren lassen.
 
 ## MFT-Treffer und Wiederherstellung { #mft-recovery }
 

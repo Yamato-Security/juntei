@@ -59,7 +59,7 @@ proporciona lo que contiene.
   las claves, los FILETIME y la mayoría de las horas de los eventos están en UTC. Los registros de
   texto, algunos registros de aplicaciones y las fechas escritas en nombres o cadenas (como
   `Source OS (Updated on …)`) pueden estar en hora local. `Bias` es el número de minutos desde la
-  hora estándar local hasta UTC (`UTC = local + Bias`). `UtcOffset` y `DaylightUtcOffset`
+  hora estándar local hasta UTC (`UTC = local + Bias`). `UTC-Offset` y `DaylightUTC-Offset`
   proporcionan los dos desplazamientos, y `TimeZoneDescription` indica cuándo empieza y termina el
   horario de verano.
 - **La zona horaria puede cambiar.** `TimeZoneLastWrittenUTC` es la última escritura de la clave.
@@ -91,10 +91,10 @@ proporciona lo que contiene.
   el sistema, incluidas las cuentas eliminadas hasta que se quita su perfil. Windows 10 y versiones
   posteriores escriben `LocalProfileLoadTime` y `LocalProfileUnloadTime`: aproximadamente el último
   inicio y cierre de sesión.
-- **SID:** las cuentas locales son `MachineSid-<RID>` y las cuentas de dominio `DomainSid-<RID>`.
-  `MachineSid` procede del `SAM` (o, en su defecto, del `PolAcDmS` de `SECURITY`). Ambos deberían
+- **SID:** las cuentas locales son `MachineSID-<RID>` y las cuentas de dominio `DomainSID-<RID>`.
+  `MachineSID` procede del `SAM` (o, en su defecto, del `PolAcDmS` de `SECURITY`). Ambos deberían
   coincidir; cuando no es así, `Problems` lo indica, como ocurriría con hives de sistemas
-  distintos. `DomainSid` está vacío en un grupo de trabajo.
+  distintos. `DomainSID` está vacío en un grupo de trabajo.
 - **Un directorio, un sistema.** Con `-d`, los hives de un directorio pertenecen a un único
   sistema. Las copias de `RegBack` y un segundo hive del mismo tipo (`SYSTEM.old`) son registros
   independientes. Con `-f`, los hives indicados pertenecen a un único sistema, y los demás se
@@ -158,14 +158,14 @@ horaria de cada sistema cuando enumera los sistemas que ha encontrado.
 
 ## Estrategia de investigación { #investigation-strategy }
 
-1. Lea primero la zona horaria: anote `UtcOffset`, las fechas del horario de verano y si la zona se
+1. Lea primero la zona horaria: anote `UTC-Offset`, las fechas del horario de verano y si la zona se
    cambió recientemente. Úsela para convertir los registros en hora local.
 2. Anote la versión, la compilación y la fecha de instalación. Revise `PreviousVersions` para ver
    las actualizaciones y compare la fecha de instalación con las horas más antiguas del sistema de
    archivos y de los registros de eventos.
 3. Anote `LastShutdownUTC`: la actividad posterior sin una nueva hora de apagado sugiere un
    bloqueo, un corte de alimentación o una recopilación en vivo.
-4. Utilice `MachineSid` y `DomainSid` para distinguir las cuentas locales de las de dominio en los
+4. Utilice `MachineSID` y `DomainSID` para distinguir las cuentas locales de las de dominio en los
    SID de otros artefactos (BAM, `ProfileList`, registros de eventos), y las horas de carga y
    descarga de los perfiles para los últimos inicios de sesión.
 5. Correlacione los nombres del equipo y del dominio con los registros de eventos, y con

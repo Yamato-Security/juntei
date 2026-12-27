@@ -68,10 +68,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | Часові позначки цілі | `TargetCreated`, `TargetModified`, `TargetAccessed`: знімки, записані у файлі LNK; корисні історичні підказки, а не поточні метадані цілі. |
 | Основні дані цілі | `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`: записаний контекст цілі/запуску. Аргументи можуть змінювати значення. |
 | Том | `DriveType`, `VolumeSerialNumber`, `VolumeLabel`: визначають контекст (фіксований/знімний/мережевий диск) і дають змогу зіставляти інші ярлики. |
-| Шляхи | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetIDAbsolutePath`: взаємодоповнювальні представлення шляху. Перевіряйте розбіжності та шляхи простору імен оболонки. |
-| Поведінка запуску | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinId`: як оболонка запускає або налаштовує ціль. `Args` має критичне значення. |
-| Ідентичність NTFS | `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`: посилання на ціль на момент створення посилання; зіставляйте обидва значення з `$MFT`. |
-| Відстеження | `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: розподілене відстеження посилань. Використовуйте для зіставлення, а не як самостійну підставу для атрибуції. |
+| Шляхи | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetID-AbsolutePath`: взаємодоповнювальні представлення шляху. Перевіряйте розбіжності та шляхи простору імен оболонки. |
+| Поведінка запуску | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinID`: як оболонка запускає або налаштовує ціль. `Args` має критичне значення. |
+| Ідентичність NTFS | `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`: посилання на ціль на момент створення посилання; зіставляйте обидва значення з `$MFT`. |
+| Відстеження | `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: розподілене відстеження посилань. Використовуйте для зіставлення, а не як самостійну підставу для атрибуції. |
 | Додаткові блоки | `ExtraBlocksPresent`: перелік наявних необов'язкових структур; пояснює, які інші поля підтримуються. |
 | Відображення | `Name`, `IconLocation`, `IconIndex`, `IconEnvironment`, `EnvironmentVariables`: дані відображення та ціль із розгорнутими змінними середовища. Зловмисники можуть використовувати оманливі назви/значки. |
 | Папки оболонки | `KnownFolder`, `SpecialFolder`: декодовані ідентифікатори папок оболонки Windows. |

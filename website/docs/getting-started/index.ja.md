@@ -1,8 +1,8 @@
-# Junteiをインストールする { #install-juntei }
+# Juntei のインストール { #install-juntei }
 
-## バイナリをリリースする { #release-binaries }
+## リリース バイナリ { #release-binaries }
 
-[Juntei リリース ページ](https://github.com/Yamato-Security/juntei/releases) から、お使いのシステム用の zip をダウンロードしてください。リリース バイナリがまだ公開されていない場合は、以下の説明に従ってソースからコンパイルします。別のアナリストが実行を再現できるように、アーカイブまたはソースのコミットとチェックサムをケースメモと一緒に保管してください。
+[Juntei のリリース ページ](https://github.com/Yamato-Security/juntei/releases) から、お使いのシステム用の zip をダウンロードしてください。リリース バイナリがまだ公開されていない場合は、以下の説明に従ってソースからコンパイルします。別のアナリストが実行を再現できるように、アーカイブまたはソースのコミットとチェックサムを調査メモと一緒に保管してください。
 
 | システム | zip |
 | --- | --- |
@@ -20,11 +20,11 @@ juntei --version
 juntei --help
 ```
 
-例ではバイナリを `juntei` と表記しています。名前を変更するか、フルネームで実行してください。
+例ではバイナリを `juntei` と表記しています。バイナリの名前を変更するか、元のファイル名のまま入力してください。
 
 ## ソースからコンパイルする { #compile-from-source }
 
-現在、Juntei には、`Cargo.toml` で宣言された Rust バージョンが必要です (このページの作成時点では Rust 1.99)。
+Juntei のビルドには、`Cargo.toml` で宣言されている Rust のバージョンが必要です (このページの作成時点では Rust 1.99)。
 
 ```bash
 git clone https://github.com/Yamato-Security/juntei.git
@@ -37,18 +37,18 @@ cargo build --release --locked
 
 ## 基本的なコマンドの形 { #basic-command-shape }
 
-すべてのパーサーは、1 つのファイル (`-f`) またはディレクトリ コレクション (`-d`) を受け入れます。
+すべてのパーサーは、1 つのファイル (`-f`) または収集データのディレクトリ (`-d`) を受け付けます。
 
 ```bash
 juntei <COMMAND> -f <ARTIFACT> [OPTIONS]
 juntei <COMMAND> -d <COLLECTION> [OPTIONS]
 ```
 
-レポートから古いコマンドをコピーするのではなく、現在のオプションを表示します。
+レポートにある古いコマンドをコピーするのではなく、現在のオプションを表示して確認してください。
 
 ```bash
 juntei parse-file prefetch --help
 juntei parse-registry read --help
 ```
 
-安全なワークフローを実現するには、[First Investigation](first-investigation.md) に進みます。
+安全な調査の進め方については、[初めての調査](first-investigation.md) に進んでください。

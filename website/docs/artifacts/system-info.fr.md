@@ -53,7 +53,7 @@ Collectez les quatre ruches avec leurs journaux de transactions. Chacune d'elles
 - **Les horodatages du Registre sont en UTC ; le fuseau horaire sert pour tout le reste.** Les horodatages des clés, les FILETIME et la plupart
   des horodatages d'événements sont en UTC. Les journaux texte, certains journaux d'applications et les dates écrites dans des noms ou des chaînes
   (comme `Source OS (Updated on …)`) peuvent être en heure locale. `Bias` est le nombre de minutes entre l'heure standard locale
-  et l'UTC (`UTC = local + Bias`). `UtcOffset` et `DaylightUtcOffset` donnent les deux décalages,
+  et l'UTC (`UTC = local + Bias`). `UTC-Offset` et `DaylightUTC-Offset` donnent les deux décalages,
   et `TimeZoneDescription` indique quand l'heure d'été commence et se termine.
 - **Le fuseau horaire peut changer.** `TimeZoneLastWrittenUTC` est la dernière écriture de la clé. Windows
   réécrit également la clé de lui-même lorsqu'il met à jour `ActiveTimeBias` (le décalage alors en vigueur) ; un horodatage
@@ -79,9 +79,9 @@ Collectez les quatre ruches avec leurs journaux de transactions. Chacune d'elles
 - **Profils :** `ProfileList` répertorie chaque utilisateur (et service) ayant eu un profil sur le
   système, y compris les comptes supprimés tant que leur profil n'a pas été retiré. Windows 10 et les versions ultérieures écrivent
   `LocalProfileLoadTime` et `LocalProfileUnloadTime` : approximativement la dernière connexion et la dernière déconnexion.
-- **SID :** les comptes locaux sont de la forme `MachineSid-<RID>`, les comptes de domaine `DomainSid-<RID>`.
-  `MachineSid` provient de la `SAM` (sinon de `PolAcDmS` dans `SECURITY`). Les deux devraient correspondre ;
-  lorsque ce n'est pas le cas, `Problems` le signale, comme ce serait le cas pour des ruches provenant de systèmes différents. `DomainSid` est vide
+- **SID :** les comptes locaux sont de la forme `MachineSID-<RID>`, les comptes de domaine `DomainSID-<RID>`.
+  `MachineSID` provient de la `SAM` (sinon de `PolAcDmS` dans `SECURITY`). Les deux devraient correspondre ;
+  lorsque ce n'est pas le cas, `Problems` le signale, comme ce serait le cas pour des ruches provenant de systèmes différents. `DomainSID` est vide
   dans un groupe de travail.
 - **Un répertoire, un système.** Avec `-d`, les ruches d'un même répertoire appartiennent à un même système.
   Les copies `RegBack` et une seconde ruche du même type (`SYSTEM.old`) constituent des enregistrements distincts.
@@ -145,13 +145,13 @@ trouvés.
 
 ## Stratégie d'investigation { #investigation-strategy }
 
-1. Lisez d'abord le fuseau horaire : notez `UtcOffset`, les dates d'heure d'été et si le fuseau a été
+1. Lisez d'abord le fuseau horaire : notez `UTC-Offset`, les dates d'heure d'été et si le fuseau a été
    modifié récemment. Convertissez avec lui les journaux en heure locale.
 2. Notez la version, la build et la date d'installation. Consultez `PreviousVersions` pour les mises à niveau, et comparez
    la date d'installation avec les horodatages les plus anciens du système de fichiers et des journaux d'événements.
 3. Notez `LastShutdownUTC` : une activité postérieure sans nouvel horodatage d'arrêt suggère un plantage, une coupure
    de courant ou une collecte à chaud.
-4. Utilisez `MachineSid` et `DomainSid` pour distinguer les comptes locaux des comptes de domaine dans les SID présents ailleurs (BAM,
+4. Utilisez `MachineSID` et `DomainSID` pour distinguer les comptes locaux des comptes de domaine dans les SID présents ailleurs (BAM,
    `ProfileList`, journaux d'événements), et les heures de chargement et de déchargement des profils pour les dernières connexions.
 5. Corrélez les noms d'ordinateur et de domaine avec les journaux d'événements, ainsi qu'avec `CompNameLastWrittenUTC`
    et `PrimaryDomainLastWrittenUTC` pour les changements de nom et les jonctions à un domaine.

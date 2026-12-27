@@ -19,6 +19,7 @@ Windows 10 以降では、`.bin` ファイルの横に空の `bcache24.bmc` も�
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
+
 `HKCU\Software\Microsoft\Terminal Server Client` の `BitmapPersistCacheLocation` 値で、キャッシュの場所が変更されていることがあります。すべてのプロファイルの `Cache` フォルダー全体を、ボリューム シャドウ コピーからも収集してください。キャッシュ ファイルの古いコピーには、現在のファイルにはもうないタイルが残っていることがあります。
 
 ## 分析時の注意点 { #analyst-cautions }
@@ -47,11 +48,13 @@ Output:
       --collage-only        With --extract, save only the collages
       --collage-width <N>   Tiles per collage row (default 64)
 ```
+
 ```bash
 juntei parse-file rdp-cache -d evidence/ -o rdp-cache.csv --extract rdp-cache/
 juntei parse-file rdp-cache -f Cache0000.bin --extract rdp-cache/ --collage-only
 juntei parse-file rdp-cache -d evidence/ -t jsonl | jq 'select(.SingleColor == false)'
 ```
+
 `-d` では、`Cache` の後に数字と `.bin` が続く名前のファイルと、`bcache` の後に数字と `.bmc` が続く名前のファイルを読み取ります。`RDP8bmp` シグネチャで始まらない `Cache????.bin` ファイルは別のプログラムのものなので、サマリーで件数に数えたうえでスキップします。`-f` では、名前に関係なくそのファイルを読み取ります。
 
 ### 画像 { #images }

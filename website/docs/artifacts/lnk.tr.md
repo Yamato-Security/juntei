@@ -1,6 +1,6 @@
 # LNK Kısayolları { #lnk-shortcuts }
 
-Juntei, artefakt kayıtlarını, meta verileri ve ayrıştırma tanılarını korur. Ayrıştırıcıya özgü tespit kuralları Juntei Pro içinde değerlendirilir. Persistence Hunter mevcut kontrollerini ve politika profillerini korur.
+Juntei, artefakt kayıtlarını, meta verileri ve ayrıştırma tanılarını korur. Ayrıştırıcıya özgü tespit kuralları Juntei Pro içinde değerlendirilir. Persistence Hunter, mevcut denetimleri ve ilke profilleriyle kullanılabilir olmaya devam eder.
 
 ## LNK dosyaları nedir { #what-lnk-files-are }
 
@@ -68,10 +68,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | Hedef zamanları | `TargetCreated`, `TargetModified`, `TargetAccessed`: LNK içinde kaydedilen anlık görüntüler; geçmişe dair faydalı ipuçlarıdır, hedefin güncel meta verileri değildir. |
 | Hedef temel bilgileri | `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`: kaydedilen hedef/başlatma bağlamı. Bağımsız değişkenler anlamı değiştirebilir. |
 | Birim | `DriveType`, `VolumeSerialNumber`, `VolumeLabel`: sabit/çıkarılabilir/ağ bağlamını belirler ve diğer kısayollarla ilişkilendirmeyi sağlar. |
-| Yollar | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetIDAbsolutePath`: birbirini tamamlayan yol gösterimleri. Aralarındaki tutarsızlıkları ve kabuk ad alanı yollarını inceleyin. |
-| Başlatma davranışı | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinId`: kabuğun hedefi nasıl başlattığı veya yapılandırdığı. `Args` kritik önemdedir. |
-| NTFS kimliği | `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`: bağlantı oluşturulduğu andaki hedef referansı; her ikisini de `$MFT` ile eşleştirin. |
-| İzleme | `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: dağıtılmış bağlantı izleme. Tek başına atıf için değil, ilişkilendirme için kullanın. |
+| Yollar | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetID-AbsolutePath`: birbirini tamamlayan yol gösterimleri. Aralarındaki tutarsızlıkları ve kabuk ad alanı yollarını inceleyin. |
+| Başlatma davranışı | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinID`: kabuğun hedefi nasıl başlattığı veya yapılandırdığı. `Args` kritik önemdedir. |
+| NTFS kimliği | `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`: bağlantı oluşturulduğu andaki hedef referansı; her ikisini de `$MFT` ile eşleştirin. |
+| İzleme | `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: dağıtılmış bağlantı izleme. Tek başına atıf için değil, ilişkilendirme için kullanın. |
 | Ek bloklar | `ExtraBlocksPresent`: mevcut isteğe bağlı yapıların listesi; diğer hangi alanların desteklendiğini açıklar. |
 | Sunum | `Name`, `IconLocation`, `IconIndex`, `IconEnvironment`, `EnvironmentVariables`: görüntüleme ve ortam değişkenleri genişletilmiş hedef verileri. Saldırganlar yanıltıcı adlar/simgeler kullanabilir. |
 | Kabuk klasörleri | `KnownFolder`, `SpecialFolder`: çözümlenmiş Windows kabuk klasörü tanımlayıcıları. |

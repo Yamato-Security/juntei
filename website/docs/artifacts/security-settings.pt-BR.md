@@ -1,6 +1,6 @@
 # Configurações de segurança { #security-settings }
 
-O Juntei preserva registros, metadados e diagnósticos de análise. As regras de detecção específicas dos parsers são avaliadas no Juntei Pro. As verificações e os perfis de política existentes do Persistence Hunter continuam disponíveis.
+O Juntei preserva os registros dos artefatos, os metadados e os diagnósticos de análise. As regras de detecção específicas dos parsers são avaliadas no Juntei Pro. As verificações e os perfis de política existentes do Persistence Hunter continuam disponíveis.
 
 ## O que são { #what-they-are }
 
@@ -61,7 +61,8 @@ pode estar apenas nos logs.
 
 - **A configuração armazenada não é o estado efetivo da proteção.** São relatados os valores do Registro coletados e as linhas de diagnóstico de listas de valores
   danificadas. A ausência de dados pode refletir padrões, fontes não coletadas ou outro mecanismo de
-  gerenciamento; não é prova de que a proteção esteja habilitada ou desabilitada.
+  gerenciamento; não é prova de que a proteção esteja habilitada ou desabilitada. Avalie o valor armazenado no
+  contexto da versão do Windows e do gerenciamento.
 - **As flags legadas do Defender podem ser ignoradas.** `DisableAntiSpyware` e `DisableAntivirus` não
   provam que o Defender parou. A aplicabilidade depende da versão da plataforma, da integração (onboarding) e da proteção
   contra adulteração. [A Microsoft explica essas configurações legadas](https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/security-malware-windows-defender-disableantispyware).
@@ -137,7 +138,7 @@ exclusões do Defender.
 
 ## Estratégia de investigação { #investigation-strategy }
 
-1. Execute com Juntei em todos os hosts e compare os hosts entre si: uma configuração
+1. Analise todos os hosts e compare as configurações armazenadas de cada um: uma configuração
    que apenas um host tem se destaca.
 2. Verifique cada exclusão do Defender em relação às ferramentas encontradas no host e nos logs do Defender
    (o Evento 5007 registra alterações de configuração).
@@ -157,5 +158,5 @@ exclusões do Defender.
 - [Microsoft: about_Logging_Windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows)
 - [MITRE ATT&CK T1562.001: Impair Defenses: Disable or Modify Tools](https://attack.mitre.org/techniques/T1562/001/)
 - [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)
-- [Microsoft: NTFS LastAccessTime behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
-- [Microsoft: Defender exclusion risks](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)
+- [Microsoft: comportamento do LastAccessTime no NTFS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
+- [Microsoft: riscos das exclusões do Defender](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)

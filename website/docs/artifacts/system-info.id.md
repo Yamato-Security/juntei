@@ -53,7 +53,7 @@ Kumpulkan keempat hive beserta log transaksinya. Masing-masing hive saja sudah m
 - **Waktu registry adalah UTC; zona waktu diperlukan untuk hal lainnya.** Waktu key, FILETIME, dan sebagian besar
   waktu peristiwa adalah UTC. Log teks, sebagian log aplikasi, dan tanggal yang ditulis di dalam nama atau string
   (seperti `Source OS (Updated on …)`) bisa berupa waktu lokal. `Bias` adalah selisih menit dari waktu standar lokal
-  ke UTC (`UTC = local + Bias`). `UtcOffset` dan `DaylightUtcOffset` memberikan kedua offset tersebut,
+  ke UTC (`UTC = local + Bias`). `UTC-Offset` dan `DaylightUTC-Offset` memberikan kedua offset tersebut,
   dan `TimeZoneDescription` menyatakan kapan daylight time dimulai dan berakhir.
 - **Zona waktu dapat berubah.** `TimeZoneLastWrittenUTC` adalah waktu penulisan terakhir key. Windows juga
   menulis ulang key tersebut dengan sendirinya ketika memperbarui `ActiveTimeBias` (offset yang berlaku saat itu), sehingga
@@ -79,9 +79,9 @@ Kumpulkan keempat hive beserta log transaksinya. Masing-masing hive saja sudah m
 - **Profil:** `ProfileList` mencantumkan setiap pengguna (dan layanan) yang pernah memiliki profil di
   sistem, termasuk akun yang telah dihapus hingga profilnya dihapus. Windows 10 dan yang lebih baru menulis
   `LocalProfileLoadTime` dan `LocalProfileUnloadTime`: kurang lebih sign-in dan sign-out terakhir.
-- **SID:** akun lokal adalah `MachineSid-<RID>`, akun domain `DomainSid-<RID>`.
-  `MachineSid` berasal dari `SAM` (atau jika tidak ada, dari `PolAcDmS` milik `SECURITY`). Keduanya seharusnya sama;
-  jika tidak, `Problems` menyatakannya, seperti yang terjadi pada hive dari sistem yang berbeda. `DomainSid` kosong
+- **SID:** akun lokal adalah `MachineSID-<RID>`, akun domain `DomainSID-<RID>`.
+  `MachineSID` berasal dari `SAM` (atau jika tidak ada, dari `PolAcDmS` milik `SECURITY`). Keduanya seharusnya sama;
+  jika tidak, `Problems` menyatakannya, seperti yang terjadi pada hive dari sistem yang berbeda. `DomainSID` kosong
   di sebuah workgroup.
 - **Satu direktori, satu sistem.** Dengan `-d`, hive-hive dalam satu direktori dianggap milik satu sistem.
   Salinan `RegBack` dan hive kedua dengan jenis yang sama (`SYSTEM.old`) menjadi record tersendiri.
@@ -145,13 +145,13 @@ ditemukannya.
 
 ## Strategi investigasi { #investigation-strategy }
 
-1. Baca zona waktu terlebih dahulu: catat `UtcOffset`, tanggal daylight saving, dan apakah zona waktu
+1. Baca zona waktu terlebih dahulu: catat `UTC-Offset`, tanggal daylight saving, dan apakah zona waktu
    baru saja diubah. Konversikan log berwaktu lokal dengannya.
 2. Catat versi, build, dan tanggal instalasi. Periksa `PreviousVersions` untuk upgrade, dan bandingkan
    tanggal instalasi dengan waktu sistem berkas dan log peristiwa yang paling lama.
 3. Catat `LastShutdownUTC`: aktivitas setelahnya tanpa waktu shutdown baru mengindikasikan crash, kehilangan
    daya, atau pengumpulan live.
-4. Gunakan `MachineSid` dan `DomainSid` untuk membedakan akun lokal dari akun domain pada SID di tempat lain (BAM,
+4. Gunakan `MachineSID` dan `DomainSID` untuk membedakan akun lokal dari akun domain pada SID di tempat lain (BAM,
    `ProfileList`, log peristiwa), serta waktu load dan unload profil untuk sign-in terakhir.
 5. Korelasikan nama komputer dan domain dengan log peristiwa, serta dengan `CompNameLastWrittenUTC`
    dan `PrimaryDomainLastWrittenUTC` untuk penggantian nama dan penggabungan ke domain.

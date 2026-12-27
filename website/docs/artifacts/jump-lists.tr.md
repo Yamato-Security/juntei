@@ -1,6 +1,6 @@
 # Jump Lists { #jump-lists }
 
-Juntei, artefakt kayıtlarını, meta verileri ve ayrıştırma tanılarını korur. Ayrıştırıcıya özgü tespit kuralları Juntei Pro içinde değerlendirilir. Persistence Hunter mevcut kontrollerini ve politika profillerini korur.
+Juntei, artefakt kayıtlarını, meta verileri ve ayrıştırma tanılarını korur. Ayrıştırıcıya özgü tespit kuralları Juntei Pro içinde değerlendirilir. Persistence Hunter, mevcut denetimleri ve ilke profilleriyle kullanılabilir olmaya devam eder.
 
 ## Jump Lists nedir { #what-jump-lists-are }
 
@@ -73,21 +73,21 @@ dosyasıdır; kayıt yapısı değişmez.
 | Alan grubu | Alanlar ve yorumlama |
 |---|---|
 | Kaynak | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: Jump List kapsayıcısı ve dosya sistemi zamanları. |
-| Uygulama | `AppId`, `AppIdDescription`: dosya adındaki AppID ve bilinen uygulama eşlemesi. Bilinmeyen bir karmadan kimlik çıkarmayın. |
+| Uygulama | `AppID`, `AppID-Description`: dosya adındaki AppID ve bilinen uygulama eşlemesi. Bilinmeyen bir karmadan kimlik çıkarmayın. |
 | Kapsayıcı | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: DestList yapısı/sürümü ve başlık bağlamı. |
 | Sıralama | `MRU`, `EntryNumber`: en son kullanım konumu ve onaltılık girdi/akış tanımlayıcısı. |
 | Kullanım meta verileri | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: DestList yaşam döngüsü/kullanım/sabitleme durumu. Sürüme göre yorumlayın. |
-| Ana bilgisayar/yol | `Hostname`, `MacAddress`, `Path`, `DisplayPath`: hedef konumu ve izleme bağlamı. Ana bilgisayar/MAC tek başına atıf için yeterli değildir. |
+| Ana bilgisayar/yol | `Hostname`, `MAC-Address`, `Path`, `DisplayPath`: hedef konumu ve izleme bağlamı. Ana bilgisayar/MAC tek başına atıf için yeterli değildir. |
 | İzleme kimlikleri | `FileBirthDroid`, `FileDroid`, `VolumeBirthDroid`, `VolumeDroid`: taşınmış hedefleri ve gömülü LNK izlemesini ilişkilendirin. |
 | Notlar | `Notes`: bağlı olmayan akışlar, kurtarılan artıklar veya diğer ayrıştırıcı bağlamı hakkında bilgi verir. |
-| Gömülü LNK | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetIDAbsolutePath`, `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`, `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: [LNK Kısayolları](lnk.md) sayfasında açıklandığı gibi yorumlayın. |
+| Gömülü LNK | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetID-AbsolutePath`, `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`, `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: [LNK Kısayolları](lnk.md) sayfasında açıklandığı gibi yorumlayın. |
 | Ek LNK | `NetworkPath`, `Name`, `IconLocation`: gömülü kısayoldan gelen ağ ve sunum alanları. |
 | Doğrulama | `Problems`: eksik akışlar, kesilme, sayı uyuşmazlığı veya bağlantı hasarı. |
 
 ## CustomDestinations CSV alanları { #customdestinations-csv-fields }
 
-Özel liste çıktısı `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
-`AppIdDescription` ve `EntryName` (kategori adı veya `Tasks`) ile başlar; ardından yukarıda listelenen tüm
+Özel liste çıktısı `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
+`AppID-Description` ve `EntryName` (kategori adı veya `Tasks`) ile başlar; ardından yukarıda listelenen tüm
 gömülü LNK alanları, sonra da `Notes`, `NetworkPath`, `Name`, `IconLocation` ve `Problems` gelir.
 
 JSON/JSONL ayrıca DestList başlığını, girdi başına puan/sağlama toplamı/özellik deposunu,

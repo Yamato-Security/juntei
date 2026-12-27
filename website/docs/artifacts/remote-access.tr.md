@@ -52,7 +52,7 @@ kovanını da toplayın: her kullanıcının SID'sini o verir.
 
 - **Anahtar zamanları liste zamanlarıdır.** `Default`, `SshHostKeys` ve `Map Network Drive MRU` listeler
   tutar ve anahtarlarının son yazılma zamanı, listenin en son değiştiği zamandır. Bu zaman ilk öğeye
-  (`MruPosition` 0) aittir. Diğerleri için yalnızca bir üst sınırdır. Bir `Servers\<host>`, oturum,
+  (`MRU-Position` 0) aittir. Diğerleri için yalnızca bir üst sınırdır. Bir `Servers\<host>`, oturum,
   `Network\<letter>` veya paylaşım anahtarının kendi zamanı vardır.
 - **Kaydedilmiş olmak kullanılmış olmak değildir.** Bir PuTTY veya WinSCP oturumu hiç bağlanmadan
   kaydedilebilir. PuTTY, kaydedilmiş bir oturum başlatıldığında `Recent sessions` değerini yeniden yazar ve

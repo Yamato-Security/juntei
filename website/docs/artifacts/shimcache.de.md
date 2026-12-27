@@ -39,7 +39,6 @@ nach Möglichkeit `Select\Current`.
 - Die Reihenfolge ist nützlich, aber keine allgemeingültige präzise Zeitleiste; Duplikate treten über Control Sets/Slack hinweg auf.
 - `FromSlack`-Einträge wurden außerhalb des aktiven Caches wiederhergestellt und erfordern zusätzliche Vorsicht.
 - Ein „dirty“ `SYSTEM` ohne verwendbare Protokolle kann aktuelle Datensätze auslassen. Lesen Sie die Wiederherstellungszusammenfassung.
-- Befunde weisen auf verdächtige Namens-/Pfadmuster hin, sind aber keine Malware-Urteile.
 
 ## Mit Juntei parsen { #parse-with-juntei }
 
@@ -85,13 +84,13 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `IsCurrent` | Ob das Control Set dieses Eintrags `SYSTEM\Select\Current` entspricht; leer, wenn dies nicht sicher bekannt ist. |
 | `SelectCurrent`, `SelectDefault`, `SelectLastKnownGood`, `SelectFailed` | Rohe Control-Set-Nummern aus `SYSTEM\Select` als Kontext und für die Wiederherstellungsanalyse. |
 
-JSON/JSONL bewahrt zusätzlich Eintragsdaten, Tags, Unterdatensätze paketierter Apps, strukturierte Befunde,
+JSON/JSONL bewahrt zusätzlich Eintragsdaten, Tags, Unterdatensätze paketierter Apps,
 Cache-Probleme und Wiederherstellungsdetails.
 
 ## Untersuchungsstrategie { #investigation-strategy }
 
 1. Bevorzugen Sie das aktuelle Control Set, bewahren Sie aber andere Sets und Slack als historische Belege auf.
-2. Durchsuchen Sie Pfade und Befunde; verwenden Sie `LastModifiedTimeUTC` nicht als Ausführungszeit.
+2. Durchsuchen Sie die Pfade. Verwenden Sie `LastModifiedTimeUTC` nicht als Ausführungszeit.
 3. Wo `Executed == Yes` gilt, bestätigen Sie dies mit Prefetch, SRUM, Ereignisprotokollen oder anderen Laufzeitspuren.
 4. Gleichen Sie Pfade mit `$MFT`/USN ab, um Erstellung, Löschung und Metadatenverlauf zu bestimmen.
 5. Geben Sie im Bericht an, ob Transaktionsprotokolle eingespielt wurden und ob der Live-Cache möglicherweise nicht geschrieben wurde.

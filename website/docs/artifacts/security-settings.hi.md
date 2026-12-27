@@ -114,8 +114,7 @@ juntei parse-registry security-settings -d evidence/ -t jsonl \
   | jq -r '[.Host, .Area, .KeyPath, .ValueName, .Value, .Meaning] | @tsv'
 ```
 
-Summary settings को क्षेत्र के अनुसार गिनती है। यह default को कमज़ोर करने वाली settings और हर
-Defender exclusion सूचीबद्ध करती है।
+Summary settings को क्षेत्र के अनुसार गिनता है और एकत्र किए गए Defender exclusions सूचीबद्ध करता है।
 
 ## आउटपुट fields { #output-fields }
 
@@ -137,7 +136,7 @@ Defender exclusion सूचीबद्ध करती है।
 
 ## जाँच की रणनीति { #investigation-strategy }
 
-1. हर host पर Juntei के साथ चलाएँ, और hosts की एक-दूसरे से तुलना करें: ऐसी setting
+1. हर host को parse करें और उनकी संग्रहीत settings की तुलना करें: ऐसी setting
    जो केवल एक host पर है, अलग से दिखती है।
 2. हर Defender exclusion को host पर मिले tools और Defender के logs से जाँचें
    (Event 5007 configuration बदलाव दर्ज करता है)।

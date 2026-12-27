@@ -25,6 +25,8 @@ Juntei는 이 로그를 읽어 Windows 자체의 소프트 복구(`esentutl /r`)
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
 | `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `qmgr.db` | `C:\ProgramData\Microsoft\Network\Downloader\` | `edb` |
+| `<CA name>.edb` | `C:\Windows\System32\CertLog\` | `edb` |
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
@@ -50,7 +52,7 @@ Juntei는 이 로그를 읽어 Windows 자체의 소프트 복구(`esentutl /r`)
 
 ## 파서에서의 동작 { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache`, `parse-ese windows-search`는 데이터베이스가 더티
+`parse-ese bits`, `parse-ese certlog`, `parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache`, `parse-ese windows-search`는 데이터베이스가 더티
 상태이고 그 옆에 로그와 체크포인트가 있으면 기본적으로 로그를 재생합니다. 콘솔에는 재생한 내용이
 표시됩니다.
 

@@ -35,14 +35,14 @@ host.
   configuração desconhecidas deixam `Success` e `Failure` vazios e são excluídas das contagens de configurações auditadas.
   Uma tabela de contagens danificada não pode transformar a palavra reservada em outra configuração de auditoria.
   As capturas podem conter posições adicionais além do catálogo de nomes/GUIDs. Suas configurações e o
-  `SubcategoryId` numérico são mantidos com nomes/GUIDs vazios; uma posição não mapeada não é, por si só,
+  `SubcategoryID` numérico são mantidos com nomes/GUIDs vazios; uma posição não mapeada não é, por si só,
   evidência de corrupção.
 
 
 - **A ordem é a do próprio Windows.** Dentro de uma categoria, as configurações seguem a ordem dos
   IDs de mensagem das subcategorias, não de seus GUIDs. Special Logon (`%%12548`, índice
   4 de Logon/Logoff) vem antes de IPsec Quick Mode. Ferramentas que as leem na ordem dos GUIDs relatam o
-  padrão do Windows 10 como Special Logon "No Auditing" e IPsec Quick Mode "Success". `SubcategoryId` é o
+  padrão do Windows 10 como Special Logon "No Auditing" e IPsec Quick Mode "Success". `SubcategoryID` é o
   mesmo ID que o evento 4719 (System audit policy was changed) informa, de modo que os dois podem ser correlacionados.
 - **A política em vigor, não sua origem.** A Política de Grupo e a política local gravam o mesmo valor.
   O `audit.csv` da Política de Grupo (no SYSVOL e em `C:\Windows\System32\GroupPolicy`) mostra o que

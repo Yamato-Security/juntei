@@ -264,7 +264,7 @@ juntei parse-file group-policy -f Registry.pol -t jsonl
 
 請使用 `#Fields:` 標頭包含 `cs-uri-stem` 的 IIS `.log` 檔案。Juntei 會略過第一個支援的標頭之前的資料列。
 
-Juntei 也能讀取 `Windows/System32/LogFiles/HTTPERR` 下的 HTTP.sys 錯誤記錄，前提是 `#Fields:` 標頭列出 `cs-uri` 和 `s-reason`。將 `LogType` 篩選為 `HTTPERR`，再檢查 `ErrorReason` 和 `QueueName`。要求可能在到達 IIS 之前就發生錯誤。沒有狀態碼時，無法判定結果。Sigma 規則逐筆檢查這些記錄，IIS 關聯分析則會略過這些錯誤。
+Juntei 也能讀取 `Windows/System32/LogFiles/HTTPERR` 下的 HTTP.sys 錯誤記錄，前提是 `#Fields:` 標頭列出 `cs-uri` 和 `s-reason`。將 `LogType` 篩選為 `HTTPERR`，再檢查 `ErrorReason` 和 `QueueName`。HTTP.sys 可能在要求到達 IIS 之前就記錄錯誤。沒有狀態碼時，無法判定結果。單筆記錄的 Sigma 規則會檢查這些錯誤，IIS 關聯規則則會排除它們。
 
 `LoggedURI` 會保留 HTTP.sys 記錄的完整 `cs-uri` 值。HTTP.sys 可能已解碼或截斷該值，因此以第一個 `?` 分隔出的 `URIStem` 和 `URIQuery` 僅供參考。
 

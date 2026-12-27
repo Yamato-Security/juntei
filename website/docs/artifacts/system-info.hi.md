@@ -53,7 +53,7 @@ C:\Windows\System32\config\SECURITY
 - **Registry times UTC में होते हैं; time zone बाकी सब के लिए है।** Key times, FILETIMEs और अधिकांश
   event times UTC में होते हैं। Text logs, कुछ application logs, और नामों या strings में लिखी तिथियाँ
   (जैसे `Source OS (Updated on …)`) local हो सकती हैं। `Bias` local standard
-  time से UTC तक के minutes है (`UTC = local + Bias`)। `UtcOffset` और `DaylightUtcOffset` दोनों offsets देते हैं,
+  time से UTC तक के minutes है (`UTC = local + Bias`)। `UTC-Offset` और `DaylightUTC-Offset` दोनों offsets देते हैं,
   और `TimeZoneDescription` बताता है कि daylight time कब शुरू और समाप्त होता है।
 - **Time zone बदल सकता है।** `TimeZoneLastWrittenUTC` key का अंतिम write है। Windows
   `ActiveTimeBias` (उस समय लागू offset) को update करते समय key को स्वयं भी फिर से लिखता है, इसलिए
@@ -79,10 +79,10 @@ C:\Windows\System32\config\SECURITY
 - **Profiles:** `ProfileList` हर उस उपयोगकर्ता (और service) को सूचीबद्ध करता है जिसका system पर कभी
   profile रहा है, जिसमें हटाए गए accounts भी उनका profile हटाए जाने तक शामिल हैं। Windows 10 और बाद के संस्करण
   `LocalProfileLoadTime` और `LocalProfileUnloadTime` लिखते हैं: लगभग अंतिम sign-in और sign-out।
-- **SIDs:** स्थानीय accounts `MachineSid-<RID>` होते हैं, domain accounts `DomainSid-<RID>`।
-  `MachineSid` `SAM` से आता है (अन्यथा `SECURITY` के `PolAcDmS` से)। दोनों मेल खाने चाहिए;
+- **SIDs:** स्थानीय accounts `MachineSID-<RID>` होते हैं, domain accounts `DomainSID-<RID>`।
+  `MachineSID` `SAM` से आता है (अन्यथा `SECURITY` के `PolAcDmS` से)। दोनों मेल खाने चाहिए;
   जब वे मेल नहीं खाते, तो `Problems` यह बताता है, जैसा अलग-अलग systems के hives के साथ होता। Workgroup में
-  `DomainSid` खाली होता है।
+  `DomainSID` खाली होता है।
 - **एक directory, एक system।** `-d` के साथ, एक directory के hives एक ही system के माने जाते हैं।
   `RegBack` प्रतियाँ और उसी प्रकार का दूसरा hive (`SYSTEM.old`) अपने अलग records होते हैं।
   `-f` के साथ, दिए गए hives एक system के माने जाते हैं, और अन्य hives उनके बगल में खोजे जाते हैं।
@@ -144,14 +144,14 @@ upgrade किया गया था। `auto-parse` भी मिले system
 
 ## जाँच की रणनीति { #investigation-strategy }
 
-1. पहले time zone पढ़ें: `UtcOffset`, daylight saving तिथियाँ, और क्या zone हाल ही में
+1. पहले time zone पढ़ें: `UTC-Offset`, daylight saving तिथियाँ, और क्या zone हाल ही में
    बदला गया था, नोट करें। Local-time logs को इसी से convert करें।
 2. संस्करण, build और install तिथि नोट करें। Upgrades के लिए `PreviousVersions` जाँचें, और install तिथि की तुलना
    सबसे पुराने file system और event log times से करें।
 3. `LastShutdownUTC` नोट करें: उसके बाद की गतिविधि, बिना किसी नए shutdown time के, crash, बिजली
    जाने या live collection का संकेत देती है।
 4. अन्य स्थानों (BAM, `ProfileList`, event logs) के SIDs में स्थानीय और domain accounts में भेद करने के लिए
-   `MachineSid` और `DomainSid` का उपयोग करें, और अंतिम sign-ins के लिए profiles के load और unload times का।
+   `MachineSID` और `DomainSID` का उपयोग करें, और अंतिम sign-ins के लिए profiles के load और unload times का।
 5. Renames और domain joins के लिए computer और domain नामों को event logs से, और `CompNameLastWrittenUTC`
    तथा `PrimaryDomainLastWrittenUTC` से correlate करें।
 

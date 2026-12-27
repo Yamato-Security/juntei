@@ -153,7 +153,7 @@ of the other streams.
 
 ## Investigation strategy
 
-1. Start from `ThreatName`, `Path`, `QuarantineTime`, `EntryId`, and hashes.
+1. Start from `ThreatName`, `Path`, `QuarantineTime`, `EntryID`, and hashes.
 2. Validate `Problems` and compare recorded size with recovered content.
 3. Pivot SHA-256 into other hosts, EDR, sandbox, and threat-intelligence data.
 4. Correlate original path/time with `$MFT`, USN Journal, Prefetch, Amcache, and event logs.

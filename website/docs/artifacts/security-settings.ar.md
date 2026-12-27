@@ -135,8 +135,8 @@ Defender.
 
 ## استراتيجية التحقيق { #investigation-strategy }
 
-1. شغّله مع Juntei على كل مضيف، وقارن المضيفات بعضها ببعض: فالإعداد الذي لا يوجد إلا على
-   مضيف واحد يبرز.
+1. حلّل كل مضيف وقارن الإعدادات المخزنة عليها: فالإعداد الذي لا يوجد إلا على مضيف واحد
+   يبرز.
 2. افحص كل استثناء من استثناءات Defender مقابل الأدوات الموجودة على المضيف وفي سجلات Defender
    (يسجّل الحدث 5007 تغييرات التكوين).
 3. اربط أوقات المفاتيح بعمليات تسجيل الدخول وتثبيت الخدمات وإنشاء العمليات. وابحث عن أسطر أوامر
@@ -155,5 +155,5 @@ Defender.
 - [Microsoft: about_Logging_Windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows)
 - [MITRE ATT&CK T1562.001: Impair Defenses: Disable or Modify Tools](https://attack.mitre.org/techniques/T1562/001/)
 - [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)
-- [Microsoft: NTFS LastAccessTime behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
-- [Microsoft: Defender exclusion risks](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)
+- [Microsoft: سلوك LastAccessTime في NTFS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
+- [Microsoft: مخاطر استثناءات Defender](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)

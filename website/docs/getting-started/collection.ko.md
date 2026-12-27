@@ -36,27 +36,29 @@ Juntei는 Windows에서 이미 수집한 파일을 파싱합니다. 신뢰할 �
 
 ## 함께 수집해야 하는 파일 { #files-that-must-travel-together }
 
+아래 ESE 데이터베이스에 대해 Juntei는 기본적으로 메모리에서 트랜잭션 로그 재생을 시도합니다. 각 데이터베이스와 함께 해당 로그 전체와 체크포인트를 수집하세요. 로그를 재생할 수 없으면 Juntei는 그 이유를 표시하고 원본 데이터베이스를 그대로 읽습니다. 최신 변경 사항이 포함되었다고 판단하기 전에 재생 상태를 확인하세요.
+
 - 레지스트리 하이브는 인접한 `.LOG`, `.LOG1`, `.LOG2` 파일과 함께 수집하십시오. 하이브가 더티 상태이면
   Juntei는 레지스트리 명령어와 ShimCache에 대해 로그를 재생할 수 있습니다.
-- SRUM의 `SRUDB.dat`는 일관된 상태로 수집하십시오. Juntei는 현재 더티 상태의 ESE 데이터베이스를 보고하지만
-  `SRU*.log`를 재생하지는 않으므로, 해당 로그에만 존재하는 레코드는 사용할 수 없습니다.
+- SRUM의 `SRUDB.dat`는 옆에 있는 `SRU*.log` 트랜잭션 로그 및 `SRU.chk`와 함께 수집하십시오. 데이터베이스가
+  더티 상태이면 Juntei는 로그를 메모리에서 재생합니다. 로그가 없으면 로그에만 존재하는 레코드는 사용할 수 없습니다.
 - 가능하면 `$MFT`를 `$Extend/$J`와 함께 수집하십시오. USN 레코드는 전체 경로가 아니라 상위 파일 참조를
   저장하므로, MFT가 있으면 경로 해석이 향상됩니다.
 - `$LogFile`은 같은 볼륨의 `$MFT`와 최대한 가까운 시점에 수집하십시오. `$LogFile`은 빠르게 순환하므로, 나중에
   수집하면 이전의 재실행/실행 취소(redo/undo) 레코드를 완전히 잃을 수 있습니다.
 - 계정 및 Wi-Fi 프로필 이름을 해석하려면 SRUM을 일치하는 `SOFTWARE` 하이브와 함께 수집하십시오.
 - 사용자 액세스 로깅의 `Sum` 디렉터리 전체를 수집하십시오. `SystemIdentity.mdb`가 역할의 이름과 연도별
-  `{GUID}.mdb` 데이터베이스를 알려 줍니다. Juntei는 UAL의 `Svc*.log` 트랜잭션 로그도 재생하지 않습니다.
+  `{GUID}.mdb` 데이터베이스를 알려 줍니다. SRUM과 마찬가지로 Juntei는 더티 데이터베이스 옆에 있는 `Svc*.log` 트랜잭션 로그와 `Svc.chk`를 재생합니다.
 - 브라우저 데이터베이스는 옆에 있는 `-wal` 파일(`places.sqlite-wal`,
   `cookies.sqlite-wal`)과 함께 수집하십시오. 최신 변경 사항과, 삭제된 항목을 복구하는 데 쓰이는 이전 페이지
   버전은 브라우저가 체크포인트를 수행할 때까지만 그곳에 있습니다.
 - `ActivitiesCache.db`는 옆에 있는 `ActivitiesCache.db-wal` 파일과 함께 수집하십시오. 서비스는 최신 활동을
   `-wal` 파일에 보관하며, Windows 11에서는 데이터베이스 파일이 빈 페이지이고 모든 테이블이 그 파일에 있을 수 있습니다.
 - `WebCache` 폴더 전체를 수집하십시오. Windows는 사용자가 로그온해 있는 동안 `WebCacheV01.dat`를 열어 두며,
-  최신 변경 사항은 Juntei가 재생하지 않는 `V01*.log` 트랜잭션 로그에만 있습니다.
+  최신 변경 사항은 `V01*.log` 트랜잭션 로그에만 있으며, Juntei는 이 로그를 메모리에서 재생합니다.
 - Windows Search의 `Applications\Windows` 폴더 전체를 이미지나 볼륨 섀도 복사본에서 수집하거나, `WSearch` 서비스를
-  중지한 뒤 수집하십시오. 서비스가 실행되는 동안 `Windows.edb`는 열려 있으며, 최신 변경 사항은 Juntei가 재생하지 않는
-  `MSS*.log` 트랜잭션 로그에만 있습니다. Windows 11 22H2 이후에서는 `Windows.db`와 `Windows-gather.db`의 최신 변경
+  중지한 뒤 수집하십시오. 서비스가 실행되는 동안 `Windows.edb`는 열려 있으며, 최신 변경 사항은
+  `MSS*.log` 트랜잭션 로그에만 있으며, Juntei는 이 로그를 메모리에서 재생합니다. Windows 11 22H2 이후에서는 `Windows.db`와 `Windows-gather.db`의 최신 변경
   사항이 각각의 `-wal` 파일에 있으며, Juntei는 이 파일을 읽습니다. 이 파일들도 수집하십시오.
 - Outlook의 OST 및 PST 파일은 Outlook을 종료한 상태에서 수집하거나, 디스크 이미지 또는 볼륨 섀도 복사본에서
   수집하십시오. Outlook은 실행 중에 이 파일들을 열어 둡니다. 기본 폴더 밖에 있는 PST도 찾아보십시오. 사용자는
@@ -64,7 +66,7 @@ Juntei는 Windows에서 이미 수집한 파일을 파싱합니다. 신뢰할 �
 - Entries, ResourceData, Resources를 대응시킬 수 있도록 Defender `Quarantine` 트리 전체를 수집하십시오.
 - 도메인 컨트롤러의 NTDS 폴더 전체(`ntds.dit`, 모든 `edb*.log` 및 `edb.chk`)를 같은 시점에 수집하고,
   같은 도메인 컨트롤러에서 SYSVOL도 함께 수집하십시오. 데이터베이스의 최신 변경 사항은 로그에만 있을 수
-  있으며, Juntei는 로그를 검색하지만 재생하지는 않습니다.
+  있으며, Juntei는 이 로그를 메모리에서 재생합니다.
   [더티 데이터베이스](../commands/gpo-analysis.md#a-dirty-database)를 참조하십시오.
 
 ## 라이브 시스템에 관한 주의 사항 { #live-system-cautions }

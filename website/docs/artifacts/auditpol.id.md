@@ -36,14 +36,14 @@ host.
   pengaturan yang tidak diketahui membuat `Success` dan `Failure` kosong dan dikecualikan dari hitungan pengaturan yang diaudit.
   Tabel hitungan yang rusak tidak dapat mengubah word yang dicadangkan menjadi pengaturan audit lain.
   Hasil tangkapan dapat berisi slot tambahan di luar katalog nama/GUID. Pengaturan dan
-  `SubcategoryId` numeriknya dipertahankan dengan nama/GUID kosong; slot yang tidak terpetakan bukanlah
+  `SubcategoryID` numeriknya dipertahankan dengan nama/GUID kosong; slot yang tidak terpetakan bukanlah
   bukti kerusakan dengan sendirinya.
 
 
 - **Urutannya adalah milik Windows sendiri.** Di dalam sebuah kategori, pengaturan mengikuti urutan message ID
   subkategori, bukan GUID-nya. Special Logon (`%%12548`, indeks 4 dari Logon/Logoff)
   muncul sebelum IPsec Quick Mode. Alat yang membacanya dalam urutan GUID melaporkan default Windows 10
-  sebagai Special Logon "No Auditing" dan IPsec Quick Mode "Success". `SubcategoryId` adalah
+  sebagai Special Logon "No Auditing" dan IPsec Quick Mode "Success". `SubcategoryID` adalah
   ID yang sama dengan yang diberikan peristiwa 4719 (System audit policy was changed), sehingga keduanya dapat dicocokkan.
 - **Kebijakan yang berlaku, bukan sumbernya.** Group Policy dan kebijakan lokal menulis nilai yang sama.
   `audit.csv` milik Group Policy (di SYSVOL dan `C:\Windows\System32\GroupPolicy`) menunjukkan apa yang

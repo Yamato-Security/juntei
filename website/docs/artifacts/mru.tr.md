@@ -72,8 +72,8 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
   | jq 'select(.Value | test("powershell|cmd|mshta"; "i"))'
 ```
 
-Özet, liste başına girdileri ve tarihlendirilmiş son girdileri (yazılmış adresler ve her
-listenin en son girdisi) en yeniden eskiye doğru listeler.
+Özet, önce her listede kaç girdi olduğunu, ardından en son tarihli girdileri (yazılmış adresler ve her
+listenin en son girdisi) en yeniden eskiye doğru gösterir.
 
 ## Çıktı alanları { #output-fields }
 

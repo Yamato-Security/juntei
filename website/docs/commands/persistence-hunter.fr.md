@@ -131,7 +131,7 @@ l'identité d'une ruche ; une copie située dans le répertoire temporaire d'un
 Le lecteur système d'origine enregistré dans SOFTWARE est mis en correspondance avec le volume système capturé ; ainsi, monter
 un volume `C:` d'origine sous une autre lettre de lecteur de preuves n'entraîne pas la perte des métadonnées des charges utiles.
 
-`auto-parse` exécute également le hunter et enregistre `persistence/PersistenceHunter.csv` (ou `.json`/`.jsonl`)
+`auto-parse` exécute également le hunter et enregistre `Persistence/PersistenceHunter.csv` (ou `.json`/`.jsonl`)
 dans le répertoire de chaque ordinateur, avec `PersistenceHunter-logs.txt` à côté. Ses résultats alimentent aussi
 la chronologie SIEM facultative `-j <FILE>`. L'analyse automatique utilise `--min-severity info` afin de conserver
 l'inventaire complet de la configuration, y compris les entrées correspondant à des règles d'autorisation.

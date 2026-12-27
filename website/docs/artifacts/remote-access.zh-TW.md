@@ -45,7 +45,7 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##server#share
 ## 分析注意事項 { #analyst-cautions }
 
 - **機碼時間是清單的時間。** `Default`、`SshHostKeys` 與 `Map Network Drive MRU` 保存的是清單，
-  其機碼的最後寫入時間是清單最後一次變更的時間。該時間屬於第一個項目（`MruPosition` 0）。
+  其機碼的最後寫入時間是清單最後一次變更的時間。該時間屬於第一個項目（`MRU-Position` 0）。
   對其他項目而言，它只是一個上限。`Servers\<host>`、工作階段、`Network\<letter>` 或共用資料夾
   機碼則有其自己的時間。
 - **已儲存不代表已使用。** PuTTY 或 WinSCP 工作階段可以在從未連線的情況下被儲存。PuTTY 會在

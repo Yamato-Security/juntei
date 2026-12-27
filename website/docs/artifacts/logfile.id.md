@@ -46,8 +46,8 @@ bukti bahwa hal tersebut tidak pernah terjadi.
 - LSN (log sequence number) mengurutkan catatan **di dalam log satu volume**. LSN bukan waktu jam
   dan tidak boleh dibandingkan antar-host atau antar-volume. Catatan dari putaran circular buffer yang lebih lama
   dapat bertahan berdampingan dengan aktivitas yang lebih baru.
-- Slot tabel transaksi digunakan ulang. Kelompokkan berdasarkan `TransactionFirstLsn`, `TransactionId`, identitas
-  klien, dan sumber, alih-alih hanya `TransactionId`. Rantai dapat menunjuk ke luar data yang tersimpan.
+- Slot tabel transaksi digunakan ulang. Kelompokkan berdasarkan `TransactionFirstLSN`, `TransactionID`, identitas
+  klien, dan sumber, alih-alih hanya `TransactionID`. Rantai dapat menunjuk ke luar data yang tersimpan.
 - Referensi berkas berisi nomor entri **dan nomor urut (sequence number)**. Jika tidak, penggunaan ulang entri MFT dapat
   membuat berkas yang tidak berkaitan tampak seperti berkas yang sama.
 - Path yang disediakan oleh `$MFT` mendeskripsikan **status MFT yang dikumpulkan**, bukan path historis yang
@@ -100,7 +100,7 @@ Satu log utuh beserta catatan hasil uraiannya disimpan di memori pada satu waktu
 memori dan pekerjaan. `--raw-data` dapat sangat memperbesar ukuran keluaran. Di `auto-parse`, gunakan `-T` untuk
 membatasi proses parser yang berjalan bersamaan pada mesin dengan memori terbatas.
 
-Jika MFT yang berdampingan tidak dapat dibaca, Juntei memberikan peringatan dan mengekspor log tanpa path; `MftSource`
+Jika MFT yang berdampingan tidak dapat dibaca, Juntei memberikan peringatan dan mengekspor log tanpa path; `MFT-Source`
 kemudian tetap null. Kegagalan pengayaan ini tidak membuang bukti primer yang dapat dibaca.
 Kecocokan MFT yang tidak ada atau ambigu juga menghasilkan peringatan dan hitungan `Logs without a matching MFT`
 di ringkasan; keduanya tidak dihitung sebagai kegagalan penguraian.
@@ -181,7 +181,7 @@ Setiap objek nama berkas mencakup referensi berkas dan induk (`Raw`, `EntryNumbe
 `Size`, `AllocatedSize`, `Attr`, dan `ReparseValue`. `NameEscaped` mengidentifikasi UTF-16 tidak valid
 yang direpresentasikan dengan escape. Nilai reparse dapat berupa reparse tag atau ukuran extended attribute.
 
-Objek timestamp mempertahankan `Utc` sekaligus bilangan bulat `Filetime`; nilai sentinel atau tidak valid dapat
+Objek timestamp mempertahankan `UTC` sekaligus bilangan bulat `Filetime`; nilai sentinel atau tidak valid dapat
 memiliki representasi UTC null sambil tetap mempertahankan bilangan bulat aslinya. `RedoTimes` dan `UndoTimes`
 berisi `Created`, `Modified`, `Changed`, dan `Accessed`; nilai anggota yang tidak ada adalah null.
 
@@ -208,7 +208,7 @@ Sebagai contoh, temukan semua catatan yang membawa nama berkas terenkripsi di sa
 ```bash
 jq 'select(any(.RedoFileNames[]?, .UndoFileNames[]?;
   .Name | endswith(".encrypted"))) |
-  {Lsn, TransactionId, TransactionFirstLsn, RedoOperation, UndoOperation,
+  {LSN, TransactionID, TransactionFirstLSN, RedoOperation, UndoOperation,
    RedoFileNames, UndoFileNames}' logfile.jsonl
 ```
 

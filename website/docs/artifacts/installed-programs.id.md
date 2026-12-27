@@ -42,8 +42,7 @@ Kumpulkan `SOFTWARE`, setiap `NTUSER.DAT`, beserta log transaksinya. `SYSTEM` me
   waktu lokal; sebagian installer tidak menuliskannya, dan sebagian lain menulis format berbeda (disimpan apa adanya di
   `InstallDateRaw`). Pembaruan dapat menulis ulang entri tanpa mengubah tanggal, atau mengubah tanggal
   tanpa banyak perubahan pada program: bandingkan `InstallDate` dengan `KeyLastWrittenUTC`.
-- **Perangkat lunak yang telah di-uninstall.** Program yang dihapus secara bersih kehilangan kuncinya. Gunakan `parse-registry read
-  --recover-deleted` untuk kunci `Uninstall` yang terhapus, serta Amcache, Prefetch, dan `$MFT` untuk jejak
+- **Perangkat lunak yang telah di-uninstall.** Program yang dihapus secara bersih kehilangan kuncinya. Gunakan `parse-registry read --recover-deleted` untuk kunci `Uninstall` yang terhapus, serta Amcache, Prefetch, dan `$MFT` untuk jejak
   yang tertinggal.
 - **Registrasi per pengguna.** Entri `NTUSER.DAT` mengidentifikasi perangkat lunak yang terdaftar untuk suatu profil.
   Cakupan tersebut tidak menetapkan siapa yang menjalankan installer atau apakah hak administrator digunakan.
@@ -58,7 +57,7 @@ Kumpulkan `SOFTWARE`, setiap `NTUSER.DAT`, beserta log transaksinya. `SYSTEM` me
 - **Penerbit.** Ini adalah metadata registry yang diberikan oleh installer, bukan informasi
   tanda tangan yang telah diverifikasi.
 - **Arsitektur.** `Wow6432Node` menyimpan program 32-bit pada Windows 64-bit (`Architecture` `x86`,
-  `Wow64` `True`); entri lain menggunakan arsitektur sistem itu sendiri (kosong). Arsitektur
+  `WOW64` `True`); entri lain menggunakan arsitektur sistem itu sendiri (kosong). Arsitektur
   paket adalah arsitekturnya sendiri (`x64`, `neutral`, …).
 - **WSL.** `Version` adalah versi WSL dari `Flags` distribusi (`0x8`: berjalan di
   mesin virtual WSL 2). Nilai `Version` milik distribusi itu sendiri (di `Details`) adalah versi sistem berkasnya,

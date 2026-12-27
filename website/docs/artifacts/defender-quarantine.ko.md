@@ -149,7 +149,7 @@ Entry 1: ALLOW (type 0x00)
 
 ## 조사 전략 { #investigation-strategy }
 
-1. `ThreatName`, `Path`, `QuarantineTime`, `EntryId` 및 해시에서 시작하십시오.
+1. `ThreatName`, `Path`, `QuarantineTime`, `EntryID` 및 해시에서 시작하십시오.
 2. `Problems`를 검증하고 기록된 크기를 복구된 콘텐츠와 비교하십시오.
 3. SHA-256을 기준으로 다른 호스트, EDR, 샌드박스 및 위협 인텔리전스 데이터로 피벗하십시오.
 4. 원래 경로/시간을 `$MFT`, USN 저널, Prefetch, Amcache 및 이벤트 로그와 상관 분석하십시오.

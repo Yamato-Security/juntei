@@ -1,21 +1,16 @@
 # ESE कमांड { #ese-commands }
 
-`parse-ese` Extensible Storage Engine databases को संभालता है। SRUM का `SRUDB.dat` एक ESE database है;
-वैकल्पिक SOFTWARE hive account और Wi-Fi के नामों से जानकारी को समृद्ध करता है। Windows Server के
-User Access Logging databases (`Current.mdb`, `{GUID}.mdb` और `SystemIdentity.mdb`) भी ESE databases हैं, और
-`WebCacheV01.dat` भी, जिसमें Internet Explorer और legacy Edge अपना history, downloads, cookies और cache रखते हैं,
-`Windows.edb` भी, जो Windows 11 21H2 तक का Windows Search index है (22H2 और बाद का SQLite index
-[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) पढ़ता है), और `qmgr.db` भी, जो
-Windows 10 और बाद के versions में Background Intelligent Transfer Service (BITS) की job queue है।
-किसी domain controller का Active Directory database, `ntds.dit`, भी एक ESE database है।
-Active Directory Certificate Services की certification authority का database, `Windows\System32\CertLog`
-में `<CA name>.edb`, भी ESE database है।
+`parse-ese` से Extensible Storage Engine डेटाबेस पढ़े जा सकते हैं।
 
-चल रहे system से copy किया गया database आमतौर पर dirty होता है: उसके सबसे नए बदलाव अब भी केवल उसके
-transaction logs में होते हैं। हर `parse-ese` command default रूप से dirty database के पास मौजूद logs को
-मेमोरी में replay करता है, किसी भी file को बदले बिना, और बताता है कि उसने क्या replay किया;
-`--no-log-replay` database को जैसा है वैसा पढ़ता है। [`ese-recover`](ese-recover.md) recover की गई copy
-लिखता है। [ESE लॉग रीप्ले](ese-recover.md) देखें।
+- SRUM संसाधनों के उपयोग का रिकॉर्ड `SRUDB.dat` में रखता है। वैकल्पिक SOFTWARE हाइव से खातों और Wi-Fi नेटवर्क के नाम मिलते हैं।
+- Windows Server उपयोगकर्ता ऐक्सेस लॉग को `Current.mdb`, `{GUID}.mdb` और `SystemIdentity.mdb` में रखता है।
+- Internet Explorer और पुराने Edge में ब्राउज़िंग इतिहास, डाउनलोड, कुकी और कैश की प्रविष्टियाँ `WebCacheV01.dat` में रहती हैं।
+- Windows 11 21H2 तक Windows Search में `Windows.edb` का उपयोग होता था। 22H2 और उसके बाद के संस्करणों के SQLite इंडेक्स के लिए [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) का उपयोग करें।
+- Windows 10 और उसके बाद के संस्करणों में Background Intelligent Transfer Service (BITS) की जॉब कतार `qmgr.db` में रहती है।
+- डोमेन कंट्रोलर Active Directory के खातों और समूहों को `ntds.dit` में रखते हैं।
+- Active Directory Certificate Services की प्रमाणन प्राधिकारी आम तौर पर `<CA name>.edb` को `Windows\System32\CertLog` में रखती है।
+
+चलते हुए सिस्टम से कॉपी किए गए डेटाबेस के हाल के बदलाव सिर्फ़ ट्रांज़ैक्शन लॉग में हो सकते हैं। हर `parse-ese` कमांड डिफ़ॉल्ट रूप से लॉग को मेमोरी में रीप्ले करने की कोशिश करता है। अगर रीप्ले संभव नहीं है, तो Juntei इसका कारण बताता है और डेटाबेस को उसी स्थिति में पढ़ता है जिसमें उसे एकत्र किया गया था। स्रोत फ़ाइलें नहीं बदलती हैं। रीप्ले छोड़ने के लिए `--no-log-replay` का और रिकवर की गई कॉपी लिखने के लिए [`ese-recover`](ese-recover.md) का उपयोग करें। [ESE लॉग रीप्ले](ese-recover.md) देखें।
 
 ```text
 Version: 1.5.1 (Christmas Release)

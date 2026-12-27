@@ -66,7 +66,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## Eingaben { #inputs }
 
-- `-f` liest eine einzelne `ntds.dit` und sucht die zugehörigen Transaktionsprotokolle und den Prüfpunkt.
+- `-f` liest eine einzelne `ntds.dit` und sucht die zugehörigen Transaktionsprotokolle und den Checkpoint.
 - `-d` liest jede `ntds.dit` unterhalb des Verzeichnisses (bei mehreren Datenbanken ein Unterordner der Ausgabe pro
   Datenbank), die GPO-Ordner von SYSVOL (`Policies\{GUID}`, auch unter `SYSVOL_DFSR`) und jeden gesicherten
   Computer; alles wird so gefunden, wie `auto-parse` es findet.

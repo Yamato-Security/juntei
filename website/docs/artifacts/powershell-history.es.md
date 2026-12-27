@@ -36,7 +36,7 @@ CSV es el formato de archivo predeterminado. Con `-t csv`, `-t json` o `-t jsonl
 ## Codificación y tratamiento de líneas { #encoding-and-line-handling }
 
 - Una marca de orden de bytes UTF-8, UTF-16LE o UTF-16BE determina la codificación y se elimina al principio del archivo. Sin BOM, la entrada siempre se trata como UTF-8. No se intenta adivinar UTF-16 sin BOM; los caracteres NUL se conservan y se señalan como posibles daños de codificación.
-- Las secuencias UTF-8 no válidas y los sustitutos UTF-16 sin pareja se convierten en U+FFFD, y el daño se indica en `Problems`. También se notifican un byte UTF-16 sobrante al final y los errores de lectura; las líneas legibles se conservan. Revise `Problems` y el registro del parser antes de confiar en la integridad del resultado.
+- Las secuencias UTF-8 no válidas y los sustitutos UTF-16 sin pareja se convierten en U+FFFD, y el daño se indica en `Problems`. También se notifican un byte UTF-16 sobrante al final y los errores de lectura; las líneas legibles se conservan. Revise `Problems` y el registro del analizador antes de dar por completo el resultado.
 - Los archivos se procesan en flujo. Se conserva un máximo de 1,048,576 bytes de entrada por línea física, sin contar el BOM ni el delimitador LF (un CR antes de LF sí cuenta). Las líneas más largas se truncan en un límite de carácter completo, se consumen los bytes restantes y `Problems` indica cuántos bytes se omitieron. El límite se aplica a los bytes de entrada codificados, no al número de caracteres.
 - Se eliminan los finales de línea LF y CRLF, así como un CR final de una línea sin terminar. Se conservan los demás espacios y tabuladores. Las líneas vacías no generan registros, pero cuentan para los números de línea y terminan una cadena de continuación; las líneas que solo contienen espacios en blanco siguen siendo registros. Los errores de lectura pueden producir una fila de diagnóstico vacía que marca dónde se detuvo la lectura.
 - Las líneas permanecen separadas, conservando los acentos graves y la sangría. `EntryStartLine` apunta a la primera línea de una cadena consecutiva cuyas líneas anteriores terminan en acento grave. No se interpreta sintaxis del shell ni se reconstruyen comandos. El truncamiento puede afectar a la atribución de continuaciones; revise `Problems` antes de agrupar esas filas.
@@ -51,7 +51,7 @@ CSV es el formato de archivo predeterminado. Con `-t csv`, `-t json` o `-t jsonl
 | `LineNumber` | Número de línea física desde 1, incluidas las líneas vacías omitidas. |
 | `EntryStartLine` | Línea física inicial de la cadena de continuación, o el número de esta misma línea. |
 | `Command` | Línea física decodificada sin su final de línea, sujeta al límite documentado. |
-| `FileLastWriteTime` | Fecha de modificación del archivo de origen, repetida en cada fila. **Metadatos del archivo, nunca la hora de ejecución del comando.** El análisis de imágenes usa los metadatos originales, no la hora de staging. |
+| `FileLastWriteTime` | Fecha de modificación del archivo de origen, repetida en cada fila. **Metadatos del archivo, nunca la hora de ejecución del comando.** Al analizar imágenes se usan los metadatos originales, no la hora de la copia de preparación. |
 | `FileSize` | Tamaño del archivo de origen en bytes. |
 | `Encoding` | `UTF-8`, `UTF-8-BOM`, `UTF-16LE` o `UTF-16BE`. |
 | `Problems` | Diagnósticos de daños y truncamiento de líneas; separados por punto y coma en CSV y como matriz en JSON/JSONL. Los diagnósticos del archivo también aparecen en el registro. |

@@ -114,7 +114,7 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
    розташуваннях, а також файли з назвами, що нагадують облікові дані або експорти.
 3. Використовуйте `LastVisitedPidlMRU`, щоб пов'язати програму з папкою, яку вона використовувала востаннє, а `CIDSizeMRU` і
    `FirstFolder` — для програм, які взагалі використовували діалоги.
-4. Зіставляйте шляхи та `MftEntry` з `$MFT`, журналом USN, файлами LNK, Jump Lists,
+4. Зіставляйте шляхи та `MFT-Entry` з `$MFT`, журналом USN, файлами LNK, Jump Lists,
    ShellBags і RecentDocs.
 
 ## Додаткові відомості { #further-details }

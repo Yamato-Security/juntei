@@ -32,7 +32,7 @@ más antigua de un archivo de caché puede contener teselas que el archivo actua
 ## Precauciones para el analista { #analyst-cautions }
 
 - Las teselas no tienen horas, y la caché no nombra los equipos de los que proceden. Relaciónelas con conexiones RDP
-  mediante otras evidencias: las claves de registro `Terminal Server Client` del cliente
+  mediante otras evidencias: las claves del Registro `Terminal Server Client` del cliente
   (`parse-registry remote-access`), `Default.rdp` y otros archivos `.rdp`, las Jump Lists de `mstsc.exe`, las horas
   de los archivos de caché en `$MFT` y los eventos de inicio de sesión de los equipos remotos.
 - Un archivo de caché mezcla teselas de muchas sesiones y de varios equipos remotos. El cliente sustituye las teselas
@@ -134,7 +134,7 @@ tienen horas, por lo que [`super-timeline`](../commands/super-timeline.md) no ge
 1. Abra los collages y busque texto: nombres de equipos y de usuarios, rutas de archivo, comandos, ventanas de consola,
    barras de direcciones de navegadores y cuadros de diálogo.
 2. Reconstruya las pantallas con RdpCacheStitcher a partir de una carpeta de teselas guardadas con `--extract`.
-3. Averigüe a qué equipos se conectó el usuario a partir del registro del cliente (`parse-registry remote-access`), los
+3. Averigüe a qué equipos se conectó el usuario a partir del Registro del cliente (`parse-registry remote-access`), los
    archivos `.rdp` y las Jump Lists de `mstsc.exe`. En esos equipos, busque los inicios de sesión RDP correspondientes y
    las entradas del registro de acceso de usuarios.
 4. Use las horas de `$MFT` de los archivos de caché, y las de sus copias en instantáneas de volumen, para acotar cuándo

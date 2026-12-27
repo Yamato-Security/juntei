@@ -100,7 +100,7 @@ Juntei는 색인된 항목마다 레코드를 하나씩 기록하며, 속성 저
 | `Store` | `System_Search_Store`: `file`, `mapi`(Outlook), `iehistory`, `csc`(오프라인 파일) 또는 `winrt`(Windows 앱)입니다. |
 | `IsFolder`, `IsDeleted` | 저장된 그대로의 `System_IsFolder`와 `System_IsDeleted`입니다. |
 | `DeletedCount` | 수집기 행의 삭제 카운터입니다. |
-| `Size` | 바이트 단위의 `System_Size`입니다. 자리 표시자가 들어 있는 폴더에서는 비어 있습니다. |
+| `Size` | 바이트 단위의 `System_Size`입니다. 폴더에서는 비어 있습니다(폴더에는 자리 표시자 값이 들어 있습니다). |
 | `FileAttributes` | 숫자로 된 `System_FileAttributes`입니다(16 디렉터리, 32 보관, 2 숨김, …). |
 | `FileOwner` | 인덱서가 읽은 시점의 `System_FileOwner`(`DOMAIN\user`)입니다. |
 | `DateCreated`, `DateModified`, `DateAccessed` | 인덱서가 복사한 시점의 파일 시간(UTC)입니다. |

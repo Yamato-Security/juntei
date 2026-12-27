@@ -42,8 +42,7 @@ C:\Users\<user>\NTUSER.DAT
   有些安裝程式不會寫入，有些則以其他格式寫入（依原樣保留在
   `InstallDateRaw` 中）。更新可能重寫該項目卻不變更日期，也可能變更日期
   而程式本身沒什麼改變：請比較 `InstallDate` 與 `KeyLastWrittenUTC`。
-- **已解除安裝的軟體。**被乾淨移除的程式會失去其機碼。請使用 `parse-registry read
-  --recover-deleted` 找出已刪除的 `Uninstall` 機碼，並使用 Amcache、Prefetch 與 `$MFT` 找出
+- **已解除安裝的軟體。**被乾淨移除的程式會失去其機碼。請使用 `parse-registry read --recover-deleted` 找出已刪除的 `Uninstall` 機碼，並使用 Amcache、Prefetch 與 `$MFT` 找出
   殘留的痕跡。
 - **個別使用者的註冊。**`NTUSER.DAT` 項目識別的是為某個設定檔註冊的軟體。
   此範圍並不能確定是誰執行了安裝程式，也不能確定是否使用了系統管理員權限。
@@ -58,7 +57,7 @@ C:\Users\<user>\NTUSER.DAT
 - **發行者。**這是由安裝程式提供的登錄中繼資料，並非經過驗證的簽章
   資訊。
 - **架構。**`Wow6432Node` 保存的是 64 位元 Windows 上的 32 位元程式（`Architecture` 為 `x86`、
-  `Wow64` 為 `True`）；其他項目則屬於系統本身的架構（空白）。套件的
+  `WOW64` 為 `True`）；其他項目則屬於系統本身的架構（空白）。套件的
   架構則是其本身的架構（`x64`、`neutral`……）。
 - **WSL。**`Version` 是取自發行版 `Flags` 的 WSL 版本（`0x8`：在 WSL 2 的
   虛擬機器中執行）。發行版本身的 `Version` 值（位於 `Details` 中）是其檔案系統的

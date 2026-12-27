@@ -45,7 +45,7 @@ volume ၏ `$MFT` နှင့် `$Extend\$UsnJrnl:$J` ကို အချိ�
 - LSN (log sequence number) များသည် record များကို **volume တစ်ခု၏ log အတွင်း** အစီအစဉ်ချသည်။ ၎င်းတို့သည် နာရီအချိန်များ
   မဟုတ်ဘဲ host များ သို့မဟုတ် volume များကြား နှိုင်းယှဉ်ခြင်း မပြုရပါ။ ယခင် circular-buffer အပတ်များမှ record များသည်
   လှုပ်ရှားမှုအသစ်များနှင့်အတူ ကျန်ရှိနေနိုင်သည်။
-- Transaction-table slot ကို ပြန်လည်အသုံးပြုသည်။ `TransactionId` တစ်ခုတည်းဖြင့်မဟုတ်ဘဲ `TransactionFirstLsn`၊ `TransactionId`၊
+- Transaction-table slot ကို ပြန်လည်အသုံးပြုသည်။ `TransactionID` တစ်ခုတည်းဖြင့်မဟုတ်ဘဲ `TransactionFirstLSN`၊ `TransactionID`၊
   client identity နှင့် source ဖြင့် အုပ်စုဖွဲ့ပါ။ ကွင်းဆက်များသည် ထိန်းသိမ်းထားသော ဒေတာ၏ ပြင်ပသို့ ညွှန်နိုင်သည်။
 - ဖိုင် reference များတွင် entry number **နှင့် sequence number** ပါဝင်သည်။ မဟုတ်ပါက MFT entry ပြန်လည်အသုံးပြုခြင်းက
   မသက်ဆိုင်သော ဖိုင်များကို တူညီသော ဖိုင်ဖြစ်သည်ဟု ထင်ရစေနိုင်သည်။
@@ -100,7 +100,7 @@ Log တစ်ခုလုံးနှင့် ၎င်း၏ ခွဲခြ�
 ဖြေရှင်းခြင်းက memory နှင့် အလုပ်ကို တိုးစေသည်။ `--raw-data` သည် ထုတ်ယူမှု အရွယ်အစားကို အလွန် တိုးစေနိုင်သည်။ `auto-parse`
 တွင် memory ကန့်သတ်ထားသော စက်ပေါ်၌ တစ်ပြိုင်နက် run သော parser process များကို ကန့်သတ်ရန် `-T` ကို အသုံးပြုပါ။
 
-ဘေးချင်းကပ် MFT ကို ဖတ်၍ မရပါက Juntei သည် သတိပေးပြီး log ကို path များမပါဘဲ export လုပ်သည်။ ထိုအခါ `MftSource`
+ဘေးချင်းကပ် MFT ကို ဖတ်၍ မရပါက Juntei သည် သတိပေးပြီး log ကို path များမပါဘဲ export လုပ်သည်။ ထိုအခါ `MFT-Source`
 သည် null အဖြစ် ကျန်ရှိသည်။ ဤ enrichment မအောင်မြင်မှုသည် ဖတ်ရှုနိုင်သော အဓိက အထောက်အထားကို စွန့်ပစ်ခြင်း မပြုပါ။
 ပျောက်နေသော သို့မဟုတ် မရှင်းလင်းသော MFT တွဲဖက်မှုများသည်လည်း သတိပေးချက်နှင့် အနှစ်ချုပ်တွင် `Logs without a matching MFT`
 အရေအတွက်ကို ထုတ်ပေးသည်။ ၎င်းတို့ကို parse မအောင်မြင်မှုများအဖြစ် မရေတွက်ပါ။
@@ -181,7 +181,7 @@ Decode လုပ်ထားသော `$DATA` attribute များသည် �
 `Size`၊ `AllocatedSize`၊ `Attr` နှင့် `ReparseValue` ပါဝင်သည်။ `NameEscaped` သည် escape များဖြင့် ဖော်ပြထားသော
 မမှန်ကန်သည့် UTF-16 ကို ခွဲခြားသတ်မှတ်သည်။ Reparse value သည် reparse tag သို့မဟုတ် extended-attribute အရွယ်အစား ဖြစ်နိုင်သည်။
 
-Timestamp object များသည် `Utc` နှင့် integer `Filetime` နှစ်ခုစလုံးကို ထိန်းသိမ်းထားသည်။ Sentinel သို့မဟုတ် မမှန်ကန်သော value
+Timestamp object များသည် `UTC` နှင့် integer `Filetime` နှစ်ခုစလုံးကို ထိန်းသိမ်းထားသည်။ Sentinel သို့မဟုတ် မမှန်ကန်သော value
 တစ်ခုတွင် null UTC ဖော်ပြချက် ရှိနိုင်ပြီး ၎င်း၏ မူလ integer ကိုမူ ထိန်းသိမ်းထားသည်။ `RedoTimes` နှင့် `UndoTimes`
 တွင် `Created`၊ `Modified`၊ `Changed` နှင့် `Accessed` ပါဝင်သည်။ ပျောက်နေသော member များ၏ value များသည် null ဖြစ်သည်။
 
@@ -208,7 +208,7 @@ attribute များနှင့် reparse value ကို ထိန်းသ
 ```bash
 jq 'select(any(.RedoFileNames[]?, .UndoFileNames[]?;
   .Name | endswith(".encrypted"))) |
-  {Lsn, TransactionId, TransactionFirstLsn, RedoOperation, UndoOperation,
+  {LSN, TransactionID, TransactionFirstLSN, RedoOperation, UndoOperation,
    RedoFileNames, UndoFileNames}' logfile.jsonl
 ```
 

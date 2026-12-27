@@ -45,7 +45,7 @@ Profil sowie den `SOFTWARE`-Hive des Systems, der die SID des Benutzers einer `N
 - **Die Zeit des letzten Schreibzugriffs auf einen Schlüssel** ändert sich, wenn sein `MRUListEx` neu geschrieben wird, also wenn eines seiner
   Items geöffnet und nach vorn verschoben wird. Daher ist die Zeit des Schlüssels, in dem der Wert eines Items steht
   (`ParentKeyLastWrittenUTC`), der Zeitpunkt der letzten Öffnung des Items **nur dann, wenn es das jüngste
-  Item in diesem Schlüssel ist** (`IsMostRecentInParent` true, `MruPosition` 0). Für die anderen Items ist es ein
+  Item in diesem Schlüssel ist** (`IsMostRecentInParent` true, `MRU-Position` 0). Für die anderen Items ist es ein
   späterer Zeitpunkt, zu dem ein Geschwister-Item geöffnet wurde.
 - Der eigene Schlüssel eines Items (`KeyLastWrittenUTC`) datiert auf dieselbe Weise die Öffnung seines jüngsten untergeordneten Items.
 
@@ -54,14 +54,14 @@ Profil sowie den `SOFTWARE`-Hive des Systems, der die SID des Benutzers einer `N
 - **Fehlen beweist wenig.** Der Explorer schreibt ShellBags, wenn die Ansicht eines Ordners gespeichert wird; ein Ordner,
   der nur kurz angezeigt oder auf andere Weise geöffnet wurde (Befehlszeile, Skript, Programm), hat möglicherweise keine.
   Ein Benutzer kann die Schlüssel löschen.
-- **Eine NTFS-Referenz ist die des Ordners** (`MftEntry`, `MftSequence`) zum Zeitpunkt, als das Item geschrieben wurde.
+- **Eine NTFS-Referenz ist die des Ordners** (`MFT-Entry`, `MFT-Sequence`) zum Zeitpunkt, als das Item geschrieben wurde.
   Schlagen Sie sie in der `$MFT` nach, um zu sehen, ob derselbe Ordner noch existiert oder eine andere Datei den
   Eintrag wiederverwendet hat.
 - **Wechsellaufwerke** werden nach ihrem Laufwerksbuchstaben benannt. Es ist der Buchstabe, den das Laufwerk damals hatte;
   ordnen Sie ihn mit dem Verlauf von USB- und eingebundenen Geräten dem Gerät zu.
 - **Namen stammen aus dem Item.** Ein später umbenannter Ordner behält hier seinen alten Namen. Stamm- und bekannte
   Ordner werden so benannt, wie forensische Tools sie üblicherweise benennen (`This PC`, `Quick Access`, `Downloads`);
-  `Guid` liefert ihre Kennung.
+  `GUID` liefert ihre Kennung.
 - **Suchergebnisse, Bibliotheken und Seiten der Systemsteuerung** sind Ansichten, keine Ordner auf dem Datenträger
   (`property_view`, `control_panel_item`, `control_panel_category`).
 - **Ein Item, das kein Parser kennt**, behält seine Bytes in `DataRaw`, mit `ItemType` `unknown` und seinem
@@ -121,7 +121,7 @@ zusammen mit ihren Benutzern.
 
 ## Untersuchungsstrategie { #investigation-strategy }
 
-1. Listen Sie Wechsellaufwerke (`volume` mit der `Guid` für Removable Drives), Netzwerkorte, FTP-
+1. Listen Sie Wechsellaufwerke (`volume` mit der `GUID` für Removable Drives), Netzwerkorte, FTP-
    Ordner und tragbare Geräte sowie die Ordner darunter auf.
 2. Suchen Sie nach relevanten Ordnern: für Benutzer beschreibbare Staging-Orte (`Temp`, `ProgramData`, `Public`),
    Tool- und Archivordner, Profile anderer Benutzer und nicht mehr existierende Ordner (prüfen Sie die
@@ -135,4 +135,4 @@ zusammen mit ihren Benutzern.
 - [libyal libfwsi: Windows-Shell-Item-Format](https://github.com/libyal/libfwsi/blob/main/documentation/Windows%20Shell%20Item%20format.asciidoc)
 - [libyal winreg-kb: Most recently used (BagMRU)](https://winreg-kb.readthedocs.io/en/latest/sources/explorer-keys/Most-recently-used.html)
 
-Die SID-Ermittlung aus `ProfileList` erfordert genau eine eindeutige, syntaktisch gültige SID. Mehrdeutige Zuordnungen von Profilordnern und Sicherungsschlüssel wie `S-1-...bak` lassen `UserSid` unbekannt.
+Die SID-Ermittlung aus `ProfileList` erfordert genau eine eindeutige, syntaktisch gültige SID. Mehrdeutige Zuordnungen von Profilordnern und Sicherungsschlüssel wie `S-1-...bak` lassen `UserSID` unbekannt.

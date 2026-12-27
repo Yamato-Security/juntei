@@ -1,6 +1,6 @@
 # Amcache { #amcache }
 
-Juntei 保留鑑識成品記錄、中繼資料及剖析診斷資訊。各剖析器的偵測規則由 Juntei Pro 評估。Persistence Hunter 的現有檢查與原則設定檔仍可使用。
+Juntei 會保留跡證記錄、中繼資料及剖析診斷資訊。各剖析器的偵測規則由 Juntei Pro 評估。Persistence Hunter 的現有檢查與原則設定檔仍可使用。
 
 ## 什麼是 Amcache { #what-amcache-is }
 
@@ -21,7 +21,7 @@ Windows 版本則使用舊式的 `Root\File` 配置。
 C:\Windows\AppCompat\Programs\Amcache.hve
 ```
 
-請收集受影響系統的登錄區，以及相鄰的 `Amcache.hve.LOG`、`.LOG1` 和 `.LOG2`。若登錄區處於未同步的 dirty 狀態，`parse-registry amcache` 會先在記憶體中自動重播可用的交易記錄，再進行剖析，且不會修改證據。復原詳細資訊會記錄於剖析器日誌或終端機；若將記錄串流至標準輸出，診斷訊息會送至標準錯誤輸出。交易記錄缺失或無法使用時，資料可能不完整，或無法讀取不一致的登錄區。
+請收集受影響系統的登錄區，以及相鄰的 `Amcache.hve.LOG`、`.LOG1` 和 `.LOG2`。若登錄區處於未同步的 dirty 狀態，`parse-registry amcache` 會先在記憶體中自動重播可用的交易記錄，再進行剖析，且不會修改證據。復原詳細資訊會記錄於剖析器記錄檔或終端機輸出；若將記錄串流至標準輸出，診斷訊息會送至標準錯誤輸出。交易記錄缺失或無法使用時，記錄可能不完整，或使不一致的登錄區無法讀取。
 
 ## 分析注意事項 { #analyst-cautions }
 
@@ -65,11 +65,11 @@ juntei parse-registry amcache -f Amcache.hve -t jsonl \
   | jq 'select(.RecordType == "file" and .SHA1 == "0123456789abcdef0123456789abcdef01234567")'
 ```
 
-`auto-parse`: `FileExistence/Registry-Amcache-Summary.csv`, `FileExistence/Registry-Amcache-Files.csv`, `FileExistence/Registry-Amcache-Devices.csv`; `Registry-Amcache-logs.txt`.
+`auto-parse`：`FileExistence/Registry-Amcache-Summary.csv`、`FileExistence/Registry-Amcache-Files.csv`、`FileExistence/Registry-Amcache-Devices.csv`；`Registry-Amcache-logs.txt`。
 
-JSONL `RecordType`: `summary`, `file`, `device`.
+JSONL `RecordType`：`summary`、`file`、`device`。
 
-`-Source1`, `-Source2`, …; `manifest.json` → `OutputFiles`.
+`-Source1`、`-Source2`、…；`manifest.json` → `OutputFiles`。
 
 ## 檔案輸出欄位 { #file-output-fields }
 

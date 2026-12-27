@@ -72,8 +72,8 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
   | jq 'select(.Value | test("powershell|cmd|mshta"; "i"))'
 ```
 
-요약에는 목록별 항목과 시간이 확인되는 항목(입력한 주소 및 각 목록의 가장 최근 항목)이 최신순으로
-표시됩니다.
+요약에는 먼저 각 목록의 항목 수가 표시되고, 이어서 날짜가 가장 최근인 항목(입력한 주소 및 각 목록의
+가장 최근 항목)이 최신순으로 표시됩니다.
 
 ## 출력 필드 { #output-fields }
 

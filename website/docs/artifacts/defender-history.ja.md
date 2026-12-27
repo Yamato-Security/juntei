@@ -104,7 +104,7 @@ JSON と JSONL は、同じフィールドを型付きの値で保持します�
 1. `ThreatName`、`Path`、`SHA256`、`InitialDetectionTime`、`ThreatStatus` から始めます。
 2. 脅威が削除されたと結論付ける前に、`ThreatStatusErrorCode` と `Problems` を確認します。
 3. `QuarantineID` を隔離の `EntryID` と結合し、隔離されたバイトを復元します。
-4. ハッシュとパスを `$MFT`、USN ジャーナル、Prefetch、Amcache、ブラウザーの履歴、イベント ログ(Defender の操作ログ: イベント ID 1116、1117、1118、1119) に展開します。
+4. ハッシュとパスを手がかりに、`$MFT`、USN ジャーナル、Prefetch、Amcache、ブラウザーの履歴、イベント ログ (Defender の Operational ログ: イベント ID 1116、1117、1118、1119) を調べます。
 5. `webfile` リソースについては、URL とプロセスの開始を使って初期侵入を調査し、ブラウザー、プロキシ、DNS の証拠で検証します。
 
 ## テストしたバージョン { #tested-versions }

@@ -68,21 +68,21 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 | Field समूह | Fields और व्याख्या |
 |---|---|
 | स्रोत | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: Jump List container और उसके file-system times। |
-| Application | `AppId`, `AppIdDescription`: file-name AppID और ज्ञात application mapping। अज्ञात hash से पहचान का अनुमान न लगाएँ। |
+| Application | `AppID`, `AppID-Description`: file-name AppID और ज्ञात application mapping। अज्ञात hash से पहचान का अनुमान न लगाएँ। |
 | Container | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: DestList structure/version और header context। |
 | क्रम | `MRU`, `EntryNumber`: most-recent-use स्थिति और hexadecimal entry/stream identifier। |
 | उपयोग metadata | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: DestList lifecycle/उपयोग/pin स्थिति। Version के अनुसार व्याख्या करें। |
-| Host/path | `Hostname`, `MacAddress`, `Path`, `DisplayPath`: target स्थान और tracking context। Host/MAC अकेले attribution नहीं है। |
+| Host/path | `Hostname`, `MAC-Address`, `Path`, `DisplayPath`: target स्थान और tracking context। Host/MAC अकेले attribution नहीं है। |
 | Tracking IDs | `FileBirthDroid`, `FileDroid`, `VolumeBirthDroid`, `VolumeDroid`: स्थानांतरित targets और embedded LNK tracking को correlate करें। |
 | Notes | `Notes`: unattached streams, recover किए गए leftovers या अन्य parser context के बारे में बताता है। |
-| Embedded LNK | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetIDAbsolutePath`, `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`, `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: [LNK शॉर्टकट](lnk.md) पर बताए अनुसार व्याख्या करें। |
+| Embedded LNK | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetID-AbsolutePath`, `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`, `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: [LNK शॉर्टकट](lnk.md) पर बताए अनुसार व्याख्या करें। |
 | अतिरिक्त LNK | `NetworkPath`, `Name`, `IconLocation`: embedded शॉर्टकट के network और presentation fields। |
 | सत्यापन | `Problems`: missing streams, truncation, गिनती में असहमति या link की क्षति। |
 
 ## CustomDestinations CSV fields { #customdestinations-csv-fields }
 
-Custom आउटपुट `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
-`AppIdDescription` और `EntryName` (category नाम या `Tasks`) से शुरू होता है, उसके बाद ऊपर सूचीबद्ध सभी embedded LNK fields,
+Custom आउटपुट `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
+`AppID-Description` और `EntryName` (category नाम या `Tasks`) से शुरू होता है, उसके बाद ऊपर सूचीबद्ध सभी embedded LNK fields,
 फिर `Notes`, `NetworkPath`, `Name`, `IconLocation` और `Problems` आते हैं।
 
 JSON/JSONL इसके अतिरिक्त DestList header, प्रति-entry score/checksum/property store,

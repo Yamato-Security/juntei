@@ -1,21 +1,16 @@
 # Comandos ESE { #ese-commands }
 
-`parse-ese` trata bancos de dados do Extensible Storage Engine. O `SRUDB.dat` do SRUM é um banco de dados ESE;
-o hive SOFTWARE opcional enriquece os nomes de contas e de redes Wi-Fi. Os bancos de dados do Registro de
-acesso do usuário do Windows Server (`Current.mdb`, `{GUID}.mdb` e `SystemIdentity.mdb`) também são bancos
-de dados ESE, assim como o `WebCacheV01.dat`, onde o Internet Explorer e o Edge legado guardam seu histórico,
-downloads, cookies e cache, o `Windows.edb`, o índice do Windows Search até o Windows 11 21H2 (o índice
-SQLite do 22H2 e posteriores é lido pelo [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)),
-e o `qmgr.db`, a fila de trabalhos do Serviço de Transferência Inteligente em Segundo Plano (BITS) do Windows 10
-e posteriores.
-O `ntds.dit`, o banco de dados do Active Directory de um controlador de domínio, também é um banco de dados ESE.
-O mesmo vale para o banco de dados de uma autoridade de certificação dos Serviços de Certificados
-do Active Directory, o `<CA name>.edb` em `Windows\System32\CertLog`.
+`parse-ese` lê bancos de dados do Extensible Storage Engine.
 
-Um banco de dados copiado de um sistema em execução costuma estar sujo (dirty): suas alterações mais recentes ainda
-ficam apenas nos seus logs de transação. Por padrão, todo comando `parse-ese` reproduz em memória os logs ao lado de
-um banco de dados sujo, sem alterar nenhum arquivo, e informa o que reproduziu; `--no-log-replay` lê o banco de dados
-como ele está. O [`ese-recover`](ese-recover.md) grava uma cópia recuperada. Consulte [Reprodução de logs do ESE](ese-recover.md).
+- O SRUM registra o uso de recursos em `SRUDB.dat`. A seção SOFTWARE do Registro, opcional, permite identificar nomes de contas e de redes Wi-Fi.
+- O Windows Server armazena os registros de acesso de usuários em `Current.mdb`, `{GUID}.mdb` e `SystemIdentity.mdb`.
+- O Internet Explorer e o Edge legado armazenam o histórico, os downloads, os cookies e as entradas de cache em `WebCacheV01.dat`.
+- O Windows Search usava `Windows.edb` até o Windows 11 21H2. Para os índices SQLite da versão 22H2 em diante, use [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search).
+- A partir do Windows 10, o Serviço de Transferência Inteligente em Segundo Plano (BITS) salva a fila de trabalhos em `qmgr.db`.
+- Os controladores de domínio armazenam as contas e os grupos do Active Directory em `ntds.dit`.
+- Uma autoridade de certificação dos Serviços de Certificados do Active Directory normalmente armazena `<CA name>.edb` em `Windows\System32\CertLog`.
+
+Em um banco de dados copiado de um sistema em execução, as alterações recentes podem estar apenas nos logs de transações. Por padrão, cada comando `parse-ese` tenta reproduzir esses logs na memória. Se a reprodução for recusada, o Juntei informa o motivo e lê o banco como foi coletado. Os arquivos de origem ficam intactos. Use `--no-log-replay` para pular a reprodução ou [`ese-recover`](ese-recover.md) para gravar uma cópia recuperada. Consulte [Reprodução de logs do ESE](ese-recover.md).
 
 ```text
 Version: 1.5.1 (Christmas Release)

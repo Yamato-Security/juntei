@@ -68,10 +68,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | Horodatages de la cible | `TargetCreated`, `TargetModified`, `TargetAccessed` : instantanés enregistrés dans le LNK ; indices historiques utiles, et non métadonnées actuelles de la cible. |
 | Informations de base de la cible | `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags` : contexte de cible/de lancement enregistré. Les arguments peuvent en changer le sens. |
 | Volume | `DriveType`, `VolumeSerialNumber`, `VolumeLabel` : identifient le contexte fixe/amovible/réseau et permettent la corrélation avec d'autres raccourcis. |
-| Chemins | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetIDAbsolutePath` : représentations complémentaires du chemin. Examinez les divergences et les chemins de l'espace de noms du shell. |
-| Comportement de lancement | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinId` : manière dont le shell lance ou configure la cible. `Args` est essentiel. |
-| Identité NTFS | `TargetMFTEntryNumber`, `TargetMFTSequenceNumber` : référence de la cible au moment de la création du lien ; faites correspondre les deux avec `$MFT`. |
-| Suivi | `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth` : suivi des liens distribués. À utiliser pour la corrélation, et non comme seule base d'attribution. |
+| Chemins | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetID-AbsolutePath` : représentations complémentaires du chemin. Examinez les divergences et les chemins de l'espace de noms du shell. |
+| Comportement de lancement | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinID` : manière dont le shell lance ou configure la cible. `Args` est essentiel. |
+| Identité NTFS | `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber` : référence de la cible au moment de la création du lien ; faites correspondre les deux avec `$MFT`. |
+| Suivi | `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth` : suivi des liens distribués. À utiliser pour la corrélation, et non comme seule base d'attribution. |
 | Blocs supplémentaires | `ExtraBlocksPresent` : liste des structures facultatives disponibles ; explique quels autres champs sont renseignés. |
 | Présentation | `Name`, `IconLocation`, `IconIndex`, `IconEnvironment`, `EnvironmentVariables` : données d'affichage et données de cible après expansion des variables d'environnement. Les attaquants peuvent utiliser des noms/icônes trompeurs. |
 | Dossiers du shell | `KnownFolder`, `SpecialFolder` : identifiants de dossiers du shell Windows décodés. |

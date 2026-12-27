@@ -26,12 +26,14 @@ Juntei читає ці журнали та відтворює їх у пам’�
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
 | `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `qmgr.db` | `C:\ProgramData\Microsoft\Network\Downloader\` | `edb` |
+| `<CA name>.edb` | `C:\Windows\System32\CertLog\` | `edb` |
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
-Збирайте кожну базу даних разом з усією її папкою, щоб разом із нею потрапили і файли журналів. Якщо в папці є також журнали іншої бази даних, Juntei розпізнає файли журналів цієї бази за підписом усередині файлів, незалежно від їхніх назв, і ігнорує решту.
+Збирайте кожну базу даних разом з усією її папкою, щоб разом із нею потрапили і файли журналів. Якщо в папці є також журнали іншої бази даних, Juntei розпізнає файли журналів цієї бази за сигнатурою всередині файлів, незалежно від їхніх назв, і ігнорує решту.
 
-Щоб прочитати файл бази даних без журналів, використовуйте `auto-parse --no-log-replay`. Тоді таблиці й часова шкала JSONL показують лише те, що містить сам файл. Для `ese-recover` параметр `-l` задає єдину папку, у якій шукати журнали. Відновлена копія ніколи не замінює вихідну базу даних чи її журнали, навіть із `-C`.
+Щоб прочитати файл бази даних без журналів, використовуйте `auto-parse --no-log-replay`. Тоді таблиці й часова шкала JSONL показують лише те, що містить сам файл. Для `ese-recover` параметр `-l` задає єдину папку, у якій шукати журнали. Відновлена копія ніколи не замінює оригінальну базу даних чи її журнали, навіть із `-C`.
 
 ### Журнали контролера домену в іншій папці { #domain-controller-logs-in-another-folder }
 
@@ -51,7 +53,7 @@ Juntei читає ці журнали та відтворює їх у пам’�
 
 ## У парсерах { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` і `parse-ese windows-search` за замовчуванням
+`parse-ese bits`, `parse-ese certlog`, `parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` і `parse-ese windows-search` за замовчуванням
 відтворюють журнали, коли база даних «брудна», а її журнали та контрольна точка лежать поруч із нею.
 Консоль повідомляє, що було відтворено:
 

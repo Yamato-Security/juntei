@@ -36,9 +36,9 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese webcache` | ملف ESE `WebCacheV01.dat` | [Internet Explorer وEdge القديم](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ملف ESE `Windows.edb` ‏(من Windows 7 حتى Windows 11 21H2) | [فهرس Windows Search](../artifacts/windows-search.md) |
 
-تعيد أوامر `parse-ese` تشغيل سجلات المعاملات الموجودة بجانب قاعدة بيانات غير متسقة في الذاكرة.
+تعيد أوامر `parse-ese` تطبيق سجلات المعاملات الموجودة بجانب قاعدة بيانات غير متسقة في الذاكرة.
 ويكتب `juntei ese-recover -f <FILE> -o <FILE>` نسخة مستعادة من قاعدة بيانات غير متسقة لاستخدامها في أدوات
-أخرى. راجع [إعادة تشغيل سجلات ESE](ese-recover.md).
+أخرى. راجع [إعادة تطبيق سجلات ESE](ese-recover.md).
 
 ## [أوامر الملفات](execution.md) { #file-commands }
 

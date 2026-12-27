@@ -43,8 +43,7 @@ adlandırır; `SOFTWARE` içindeki `ProfileList` ise her kullanıcının SID'ini
   korunur). Bir güncelleme tarihi değiştirmeden girdiyi yeniden yazabilir veya program pek değişmeden tarihi
   değiştirebilir: `InstallDate` ile `KeyLastWrittenUTC` değerlerini karşılaştırın.
 - **Kaldırılmış yazılımlar.** Düzgün biçimde kaldırılan bir program anahtarlarını kaybeder. Silinmiş `Uninstall`
-  anahtarları için `parse-registry read
-  --recover-deleted`, geride kalan izler için de Amcache, Prefetch ve `$MFT` kullanın.
+  anahtarları için `parse-registry read --recover-deleted`, geride kalan izler için de Amcache, Prefetch ve `$MFT` kullanın.
 - **Kullanıcı başına kayıtlar.** `NTUSER.DAT` girdileri bir profil için kaydedilmiş yazılımları belirtir.
   Bu kapsam, yükleyiciyi kimin çalıştırdığını veya yönetici haklarının kullanılıp kullanılmadığını göstermez.
 - **Gizli girdiler.** `SystemComponent` bir girdiyi *Programlar ve Özellikler*'den gizler; `DisplayName`
@@ -58,7 +57,7 @@ adlandırır; `SOFTWARE` içindeki `ProfileList` ise her kullanıcının SID'ini
 - **Yayımcı.** Bu, yükleyicinin sağladığı kayıt defteri meta verisidir; doğrulanmış imza
   bilgisi değildir.
 - **Mimari.** `Wow6432Node`, 64 bit Windows'ta 32 bit programları tutar (`Architecture` `x86`,
-  `Wow64` `True`); diğer girdiler sistemin kendi mimarisindedir (boş). Bir paketin
+  `WOW64` `True`); diğer girdiler sistemin kendi mimarisindedir (boş). Bir paketin
   mimarisi kendisine aittir (`x64`, `neutral`, …).
 - **WSL.** `Version`, dağıtımın `Flags` değerinden alınan WSL sürümüdür (`0x8`: WSL 2'nin
   sanal makinesinde çalışır). Dağıtımın kendi `Version` değeri (`Details` içinde) dosya sisteminin

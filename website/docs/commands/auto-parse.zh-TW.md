@@ -21,7 +21,7 @@ juntei auto-parse -d <EVIDENCE> -o <OUTPUT> -j <OUTPUT>/timeline.jsonl
 
 ## VHDX 磁碟映像檔 { #vhdx-disk-images }
 
-對於 VHDX、E01 和 Ex01 映像內的 NTFS，Juntei 會逐區塊讀取儲存在本機的 Windows Overlay Filter（WOF）壓縮檔案（XPRESS4K、XPRESS8K、XPRESS16K 及 LZX），檢查解壓縮後的內容，略過應用程式執行別名及目錄連接點，並在 `ImageErrors` 記錄無法讀取的檔案。 已從 OneDrive 下載的檔案及 OneDrive 資料夾會與其他檔案及資料夾一樣讀取。符號連結及僅線上提供的檔案沒有本機資料，會成為空白預留位置，只有在解析器需要讀取時才記錄於 `ImageErrors`。
+對於 VHDX、E01 和 Ex01 映像內的 NTFS，Juntei 會逐區塊讀取儲存在本機的 Windows Overlay Filter（WOF）壓縮檔案（XPRESS4K、XPRESS8K、XPRESS16K 及 LZX），檢查解壓縮後的內容，略過應用程式執行別名及目錄連接點，並在 `ImageErrors` 記錄無法讀取的檔案。已從 OneDrive 下載的檔案及 OneDrive 資料夾會與其他檔案及資料夾一樣讀取。符號連結及僅線上提供的檔案沒有本機資料，會成為空白預留位置，只有在解析器需要讀取時才記錄於 `ImageErrors`。
 
 使用 `--vhdx` 時，`auto-parse` 透過 [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) 在 **Linux、macOS、Windows** 原生讀取 VHDX，無需 OS 掛載、FUSE 或系統管理員權限。
 
@@ -32,17 +32,19 @@ juntei auto-parse -d /cases/vhdx --vhdx -o parsed
 juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 ```
 
-預設的 `--image-layout auto` 將根目錄含有 `Windows` 且沒有收集容器標記的磁碟區視為磁碟。邏輯收集資料（包含直接展開至根目錄的情形）請使用 `--image-layout collection`，只讀取已匯出的索引。`--image-layout disk` 讀取原生索引，來源路徑以 `:$INDEX_ALLOCATION:$I30` 結尾。
+使用 `--image-layout auto` 時，復原目錄索引時會將根目錄含有 `Windows` 且沒有收集容器標記的磁碟區視為磁碟。邏輯收集資料（尤其是已直接展開至磁碟區根目錄的資料）請使用 `--image-layout collection`，此時只會讀取已匯出的索引。若要明確復原原生索引，請使用 `--image-layout disk`；原生來源的路徑以 `:$INDEX_ALLOCATION:$I30` 結尾。
 
-解析器需要檔案路徑，因此會將讀取器公開的 NTFS 檔案中解析器會讀取的檔案（登錄 Hive 及其交易記錄、NTFS 中繼資料檔、資料庫、Prefetch 檔、捷徑、Jump List、Outlook 檔案、PSReadLine 歷程記錄檔案、資源回收筒索引檔、RDP 點陣圖快取、遠端存取工具記錄檔、Defender 偵測歷程記錄檔案與 Defender 隔離資料夾）串流複製至專用暫存目錄。ESE 資料庫旁的交易記錄檔與檢查點檔案會隨資料庫一併複製，因此 dirty 資料庫會在重播其記錄檔後讀取（請參閱 [ESE 交易記錄重播](ese-recover.md)）。其他檔案則成為保留原始更新時刻的空白預留位置，因此目錄與路徑看起來與磁碟上相同。persistence-hunter 僅在需要時才從映像檔讀取預留位置的內容，例如持續性項目所指向的執行檔。**除結果外，請預留足夠空間容納複製的檔案。**讀取緩衝區有大小限制；若主機支援，零區域會保留為稀疏區域。保留名稱、目錄、硬連結和更新時刻；LNK 與 Jump List 的來源建立、更新、存取時刻使用原始 NTFS 中繼資料快照，絕不採用暫存副本的時刻。正常結束（包含解析器錯誤）會刪除副本，強制終止可能留下檔案。來源維持唯讀，未反映的 VHDX 日誌僅套用至記憶體。
+Juntei 會將剖析所需的檔案從映像內的 NTFS 磁碟區複製到專用的暫存工作區。例如登錄區、NTFS 中繼資料、資料庫、IIS 等網頁伺服器的記錄、Windows 防火牆記錄、PowerShell 文字記錄、殼層歷程記錄和排程工作。對於 ESE 資料庫，Juntei 也會複製同一資料夾中的交易記錄和檢查點檔案，以便進行[ESE 交易記錄重播](ese-recover.md)。其他一般檔案通常以保留原始修改時間的空白檔案表示。當 `persistence-hunter` 需要檔案內容時，例如自動啟動項目指向的執行檔，才會直接從映像讀取。
 
-主機偵測、CSV/JSON/JSONL 和 `-j` 使用一般證據目錄的解析流程。`manifest.json` 中的 `Image` 識別原始映像；`EvidenceRoot` 識別內部相對路徑。讀取失敗或不安全的名稱會記錄在 `ImageErrors` 與 `manifest.csv` 的失敗列。保留可讀取資料的結果；輸入不完整時結束代碼為 1。不會擅自重新命名不安全或曖昧的名稱，除上述目錄索引外，也不會抽取具名 NTFS 串流（例如替代資料串流 `Zone.Identifier`）；初步蒐證映像中已收集為一般檔案的證據仍可使用。
+**除結果外，請預留足夠空間容納複製的檔案。**讀取緩衝區有大小限制；若主機支援，零區域會保留為稀疏區域。保留名稱、目錄、硬連結和更新時刻；PowerShell 歷程記錄來源的更新時刻，以及 LNK 與 Jump List 的來源建立、更新、存取時刻，皆使用原始 NTFS 中繼資料快照，絕不採用暫存副本的時刻。正常結束（包含解析器錯誤）會刪除副本，強制終止可能留下檔案。來源維持唯讀，未反映的 VHDX 日誌僅套用至記憶體。
+
+主機偵測、CSV/JSON/JSONL 和 `-j` 使用一般證據目錄的解析流程。`manifest.json` 中的 `Image` 識別原始映像；`EvidenceRoot` 識別內部相對路徑。無法讀取的映像檔、磁碟區、檔案，以及無法安全表示的檔名，會記錄在 `ImageErrors` 與 `manifest.csv` 的失敗列中。可讀取的證據仍會解析；若有任何映像檔輸入不完整，結束代碼為 1。不安全或有歧義的名稱會被拒絕，而不會擅自重新命名。除上述目錄索引外，也不會抽取具名 NTFS 串流（例如替代資料串流 `Zone.Identifier`）；初步蒐證映像中已收集為一般檔案的證據仍可使用。
 
 獨立的 [`mount` 命令](mount.md) 將檔案系統公開給其他程式，仍需要 Linux FUSE；`auto-parse --vhdx` 不使用此命令。
 
-暫存作業預設使用輸出檔案系統上的專用目錄。可用 `--temp-dir` 指定另一磁碟上已存在的目錄。原始中繼資料另存於輸出檔案系統，因此暫存磁碟滿載時仍可解析已讀取的檔案。請為暫存檔與結果保留空間；若輸出檔案系統本身已滿，結果將無法儲存。Ctrl+C 會停止解析程序、清除專用工作區，並以代碼 130 結束。SIGKILL 或斷電仍可能留下副本。搜尋映像檔時會略過無法讀取的子目錄，但輸入根目錄無法讀取仍屬錯誤。
+暫存作業預設使用輸出檔案系統上的專用目錄。可用 `--temp-dir` 指定另一磁碟上已存在的目錄。原始中繼資料另存於輸出檔案系統，因此暫存磁碟滿載時仍可解析已讀取的檔案。請為暫存檔與結果保留空間；若輸出檔案系統本身已滿，結果將無法儲存。Ctrl+C 會停止解析器處理程序、清除專用工作區，並以代碼 130 結束。SIGKILL 或斷電仍可能留下副本。搜尋映像檔時會略過無法讀取的子目錄，但輸入根目錄無法讀取仍屬錯誤。
 
-暫存目錄必須位於輸出目錄之外。在 Linux 和 macOS 上，SIGTERM 和 SIGHUP 也會停止解析程序並清理工作區。
+暫存目錄必須位於輸出目錄之外。在 Linux 和 macOS 上，SIGTERM 和 SIGHUP 也會停止解析器處理程序並清理工作區。
 
 ```bash
 juntei auto-parse --vhdx -d evidence.vhdx -o parsed --temp-dir /large-disk/work
@@ -192,7 +194,6 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - RDP 點陣圖快取：使用者看過的遠端畫面圖塊，以及每個快取檔案的
   拼貼圖
 - AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔：連線、工作階段要求、遠端 ID 與位址、驗證、檔案傳輸、命令與工作階段結束
-  與工作階段結束
 - ShimCache
 - Persistence Hunter（131 項跨來源的持續存取檢查，含允許／封鎖設定檔）
 - Defender 偵測歷程記錄：每一次偵測及其狀態、使用者、處理程序與資源，
@@ -332,6 +333,9 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
 │   │   ├── FirewallLogs-logs.txt
+│   │   ├── IIS-Requests.csv  # when IIS logs are found
+│   │   ├── IIS-SigmaAlerts.csv  # with --sigma or --sigma-rules
+│   │   ├── IIS-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -357,6 +361,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── UAL-SystemIdentity.csv
 │   │   └── UAL-logs.txt
 │   ├── Persistence/
+│   │   ├── PersistenceHunter.csv
+│   │   ├── PersistenceHunter-logs.txt
 │   │   ├── Registry-BCD.csv
 │   │   ├── Registry-BCD-logs.txt
 │   │   ├── Registry-Persistence.csv
@@ -435,9 +441,9 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `FileAndFolderOpening` | Jump Lists、LNK 捷徑、Microsoft Office、MRU 清單、開啟與另存新檔對話方塊、RecentDocs、ShellBags |
 | `FileExistence` | Amcache、資源回收筒、ShimCache、Windows Search 索引 |
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN Journal |
-| `NetworkActivity` | BITS 工作（已排入佇列的下載與上傳）；CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；Windows 防火牆記錄檔（允許的連線與丟棄的封包）；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知；Apache、Nginx 與 Tomcat 存取記錄檔及其 Sigma 警示 |
+| `NetworkActivity` | BITS 工作（已排入佇列的下載與上傳）；CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；Windows 防火牆記錄檔（允許的連線與丟棄的封包）；IIS 要求，以及指定 `--sigma` 時的 Sigma 警示；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知；Apache、Nginx 與 Tomcat 存取記錄檔及其 Sigma 警示 |
 | `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則；來自 `ntds.dit` 的 Active Directory 帳戶、電腦與群組 |
-| `Persistence` | 開機設定（BCD）、登錄自動啟動項目、服務、TaskCache、排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`） |
+| `Persistence` | Persistence Hunter 的發現項目、開機設定（BCD）、登錄自動啟動項目、服務、TaskCache、排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`） |
 | `ProcessExecution` | 應用程式相容性、BAM 與 DAM、FeatureUsage 與釘選項目、MuiCache、Prefetch、Prefetch 時間軸、SRUM 應用程式／CPU 活動、UserAssist、Windows 時間軸（`ActivitiesCache.db`） |
 | `Registry` | 一般的登錄區機碼與值，包括復原的記錄 |
 | `SecurityProducts` | Defender 偵測歷程記錄；Defender 隔離中繼資料與選擇性擷取的內容；安全性設定（Defender、UAC、認證保護、RDP、防火牆、記錄） |
@@ -457,25 +463,31 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 
 預設的 CSV 檔名為 `Registry-SAM.csv`、`LNK.csv`、`RecycleBin.csv`、`RdpCache.csv`、`Registry-RecentDocs.csv`、`Registry-ShimCache.csv`、`LogFile.csv`、
 `I30.csv`、`MFT.csv`、`UsnJournal.csv`、`Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、
+`PersistenceHunter.csv`、
 `PCA.csv`、
 `BitsJobs.csv`、
 `CryptnetUrlCache.csv`、
 `FirewallLogs.csv`、
 `WebAccessLogs-Requests.csv`、`WebAccessLogs-SigmaAlerts.csv`、
 `NTDS.csv`、
+`PowerShellHistory.csv`、`PowerShellTranscripts.csv`、
 `ShellHistory.csv`、
 `ScheduledTasks.csv`、
-`Registry-SecuritySettings.csv`、
+`Registry-LsaSecrets.csv`、
+`GroupPolicy.csv`、`Registry-GroupPolicy.csv`、
 `PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv` 以及
 `ActivitiesCache.csv`。從登錄檔衍生的資料表使用 `Registry-` 前綴，包括
 `Registry-ShimCache.csv`、`Registry-UserAssist.csv`、`Registry-BAM.csv` 與 `Registry-SystemInfo.csv`。
 一般的登錄區機碼與值位於 `Registry-Dump.csv`。Amcache 資料表為
-`FileExistence/Registry-Amcache-Devices.csv`、`Registry-Amcache-Files.csv`、
-Registry-Amcache-Files.csv 與 `Registry-Amcache-Summary.csv`。Jump Lists 使用
+`FileExistence/Registry-Amcache-Devices.csv`、`Registry-Amcache-Files.csv` 與
+`Registry-Amcache-Summary.csv`。Jump Lists 使用
 `FileAndFolderOpening/JumpLists-AutomaticDestinations.csv` 與
 `JumpLists-CustomDestinations.csv`。不會有 Amcache 或 Jump Lists 子目錄。
 SRUM 資料表以 `SRUM-` 檔名直接放在其類別之下，例如
 `NetworkActivity/SRUM-NetworkConnections.csv`。
+IIS 要求位於 `NetworkActivity/IIS-Requests.csv`，並附有 `IIS-logs.txt`。指定 `--sigma` 或
+`--sigma-rules` 時，符合規則的結果位於 `IIS-SigmaAlerts.csv`；請參閱
+[IIS W3C 與 HTTPERR 記錄檔](execution.md#parse-file-iis)。
 使用者存取記錄的資料表位於 `LateralMovement`，每個資料表一個檔案，例如
 `UAL-Clients.csv` 與 `UAL-SystemIdentity.csv`，並附有 `UAL-logs.txt`；請參閱
 [使用者存取記錄 (UAL)](../artifacts/ual.md#automatic-parsing)。

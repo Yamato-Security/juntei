@@ -17,7 +17,7 @@ juntei yara-scan -d evidence/ --rules local-rules/ -o yara-offline/
 
 ## Batas dan cakupan { #limits-and-scope }
 
-Semua berkas reguler dapat dipindai, termasuk muatan yang dipulihkan dari karantina. Tautan simbolis dan berkas khusus dilewati. Arsip dan citra disk tidak diekstrak; memori aktif tidak dipindai. Gunakan berkas hasil ekstraksi yang stabil dan direktori keluaran baru di luar bukti.
+Semua berkas reguler dapat dipindai, termasuk muatan yang dipulihkan dari karantina. Tautan simbolis dan berkas khusus dilewati. Arsip dan image disk tidak diekstrak; memori aktif tidak dipindai. Gunakan berkas hasil ekstraksi yang stabil dan direktori keluaran baru di luar bukti.
 
 - `-T, --threads <N>`: Jumlah pemindaian paralel; bawaan mengikuti jumlah CPU, maksimal 8.
 - `--timeout <SECONDS>`: Batas waktu evaluasi per berkas dalam detik; bawaan 60.
@@ -32,7 +32,7 @@ Semua berkas reguler dapat dipindai, termasuk muatan yang dipulihkan dari karant
 - `Rules.yar`: Aturan unduhan persis atau salinan aturan lokal dengan include yang diperluas.
 - `CompilationWarnings.txt` / `CompilationError.txt`: Peringatan kompilasi atau kesalahan jika kompilasi gagal.
 
-Kode keluar: 0 selesai, 3 cakupan tidak lengkap, 2 kegagalan penyiapan/keluaran, dan 130 pembatalan. Kecocokan adalah petunjuk, bukan bukti kompromi; tidak ada kecocokan juga tidak membuktikan keamanan. Tinjau judul aturan dan konteks artefak. Dekripsi karantina sebelum mengidentifikasi muatannya.
+Kode keluar: 0 selesai, 3 cakupan tidak lengkap, 2 kegagalan penyiapan/keluaran, dan 130 pembatalan. Kecocokan adalah petunjuk perburuan, bukan bukti bahwa sistem telah disusupi; tidak ada kecocokan juga tidak membuktikan keamanan. Tinjau judul aturan dan konteks artefak. Dekripsi karantina sebelum mengidentifikasi muatannya.
 
 ## Kecocokan MFT dan pemulihan { #mft-recovery }
 

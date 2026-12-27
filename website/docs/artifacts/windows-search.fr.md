@@ -54,7 +54,8 @@ commande. `auto-parse` lit les deux formats dans la même sortie. Utilisez `-f` 
 
 ## Précautions d'analyse { #analyst-cautions }
 
-- Analyser une copie de preuve immuable. Juntei utilise une projection du fichier en mémoire pour un accès efficace ; ne pas modifier ni tronquer la base pendant sa lecture.
+- Analysez une copie de preuve immuable. Ne modifiez ni ne tronquez la base de données pendant sa lecture : Juntei projette
+  le fichier en mémoire pour y accéder efficacement.
 - `GatherTime` est le moment où l'indexeur a lu l'élément, pas celui où un utilisateur l'a créé, modifié ou ouvert.
   L'indexation s'exécute en arrière-plan, souvent de quelques minutes à quelques heures après une modification, et
   se met en pause lorsque l'ordinateur est occupé ou sur batterie.

@@ -49,9 +49,9 @@ ScreenConnect のクライアントは、接続、コマンド、ファイル転
 
 ## 分析時の注意点 { #analyst-cautions }
 
-- **時計はツールとログによって異なります。** `TimeZone` は、各 `Time` がどのように作られたかを示します。
+- **時刻の基準はツールやログによって異なります。** `TimeZone` は、各 `Time` がどのように作られたかを示します。
   - `UTC`: ツールが UTC で書き込んでいます。AnyDesk のトレース ログは UTC で書き込み、Windows では AnyDesk の 2 つのリストも UTC で書き込みます。TeamViewer の 2 つの接続リストも UTC で書き込みます。
-  - `+09:00` などのオフセット: ログにオフセットが書き込まれています。RustDesk はすべての行にオフセットを書き込みます。TeamViewer は、ログの `Start:` 行にコンピューターのオフセットを書き込みます。各行は直前の `Start:` 行のオフセットを使い、それらすべてより前にある行は最初の行のオフセットを使います。実行中に時計が変わると (夏時間)、次の `Start:` 行までの時刻が 1 時間ずれます。
+  - `+09:00` などのオフセット: ログにオフセットが書き込まれています。RustDesk はすべての行にオフセットを書き込みます。TeamViewer は、ログの `Start:` 行にコンピューターのオフセットを書き込みます。各行は直前の `Start:` 行のオフセットを使い、それらすべてより前にある行は最初の行のオフセットを使います。実行中に時計が変更されると (夏時間の切り替え)、次の `Start:` 行までの時刻が 1 時間ずれます。
   - `Local`: オフセットが書き込まれていない、コンピューターのローカル時刻です (Splashtop の `FTCLog.txt`、Atera のログ、Linux と macOS での AnyDesk のリスト、`Start:` 行のない TeamViewer のログ)。この場合は `Time` にもオフセットがなく、`super-timeline` は `--assume-offset` を指定した場合にだけこの時刻を使用します。
   - `Local (no year)`: Splashtop の `SPLog.txt` は年を書かずに月と日を書き込むため、`Time` は空です。`TimeWritten` には、書かれたとおりの時刻が残ります。
 
@@ -105,7 +105,7 @@ Juntei は、イベントごとに 1 つのレコードを、ファイルと行�
 | `Tool` | `AnyDesk`、`TeamViewer`、`Splashtop`、`RustDesk`、`Atera`、または `ScreenConnect`。 |
 | `EventType` | `Connection`、`ConnectionRequest`、`ConnectionAccepted`、`SessionRequest`、`SessionStart`、`SessionEnd`、`Participant`、`ParticipantRemoved`、`RemoteID`、`RemoteAddress`、`RemoteInfo`、`LocalID`、`LocalAddress`、`Authentication`、`AuthenticationFailed`、`FileTransfer`、`CommandLine`、`Command`、`CommandOutput`、`WorkingDirectory`、`Setting`、または `--all-lines` 指定時の `Line`。 |
 | `Direction` | ログに記載がある場合の、ログを書き込んだ側から見た `Incoming` または `Outgoing`。 |
-| `RemoteID` | 接続相手の AnyDesk または TeamViewer の ID。AnyDesk の `RemoteAddress` には、同じプロセスとスレッド（記録がある場合はファイバーも同じ）の直前の ID を一度だけ対応付けます。 |
+| `RemoteID` | 接続相手の AnyDesk または TeamViewer の ID。AnyDesk の `RemoteAddress` には、同じプロセスとスレッド (記録がある場合はファイバーも同じ) の直前の ID を一度だけ対応付けます。 |
 | `RemoteName` | 相手側が名乗ったとおりの名前: コンピューター名、TeamViewer のアカウント名、または Splashtop の表示名。ScreenConnect の場合はリレー ホストです。 |
 | `RemoteAddress` | 書かれているとおりの、相手側のアドレスとポート。 |
 | `LocalID` | 同じログの前の行から得た、このコンピューターの AnyDesk または TeamViewer の ID。 |
@@ -132,7 +132,7 @@ JSON と JSONL は同じフィールドを保持します。`Line` は数値、`
 
 ## 調査戦略 { #investigation-strategy }
 
-1. `Connection` レコードを一覧にし、相手側の ID、各要求の承認方法 (`Authentication`)、その日時を確認します。`Passwd` または `Token` による接続では、キーボードの前に誰もいる必要がありませんでした。
+1. `Connection` レコードを一覧にし、相手側の ID、各要求の承認方法 (`Authentication`)、その日時を確認します。`Passwd` または `Token` による接続は、キーボードの前に誰もいなくても承認されます。
 2. それらの ID をトレース ログと TeamViewer のログで調べ、接続元のアドレス (`RemoteAddress`) と、セッションの正確な開始と終了を確認します。
 3. `FileTransfer` レコードを一覧にして、持ち込まれたツールや持ち出されたデータを探し、そのファイル名を `$MFT`、USN ジャーナル、Defender で追跡します。
 4. `CommandLine` レコードで `--install`、`--set-password`、`--start-with-win` を確認します。これらは無人インストールを示します。Atera の `Command` と `CommandOutput` レコードを読み、何が実行され、何が返されたかを確認します。

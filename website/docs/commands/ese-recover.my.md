@@ -26,6 +26,8 @@ Log များသည် database ဘေးတွင် ရှိပြီး �
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
 | `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `qmgr.db` | `C:\ProgramData\Microsoft\Network\Downloader\` | `edb` |
+| `<CA name>.edb` | `C:\Windows\System32\CertLog\` | `edb` |
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
@@ -51,7 +53,7 @@ hive မရှိလျှင် Juntei သည် `Windows\NTDS` ဘေးရှ
 
 ## Parser များတွင် { #in-the-parsers }
 
-`parse-ese srum`၊ `parse-ese ual`၊ `parse-ese webcache` နှင့် `parse-ese windows-search` တို့သည် database သည်
+`parse-ese bits`၊ `parse-ese certlog`၊ `parse-ese ntds`၊ `parse-ese srum`၊ `parse-ese ual`၊ `parse-ese webcache` နှင့် `parse-ese windows-search` တို့သည် database သည်
 dirty ဖြစ်ပြီး ၎င်း၏ log များနှင့် checkpoint သည် ၎င်းဘေးတွင် ရှိလျှင် မူလအားဖြင့် log များကို replay လုပ်သည်။ Console
 က replay လုပ်ခဲ့သည့်အရာကို ဖော်ပြသည်-
 

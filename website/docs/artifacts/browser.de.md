@@ -83,7 +83,12 @@ erneut läuft.
   den aktiven Zeilen und den übrigen Beweisen ab.
 - Keine gelöschte Zeile bedeutet nicht, dass nichts gelöscht wurde: Mit Nullen überschriebener Speicherplatz und ein
   Checkpoint lassen nichts Wiederherstellbares zurück. Gelöschte Cookies werden noch nicht wiederhergestellt.
-- Der Datenbankinhalt bestimmt die Browserfamilie. Ein kompatibler Profilpfad präzisiert `Browser` zu Chrome oder Firefox; ein widersprüchlicher Pfad ändert die Familie nicht. Sonst lautet die Bezeichnung `Chromium-based`, `Firefox-based` oder `Safari` (unbestimmt: `Unknown`). `User` und `Profile` stammen aus dem Pfad und können beim Kopieren verloren gehen.
+- `Browser` ergibt sich zuerst aus dem Inhalt der Datenbank: An ihren Tabellen lässt sich eine Chromium-basierte von
+  einer Firefox-basierten Datenbank unterscheiden. Ein Profilordner derselben Familie benennt dann den Browser (Chrome,
+  Edge, Firefox …); ein Ordner einer anderen Familie, etwa wenn Beweise in ein anderes Profil kopiert wurden, ändert
+  ihn nicht. Ohne Browserordner lautet die Bezeichnung `Chromium-based`, `Firefox-based` oder `Safari`; wenn weder der
+  Inhalt noch der Pfad Aufschluss gibt, lautet sie `Unknown`. `User` und `Profile` stammen nur aus dem Pfad und gehen
+  verloren, wenn die Dateien an einen anderen Ort kopiert werden.
 - Rollback-Journale (`-journal`) werden nicht gelesen. Die Datei `WebCacheV01.dat` von Internet Explorer und dem alten
   Edge wird von `parse-ese webcache` gelesen: siehe [Internet Explorer und Edge Legacy](webcache.md).
 
@@ -189,7 +194,7 @@ Jede Tabelle beginnt mit diesen Feldern:
 | `Count` | Wie oft der Wert eingegeben wurde. |
 | `GUID` | Der Bezeichner des Eintrags bei Firefox, den Entfernungsdatensätze nennen. |
 | `Sources` | Woher Firefox den Eintrag gespeichert hat, in den Versionen, die dies festhalten (in CSV durch einen senkrechten Strich getrennt). |
-| `RowID` | Zeilen-ID des Eintrags; leer/null, wenn sie bei der Wiederherstellung fehlt. Eine tatsächlich gespeicherte Null bleibt `0`. |
+| `RowID` | Die Zeilen-ID des Eintrags; leer, wenn ein wiederhergestellter Datensatz sie verloren hat. Eine Zeilen-ID von null bleibt `0`. |
 
 ## Automatisches Parsen { #automatic-parsing }
 

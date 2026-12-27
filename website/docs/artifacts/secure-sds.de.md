@@ -110,7 +110,7 @@ JSON/JSONL haben dieselben Felder und Namen, mit Zahlen als Zahlen, `null` für 
 2. Betrachten Sie die Besitzer, die Benutzerkonten sind (`S-1-5-21-…`): welche Dateien einem verdächtigen Konto
    gehören und welche Konten Dateien in Systemverzeichnissen besitzen.
 3. Suchen Sie nach freizügigen ACLs auf Verzeichnissen, aus denen Programme ausgeführt oder geladen werden: `Everyone`,
-   `Authenticated Users` oder `User` mit `(F)`, `(M)` oder `(W)` sowie NULL-DACLs.
+   `Authenticated Users` oder `Users` mit `(F)`, `(M)` oder `(W)` sowie NULL-DACLs.
 4. Eine Sicherheitsbeschreibung, die nur von einer Datei oder von einer ungewöhnlichen Gruppe von Dateien verwendet wird, kann auf Dateien hinweisen, die
    außerhalb einer normalen Installation erstellt oder geändert wurden.
 5. Bestätigen Sie Besitz- und Berechtigungsänderungen mit Einträgen des Security-Ereignisprotokolls (4670, 4663 mit einer

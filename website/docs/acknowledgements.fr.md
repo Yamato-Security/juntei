@@ -41,7 +41,7 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 - [**Sigma**](https://github.com/SigmaHQ/sigma), créé par Florian Roth et Thomas Patzke et maintenu par la communauté SigmaHQ, est le format de règles de `parse-file iis --sigma` et `auto-parse --sigma`. Les [règles IIS](https://github.com/Yamato-Security/iis-sigma-rules) intégrées, partagées avec Kumade, comprennent des règles SigmaHQ pour serveurs web et des travaux adaptés de BLuef0x27, OffSeq, Lars Ostmann et Axon Consulting Services. Les [sources des règles IIS](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md) citent chacune d'elles. Le [fork](https://github.com/Yamato-Security/sigma-rust) de [**sigma-rust**](https://github.com/jopohl/sigma-rust) de Johannes Pohl maintenu par Yamato Security les évalue, y compris les règles de corrélation.
 - [**evtx**](https://github.com/omerbenamram/evtx), d'Omer Ben-Amram, lit les journaux d'événements dont proviennent les dates de modification de `persistence-hunter`, ainsi que les enregistrements des blocs que `carve-evtx` récupère.
 
-- La **spécification regf** et **yarp** de Maxim Suhanov ont guidé les structures du Registre, la relecture
+- La **spécification regf** et **yarp** de Maxim Suhanov ont guidé les structures du Registre, le rejeu
   des journaux de transactions et la récupération des enregistrements supprimés ; son **dfir_ntfs** a servi de référence pour les enregistrements INDX et
   le carving de l'index slack.
 - **INDXRipper** de Harel Segev constitue une référence supplémentaire pour le carving des noms de fichiers dans l'index slack.
@@ -147,7 +147,7 @@ L'analyse des stratégies de groupe suit les spécifications
 
 Les preuves publiques du
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) d'Andrew Rathbun, de NIST CFReDS, de Plaso,
-de rifiuti2, de Regipy, d'Artemis, du wddh-parser d'Orange Cyberdefense, des dépôts de test de parseurs et d'autres collections dûment licenciées permettent d'effectuer des tests
+de rifiuti2, de Regipy, d'Artemis, du wddh-parser d'Orange Cyberdefense, des dépôts de test de parseurs et d'autres collections publiées sous une licence appropriée permettent d'effectuer des tests
 de non-régression sur de véritables données Windows. Juntei conserve les notes d'attribution et de licence à côté des fichiers
 de test inclus. La base de données du contrôleur de domaine provient de
 [The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) de James

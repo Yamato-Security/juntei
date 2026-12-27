@@ -155,7 +155,7 @@ con `--assume-offset` genera un evento a partir de cada `Time`: `PowerShell tran
 `PowerShell command (transcript)` y `PowerShell transcript end`. Los comandos sin hora de inicio no generan ningún
 evento y se cuentan como registros sin hora.
 
-Si solo queda la cabecera de invocación, `PowerShell invocation header (command missing)` conserva su hora. Este dato por sí solo no permite saber qué comando se ejecutó ni si tuvo éxito.
+Si solo queda el encabezado de invocación, `PowerShell invocation header (command missing)` conserva su hora. Este dato por sí solo no permite saber qué comando se ejecutó ni si tuvo éxito.
 
 ## Estrategia de investigación { #investigation-strategy }
 

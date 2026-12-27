@@ -36,18 +36,21 @@ Juntei analisa arquivos já coletados do Windows. Use uma ferramenta de aquisiç
 
 ## Arquivos que devem ser coletados juntos { #files-that-must-travel-together }
 
+Por padrão, o Juntei tenta reproduzir na memória os logs de transações dos bancos de dados ESE abaixo. Colete com cada banco a sequência completa dos logs correspondentes e o ponto de verificação. Se a reprodução não for possível, o Juntei informa o motivo e lê o banco original. Verifique o estado da reprodução antes de presumir que as alterações mais recentes estão presentes.
+
 - Colete os hives do Registro com os arquivos `.LOG`, `.LOG1` e `.LOG2` adjacentes. O Juntei pode reproduzir os logs
   nos comandos de Registro e no ShimCache quando o hive está sujo (dirty).
-- Colete o `SRUDB.dat` do SRUM de forma consistente. Atualmente, o Juntei relata um banco de dados ESE sujo, mas
-  não reproduz os `SRU*.log`; os registros existentes apenas nesses logs ficam indisponíveis.
+- Colete o `SRUDB.dat` do SRUM com os logs de transação `SRU*.log` e o `SRU.chk` ao lado dele. Quando o banco de
+  dados está sujo, o Juntei reproduz os logs em memória; sem eles, os registros existentes apenas nos logs ficam
+  indisponíveis.
 - Colete o `$MFT` junto com o `$Extend/$J` sempre que possível. O registro USN armazena referências de arquivo do pai,
   não um caminho completo; o MFT melhora a resolução dos caminhos.
 - Colete o `$LogFile` com o `$MFT` do mesmo volume, no momento mais próximo possível. O `$LogFile` se sobrescreve
   rapidamente; uma coleta posterior pode perder totalmente os registros de redo/undo anteriores.
 - Colete o SRUM com o hive `SOFTWARE` correspondente para resolver os nomes de contas e de perfis Wi-Fi.
 - Colete o diretório `Sum` inteiro do Registro de acesso do usuário: o `SystemIdentity.mdb` fornece os nomes das
-  funções e lista os bancos de dados anuais `{GUID}.mdb`. Assim como no SRUM, o Juntei não reproduz os logs de
-  transação `Svc*.log` do UAL.
+  funções e lista os bancos de dados anuais `{GUID}.mdb`. Assim como no SRUM, o Juntei reproduz os logs de
+  transação `Svc*.log` e o `Svc.chk` que estão ao lado de um banco de dados sujo.
 - Colete os bancos de dados dos navegadores com os arquivos `-wal` ao lado deles (`places.sqlite-wal`,
   `cookies.sqlite-wal`): as alterações mais recentes, e as versões mais antigas das páginas das quais as entradas
   excluídas são recuperadas, só ficam ali até o navegador fazer um checkpoint.
@@ -55,10 +58,10 @@ Juntei analisa arquivos já coletados do Windows. Use uma ferramenta de aquisiç
   atividades mais recentes no arquivo `-wal`, e no Windows 11 todas as tabelas podem estar lá enquanto o arquivo
   do banco de dados é uma página vazia.
 - Colete a pasta `WebCache` inteira: o Windows mantém o `WebCacheV01.dat` aberto enquanto o usuário está conectado,
-  e suas alterações mais recentes ficam apenas nos logs de transação `V01*.log`, que o Juntei não reproduz.
+  e suas alterações mais recentes ficam apenas nos logs de transação `V01*.log`, que o Juntei reproduz em memória.
 - Colete a pasta `Applications\Windows` inteira do Windows Search a partir de uma imagem, de uma cópia de sombra de
   volume ou após parar o serviço `WSearch`: o `Windows.edb` fica aberto enquanto o serviço está em execução, e suas
-  alterações mais recentes ficam apenas nos logs de transação `MSS*.log`, que o Juntei não reproduz. No Windows 11
+  alterações mais recentes ficam apenas nos logs de transação `MSS*.log`, que o Juntei reproduz em memória. No Windows 11
   22H2 e posteriores, as alterações mais recentes do `Windows.db` e do `Windows-gather.db` ficam em seus arquivos
   `-wal`, que o Juntei lê: colete-os também.
 - Colete os arquivos OST e PST do Outlook com o Outlook fechado, ou a partir de uma imagem de disco ou de uma cópia de
@@ -67,7 +70,7 @@ Juntei analisa arquivos já coletados do Windows. Use uma ferramenta de aquisiç
 - Colete a árvore `Quarantine` inteira do Defender para que Entries, ResourceData e Resources possam ser associados.
 - Colete a pasta NTDS inteira de um controlador de domínio (`ntds.dit`, todos os `edb*.log` e o `edb.chk`) em
   um mesmo momento, com o SYSVOL do mesmo controlador de domínio. As alterações mais recentes do banco de dados
-  podem estar apenas nos logs, que o Juntei pesquisa, mas não reproduz: consulte
+  podem estar apenas nos logs, que o Juntei reproduz em memória: consulte
   [Um banco de dados sujo](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Cuidados com sistemas ativos { #live-system-cautions }

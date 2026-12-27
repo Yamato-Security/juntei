@@ -22,7 +22,7 @@ C:\Windows\System32\config\SAM.LOG1
 C:\Windows\System32\config\SAM.LOG2
 ```
 
-Hive နှင့် log များကို လုံလောက်သော privilege/raw ဝင်ရောက်ခွင့်ဖြင့် စုဆောင်းပါ။ Host အထောက်အထားကို collection
+Hive နှင့် log များကို လုံလောက်သော privilege/raw ဝင်ရောက်ခွင့်ဖြင့် စုဆောင်းပါ။ Host ကို ခွဲခြားသိရှိစေသော အချက်အလက်များကို collection
 အတွင်းရှိ သက်ဆိုင်ရာ `SYSTEM` hive မှ ဖြည့်စွက်နိုင်ပါသည်။
 
 ## စိစစ်သူများ သတိပြုရန် { #analyst-cautions }
@@ -74,19 +74,19 @@ juntei parse-registry sam -d evidence/ -t jsonl \
 | `AccountFlagsValue` | မှန်ကန်မှု စစ်ဆေးရန်နှင့် မပံ့ပိုးသော bit များအတွက် raw ဂဏန်း flag များ။ |
 | `CountryCode`, `CodePage` | Account ၏ locale/code-page metadata။ များသောအားဖြင့် context ဖြစ်ပြီး attribution မဟုတ်ပါ။ |
 | `LastLogonUTC`, `LastLogonWholeSecondsUTC` | တူညီသော last-logon အခြေအနေကို precision အပြည့်ဖြင့်နှင့် စက္ကန့်ပြည့် compatibility ဖြင့်။ ပြည့်စုံသော မှတ်တမ်း မဟုတ်ပါ။ |
-| `PasswordLastSetUTC` | မှတ်တမ်းတင်ထားသော password ပြောင်းလဲချိန်။ မမျှော်လင့်ထားသော မကြာသေးမီ/ဟောင်းနွမ်းသော တန်ဖိုးများကို စုံစမ်းပါ။ |
+| `PasswordLastSetUTC` | မှတ်တမ်းတင်ထားသော password ပြောင်းလဲချိန်။ မမျှော်လင့်ထားသော မကြာသေးမီ/ဟောင်းသော တန်ဖိုးများကို စုံစမ်းပါ။ |
 | `AccountExpirationUTC` | အကန့်အသတ်ရှိလျှင် ပြင်ဆင်ထားသော သက်တမ်းကုန်ဆုံးချိန်။ Null သည် never/not set ဟု ဆိုလိုနိုင်ပါသည်။ |
 | `LastFailedLogonUTC` | SAM အခြေအနေတွင် မှတ်တမ်းတင်ထားသော နောက်ဆုံး မအောင်မြင်သည့် စက်တွင်း logon။ Security event များဖြင့် အတည်ပြုပါ။ |
 | `FailedLogonCount`, `LogonCount` | Windows-specific update အပြုအမူရှိသော စုစုပေါင်း/အခြေအနေ counter များ။ တိကျသော event အရေအတွက် မဟုတ်ဘဲ context အဖြစ် အသုံးပြုပါ။ |
 | `PasswordHint` | အသုံးပြုသူ ပေးထားသော အရေးကြီး hint။ password ပုံစံများကို ဖော်ထုတ်နိုင်ပါသည်။ သင့်လျော်စွာ ကိုင်တွယ်ပါ။ |
-| `InternetUserName` | ရှိလျှင် ချိတ်ဆက်ထားသော Microsoft account အထောက်အထား။ |
-| `HiddenFromLogonUI` | UI-ဝှက်ထားမှု အခြေအနေ။ RID မြင့်သော/မမျှော်လင့်ထားသော custom account များကို ပြန်လည်စစ်ဆေးပါ။ disabled ဟု မဆိုလိုပါ။ |
+| `InternetUserName` | ရှိလျှင် ချိတ်ဆက်ထားသော Microsoft account ၏ identity။ |
+| `HiddenFromLogonUI` | UI-ဝှက်ထားမှု အခြေအနေ (JSON တွင် `HiddenFromLogonUi`)။ RID မြင့်သော/မမျှော်လင့်ထားသော custom account များကို ပြန်လည်စစ်ဆေးပါ။ disabled ဟု မဆိုလိုပါ။ |
 | `HomeDirectory`, `HomeDrive`, `ProfilePath`, `LogonScript` | စက်တွင်း account ပတ်ဝန်းကျင်/logon ပြင်ဆင်မှု။ ပုံမှန်မဟုတ်သော script/UNC path များသည် persistence ကို ညွှန်ပြနိုင်ပါသည်။ |
 | `KeyLastWrittenUTC` | RID account-key ပြောင်းလဲချိန်။ key အဆင့်ဖြစ်ပြီး field တစ်ခုချင်းစီ မဟုတ်ပါ။ |
 | `NamesKeyLastWrittenUTC` | Username mapping-key ပြောင်းလဲချိန်။ account သက်တမ်းစက်ဝန်းကို ခန့်မှန်းရာတွင် အသုံးဝင်ပါသည်။ |
 | `LastLogonFiletime`, `PasswordLastSetFiletime`, `AccountExpirationFiletime`, `LastFailedLogonFiletime` | မှန်ကန်မှု စစ်ဆေးရန်နှင့် အထူး sentinel ကိုင်တွယ်ရန် ထိန်းထားသော raw 64-bit FILETIME တန်ဖိုးများ။ |
 | `TransactionLogStatus`, `LogsApplied` | Registry replay context။ |
-| `Problems` | F/V/Names အကြား သဘောမတူညီမှု၊ ပျောက်နေသော entry များ၊ ပုံစံမမှန်သော offset များ သို့မဟုတ် decode ပျက်စီးမှု။ |
+| `Problems` | F/V/Names အကြား မကိုက်ညီမှု၊ ပျောက်နေသော entry များ၊ ပုံစံမမှန်သော offset များ သို့မဟုတ် decode ပျက်စီးမှု။ |
 
 ## စုံစမ်းစစ်ဆေးမှု ဗျူဟာ { #investigation-strategy }
 

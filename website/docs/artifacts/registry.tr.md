@@ -40,7 +40,7 @@ kaydedilmiş (commit edilmiş) durumu içerir.
   gerçekte saklanan bir anahtar değildir.
 - Silinmiş kayıtlar kısmi, güncelliğini yitirmiş, kurtarma kaynakları arasında yinelenmiş veya
   üzerine yazılmış olabilir.
-- Yalnızca işlem günlüğünde bulunan kayıtlar geçmiş/ara durumu gösterir. `recovered_from` değerini
+- Yalnızca işlem günlüğünde bulunan kayıtlar geçmiş/ara durumu gösterir. `RecoveredFrom` değerini
   açıklayın.
 - `absent_value` sonucu, sorgulanan anahtarın var olduğu ancak ayrıştırılan durumda o değere sahip
   olmadığı anlamına gelir; değerin hiç var olmadığını kanıtlamaz.

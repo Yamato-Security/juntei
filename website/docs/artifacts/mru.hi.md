@@ -72,8 +72,8 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
   | jq 'select(.Value | test("powershell|cmd|mshta"; "i"))'
 ```
 
-Summary हर सूची की entries और जिन entries का समय अंत में दर्ज हुआ (टाइप किए गए पते, और हर
-सूची की सबसे हाल की entry) सबसे नई पहले क्रम में दिखाता है।
+Summary दिखाता है कि हर सूची में कितनी entries हैं, फिर सबसे हाल की तारीखों वाली entries (टाइप किए गए पते, और
+हर सूची की सबसे हाल की entry), सबसे नई पहले।
 
 ## आउटपुट fields { #output-fields }
 

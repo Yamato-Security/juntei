@@ -48,7 +48,7 @@ Domain Admins وEnterprise Admins وSYSTEM تحرير GPO.
 تحتفظ ذاكرة التخزين المؤقت لنهج المجموعة (`C:\Windows\System32\GroupPolicy\DataStore\<n>\sysvol\<domain>\Policies\{GUID}\`)
 بنسخ من مجلدات GPO التي طبّقها الكمبيوتر، ويحتوي `C:\Windows\System32\GroupPolicy\` على النهج المحلي.
 ويقرأها Juntei كما يقرأ SYSVOL. ويصف
-[دليل ملفات نهج المجموعة وحالة نهج المجموعة في السجل](group-policy.md) هذه المفاتيح والملفات،
+[دليل ملفات نهج المجموعة وحالة نهج المجموعة في سجل Windows](group-policy.md) هذه المفاتيح والملفات،
 ويقرأها `gpo-analysis` بالمحللات نفسها. والمقابل في سجلات الأحداث هو السجل
 `Microsoft-Windows-GroupPolicy/Operational`: إذ يسرد الحدثان 5312 و5313 كائنات GPO المطبّقة وتلك التي
 استُبعدت بالتصفية مع السبب، مثل `Denied (WMI Filter)` أو `Denied (Security)`. حلّل هذا السجل باستخدام
@@ -71,7 +71,7 @@ C:\Windows\System32\GroupPolicy\
 تعمل، ولا توجد أحدث تغييراتها إلا في سجلات المعاملات إلى أن تُكتب في قاعدة البيانات. واجمع SYSVOL من وحدة
 التحكم بالمجال نفسها، ومن أجهزة الكمبيوتر الأخرى خليتي `SOFTWARE` و`NTUSER.DAT` مع سجلات المعاملات الخاصة
 بهما ومجلد `System32\GroupPolicy`. وراجع [قاعدة بيانات غير متسقة](../commands/gpo-analysis.md#a-dirty-database)
-بشأن النسخة التي لم يُعَد تشغيل سجلاتها.
+بشأن النسخة التي لم يُعَد تطبيق سجلاتها.
 
 يحدد المفتاح نفسه مجلدي سجلات المعاملات (`Database log files path`) ونقطة التحقق (`DSA Working Directory`)، وقد يكونان على وحدة تخزين أخرى. اجمعهما أيضًا. إذا احتوت البيانات المجمعة على خلية `SYSTEM`، يجد Juntei السجلات هناك.
 
@@ -176,7 +176,7 @@ Policy وعبر أي مجموعات، مثل `alice -> CORP\Helpdesk -> CORP\IT`
 و`Link to a deleted GPO` و`Applied on a host but not in ntds.dit`
 و`In a host's Group Policy cache but not in ntds.dit`. وفي حالة GPO خبيث، قد يكون مثل هذا الصف هو الدليل
 الوحيد. ويعدّ `TransactionLogHits` كل معرّف GUID لـ GPO في كل سجل معاملات، بترميزي UTF-16 وASCII؛ وبالنسبة
-إلى معرّف GUID غير موجود في `ntds.dit`، قد لا يوجد كائن GPO إلا في السجل الذي لم يُعَد تشغيله.
+إلى معرّف GUID غير موجود في `ntds.dit`، قد لا يوجد كائن GPO إلا في السجل الذي لم يُعَد تطبيقه.
 
 ## تحذيرات للمحلل { #analyst-cautions }
 

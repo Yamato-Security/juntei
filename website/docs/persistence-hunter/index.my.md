@@ -24,7 +24,7 @@ juntei persistence-hunter -d evidence/ --min-severity info -o PersistenceHunter.
 ပုံသေတန်ဖိုးမှာ `medium` ဖြစ်သည်။ ပျောက်နေသော payload သို့မဟုတ် signer အထောက်အထားကြောင့် အပြည့်အဝ နှိုင်းယှဉ်၍ မရသည့်တိုင်
 ၎င်း၏ profile က တစ်စိတ်တစ်ပိုင်း allow ကိုက်ညီမှုများကို `LOW` အဖြစ် အမျိုးအစားခွဲနိုင်သည်။ allow ကိုက်ညီမှု သို့မဟုတ် မရင်းနှီးသော
 entry တစ်ခုခုကမျှ တစ်စုံတစ်ရာ အန္တရာယ်ရှိ/မရှိကို ဆုံးဖြတ်ပေးခြင်း မရှိပါ။ `auto-parse` သည် severity အားလုံးကို
-ထိန်းသိမ်းထားပြီးဖြစ်ကာ ကွန်ပျူတာတစ်လုံးစီ၏ `persistence/` အမျိုးအစားအောက်တွင် တွေ့ရှိချက်များကို ရေးသားသည်။
+ထိန်းသိမ်းထားပြီးဖြစ်ကာ ကွန်ပျူတာတစ်လုံးစီ၏ `Persistence/` အမျိုးအစားအောက်တွင် တွေ့ရှိချက်များကို ရေးသားသည်။
 
 ယန္တရားတစ်ခုကို အာရုံစိုက်ရန် အောက်ပါမှ ၎င်း၏ **Check ID** ကို ကူးယူပါ-
 
@@ -431,7 +431,7 @@ ATT&CK ID များသည် ကတ်တလောက်မှ အမွေ�
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | ဗလာမဟုတ်သော value အားလုံး |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | ဗလာမဟုတ်သော value အားလုံး |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | ဗလာမဟုတ်သော value အားလုံး |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | ဗလာမဟုတ်သော value အားလုံး |
 
 **စုံစမ်းစစ်ဆေးနည်း:** Remote application deployment များသည် ဤဆက်တင်များကို တမင်အသုံးပြုနိုင်သည်။ သက်ရောက်ခံရသော session များကို အတည်ပြုပြီး ရွေးချယ်ထားသော ညွှန်ကြားချက်များကို process အထောက်အထားထဲသို့ လိုက်ကြည့်ပါ။ Registration တစ်ခုတည်းက remote logon ကို မပြပါ။
@@ -1152,7 +1152,7 @@ Component Object Model (COM) သည် အပလီကေးရှင်းမ�
 
 **စုံစမ်းစစ်ဆေးနည်း:** `Path` နှင့် `SourceFile` တို့သည် activation-trigger အထောက်အထားကို ဖော်ထုတ်သည်။ `Value`
 တွင် ကိုယ်စားလှယ်လောင်း server ညွှန်ကြားချက် သို့မဟုတ် ဖော်ထုတ်မှု မရရှိနိုင်ပါက CLSID ပါဝင်သည်။ `Description`
-သည် trigger ကို CLSID နှင့် ဖမ်းယူထားသော registry source တို့နှင့် ချိတ်ဆက်ပေးသည်။ `ResolvedPath`/`Sha256` တို့သည်
+သည် trigger ကို CLSID နှင့် ဖမ်းယူထားသော registry source တို့နှင့် ချိတ်ဆက်ပေးသည်။ `ResolvedPath`/`SHA256` တို့သည်
 ဖော်ထုတ်ထားပြီး စုဆောင်းထားသော payload ကိုသာ ဖော်ပြသည်။ Executable အမည်သာပါသော AppID ဆက်နွယ်မှုကို ဖော်ထုတ်မထားဘဲ ထားသည်။
 Trigger သည် တရားဝင် ဖြစ်နိုင်သည်။ တည်ရှိမှုသည် sign-in၊ activation၊ လုပ်ဆောင်မှု သို့မဟုတ် တိုက်ခိုက်မှုကို သက်သေမပြပါ။
 Library URL၊ class registration၊ payload၊ အသုံးပြုသူ အခြေအနေနှင့် သီးခြားလွတ်လပ်သော လုပ်ဆောင်မှု log များကို စစ်ဆေးပါ။

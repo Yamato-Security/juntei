@@ -266,17 +266,17 @@ juntei parse-file group-policy -f Registry.pol -t jsonl
 
 ## `parse-file iis` { #parse-file-iis }
 
-Für jede Anfrage gilt die zuletzt gelesene Feldliste des IIS-W3C-Protokolls. Zeitangaben sind UTC. Pfad und Abfrage behalten ihre ursprüngliche Kodierung. Quelldatei und Zeilennummer verweisen auf den Beleg.
+Juntei parst IIS-W3C-Protokolle mit der Felddeklaration, die für die jeweilige Anfrage gilt. Die Zugriffszeit ist UTC. Pfad und Abfrage der Anfrage behalten ihre protokollierte Kodierung. Über Quelldatei und Zeilennummer finden Sie den ursprünglichen Beleg.
 
 Verwenden Sie IIS-Dateien mit der Endung `.log` und einer `#Fields:`-Zeile mit `cs-uri-stem`. Juntei überspringt die Zeilen vor der ersten unterstützten Felddeklaration.
 
-Juntei liest auch HTTP.sys-Fehlerprotokolle aus `Windows/System32/LogFiles/HTTPERR`, wenn `#Fields:` die Felder `cs-uri` und `s-reason` enthält. Filtere `LogType` nach `HTTPERR` und prüfe `ErrorReason` und `QueueName`. Fehler können vor der Übergabe an IIS auftreten. Ein fehlender Status lässt den Ausgang offen. Sigma prüft einzelne Fehler. Die IIS-Korrelation lässt sie aus.
+Juntei liest auch Fehlerprotokolle von HTTP.sys, deren `#Fields:`-Zeile `cs-uri` und `s-reason` deklariert. Sie liegen in `Windows/System32/LogFiles/HTTPERR`. Filtern Sie `LogType` nach `HTTPERR`, und prüfen Sie dann `ErrorReason` und `QueueName`. HTTP.sys kann einen Fehler protokollieren, bevor die Anfrage IIS erreicht. Ein fehlender Status lässt den Ausgang offen. Sigma-Regeln für einzelne Datensätze werden auch auf diese Fehler angewendet; IIS-Korrelationen schließen sie aus.
 
 `LoggedURI` enthält den vollständigen von HTTP.sys protokollierten Wert von `cs-uri`. HTTP.sys kann ihn bereits dekodiert oder gekürzt haben. Die Aufteilung am ersten `?` in `URIStem` und `URIQuery` ist daher nur eine Annäherung.
 
-Trifft eine Basisregel einer eigenen Korrelation auf einen HTTPERR-Eintrag zu, erscheint pro Scan eine Warnung mit der Anzahl unterdrückter Alarme. Mit `generate: true` im Sigma-Block `correlation` bleiben einzelne Alarme erhalten. HTTPERR-Einträge bleiben von der Korrelation ausgeschlossen.
+Trifft eine Basisregel, die in einer eigenen Korrelation verwendet wird, auf einen HTTPERR-Eintrag zu, warnt der Scanner einmal pro Scan und zählt die unterdrückten Alarme. Mit `generate: true` im Sigma-Block `correlation` bleiben einzelne Alarme erhalten. HTTPERR-Einträge bleiben von der Korrelation ausgeschlossen.
 
-Die IIS2heal-Regeln erkennen verdächtige User-Agents, Payload-Fragmente und mögliche Webshell-Pfade. Eine Korrelation sucht für denselben Client und dieselbe Website nach einer Umleitung oder Ablehnung, auf die weniger als 30 Minuten später eine `200` folgt. Die Pfade müssen unterschiedlich geschrieben sein und nach der Normalisierung übereinstimmen. Die zweite Anfrage muss `-` in `cs-username` enthalten. Eine fehlende Spalte reicht nicht aus.
+Die IIS2heal-Regeln erkennen verdächtige User-Agents, Payload-Fragmente und mögliche Webshell-Pfade. Eine Korrelation sucht für denselben Client und dieselbe Website nach einer Umleitung oder Ablehnung, auf die weniger als 30 Minuten später eine `200` folgt. Der Pfad muss unterschiedlich geschrieben sein, nach der Normalisierung aber übereinstimmen. Die zweite Anfrage muss `-` in `cs-username` enthalten; eine fehlende Spalte genügt nicht.
 
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
@@ -285,17 +285,17 @@ juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules l
 juntei auto-parse -d evidence -o parsed --sigma
 ```
 
-Der optionale Sigma-Scan enthält Regeln für NemesIIS und IIS2Bleed. Auch Sondierungen und fehlgeschlagene Versuche können Treffer auslösen. HTTP-Status und Endpunktdaten helfen zu klären, ob Code ausgeführt wurde. `--sigma-rules` lädt auch Sigma-Korrelationsregeln. Die mitgelieferte IIS2Bleed-Korrelation meldet eine Anfrage nach einem 8.3-Kurznamen, auf die derselbe Client eine Bereichsantwort erhält. Juntei verknüpft Anfragen nach Server und Website. Fehlen diese Felder im IIS-Protokoll, legen Sie die rotierten Protokolle jeder Website zusammen in einem eigenen Verzeichnis ab.
+Der Sigma-Scan ist optional. Die mitgelieferten Regeln enthalten Anfrageindikatoren für NemesIIS und IIS2Bleed. Ein Alarm kann auch auf eine Sondierung oder einen erfolglosen Versuch hinweisen. Prüfen Sie den HTTP-Status und Belege vom Endpunkt, bevor Sie darauf schließen, dass Code ausgeführt wurde. `--sigma-rules` lädt auch Sigma-Korrelationsregeln. Die mitgelieferte IIS2Bleed-Korrelation meldet eine Anfrage nach einem 8.3-Kurznamen, auf die derselbe Client eine Bereichsantwort erhält. Juntei verknüpft Anfragen nach Server und Website. Lässt IIS diese Felder weg, legen Sie die rotierten Protokolle jeder Website zusammen in einem eigenen Verzeichnis ab.
 
-Die [gemeinsamen IIS-Regeln](https://github.com/Yamato-Security/iis-sigma-rules) suchen im dekodierten URI nach SQL-Injection, Cross-Site-Scripting, eingeschleusten Betriebssystembefehlen, Pfadtraversierung und serverseitiger Anfragefälschung (SSRF). Die sechs Regeln für Angriffsmuster im URI ignorieren gewöhnliche `404`-Antworten. Bei einem Treffer melden sie auch `404.5`, `404.11`, `404.18` und `404.19`, da die IIS-Anforderungsfilterung den Versuch blockiert haben kann. Behalte beim Export `sc-substatus` bei. W3C-Standardprotokolle enthalten den Inhalt von POST-Anfragen nicht.
+Die [gemeinsamen IIS-Regeln](https://github.com/Yamato-Security/iis-sigma-rules) suchen im dekodierten URI nach SQL-Injection, Cross-Site-Scripting, eingeschleusten Betriebssystembefehlen, Pfadtraversierung und serverseitiger Anfragefälschung (SSRF). Die sechs Regeln für Angriffsmuster im URI ignorieren gewöhnliche `404`-Antworten. Passt das Muster, melden sie dennoch `404.5`, `404.11`, `404.18` und `404.19`, da die IIS-Anforderungsfilterung den Versuch blockiert haben kann. Behalten Sie beim Export der Protokolle `sc-substatus` bei. W3C-Standardprotokolle enthalten den Inhalt von POST-Anfragen nicht.
 
-Die Regeln erkennen in IIS-Protokollen auch für ProxyShell typische Exchange-Routen, ungewöhnliche POST-Anfragen an statische Exchange-Ressourcen, Hinweise auf SharePoint ToolShell, Suchen nach 8.3-Dateinamen mit Platzhaltern sowie POST-Anfragen an den Bash-Endpunkt von F5 iControl. Behalte `cs-uri-query` und `cs(Referer)` bei, sofern vorhanden.
+Die Regeln erkennen in IIS-Protokollen auch für ProxyShell typische Exchange-Routen, ungewöhnliche POST-Anfragen an statische Exchange-Ressourcen, Hinweise auf SharePoint ToolShell, Sondierungen nach 8.3-Dateinamen mit Platzhaltern sowie POST-Anfragen an den Bash-Endpunkt von F5 iControl. Behalten Sie `cs-uri-query` und `cs(Referer)` bei, sofern vorhanden.
 
-Weitere Regeln melden Zugriffe auf sensible Pfade, erzwungenes Browsen, Skripte in Upload-Ordnern und User-Agents von Scannern. Eine `304`-Antwort enthält keine Dateidaten. Ein erfolgreiches `PUT` auf einen Skriptpfad hat höhere Priorität als `MOVE` oder `COPY` über WebDAV. Prüfe die Dateiaktivität, um das Ziel zu bestimmen. Die Regel für Passwortversuche meldet mindestens 20 fehlgeschlagene IIS-Anmeldungen eines Clients an derselben Website innerhalb von fünf Minuten.
+Weitere Regeln melden Zugriffe auf sensible Pfade, erzwungenes Browsen, Skripte in Upload-Ordnern und User-Agents von Scannern. Eine `304`-Antwort enthält keine Dateidaten. Ein erfolgreiches `PUT` auf einen Skriptpfad hat höhere Priorität als `MOVE` oder `COPY` über WebDAV. Prüfen Sie die Dateiaktivität, um das Ziel zu bestimmen. Die Regel für Passwortversuche meldet mindestens 20 fehlgeschlagene IIS-Anmeldungen eines Clients an derselben Website innerhalb von fünf Minuten.
 
-Die Regel für CVE-2026-105519 prüft `cs-uri-stem` und `cs-uri-query` gemeinsam auf ein Traversal-Muster am Übergang vom Pfad zur Abfrage. Sie meldet Versuche auch bei einer Fehlerantwort des Servers. Eine Antwort mit `200` allein belegt keine Umgehung der Zugriffskontrolle.
+Die Regel für CVE-2026-105519 prüft `cs-uri-stem` und `cs-uri-query` gemeinsam auf ein Traversal-Muster am Übergang vom Pfad zur Abfrage. Sie meldet Versuche auch bei einer Fehlerantwort des Servers. Eine Antwort mit `200` allein beweist keine Umgehung der Autorisierung.
 
-Juntei überspringt erkennbaren FTP-, SMTP- und NNTP-Verkehr von IIS. Da ein stark genutzter Server Millionen Anfragen protokollieren kann, fügt [`super-timeline`](super-timeline.md) standardmäßig nur die Sigma-Treffer hinzu; mit `--include-iis-requests` kommen alle Anfragen hinzu.
+Juntei überspringt IIS-Protokolleinträge, die es als FTP, SMTP oder NNTP erkennen kann. Da ein stark genutzter Server Millionen Anfragen protokollieren kann, fügt [`super-timeline`](super-timeline.md) nur die Sigma-Alarme hinzu, sofern Sie nicht `--include-iis-requests` angeben.
 
 Für Apache, Nginx und Tomcat verwenden Sie [`parse-file web-access-logs`](#parse-file-web-access-logs). Der Befehl schreibt dieselben Anfragespalten und wendet die Regeln an, die nicht nur für IIS gelten.
 

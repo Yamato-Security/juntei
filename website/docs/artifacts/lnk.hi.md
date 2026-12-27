@@ -68,10 +68,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | Target times | `TargetCreated`, `TargetModified`, `TargetAccessed`: LNK में दर्ज snapshots; उपयोगी ऐतिहासिक सुराग, वर्तमान target metadata नहीं। |
 | Target की मूल जानकारी | `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`: दर्ज किया गया target/launch context। Arguments अर्थ बदल सकते हैं। |
 | Volume | `DriveType`, `VolumeSerialNumber`, `VolumeLabel`: fixed/removable/network context की पहचान करें और अन्य शॉर्टकट से correlate करें। |
-| Paths | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetIDAbsolutePath`: पूरक path प्रस्तुतियाँ। असहमति और shell namespace paths की समीक्षा करें। |
-| Launch व्यवहार | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinId`: shell target को कैसे launch या configure करता है। `Args` अत्यंत महत्वपूर्ण है। |
-| NTFS पहचान | `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`: link बनाते समय का target reference; दोनों को `$MFT` से मिलाएँ। |
-| Tracking | `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: distributed-link tracking। इसे correlation के लिए उपयोग करें, अकेले attribution के लिए नहीं। |
+| Paths | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetID-AbsolutePath`: पूरक path प्रस्तुतियाँ। असहमति और shell namespace paths की समीक्षा करें। |
+| Launch व्यवहार | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinID`: shell target को कैसे launch या configure करता है। `Args` अत्यंत महत्वपूर्ण है। |
+| NTFS पहचान | `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`: link बनाते समय का target reference; दोनों को `$MFT` से मिलाएँ। |
+| Tracking | `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: distributed-link tracking। इसे correlation के लिए उपयोग करें, अकेले attribution के लिए नहीं। |
 | अतिरिक्त blocks | `ExtraBlocksPresent`: उपलब्ध वैकल्पिक structures की सूची; बताती है कि कौन-से अन्य fields समर्थित हैं। |
 | प्रस्तुति | `Name`, `IconLocation`, `IconIndex`, `IconEnvironment`, `EnvironmentVariables`: display और environment-expanded target data। हमलावर भ्रामक नाम/icons का उपयोग कर सकते हैं। |
 | Shell फ़ोल्डर | `KnownFolder`, `SpecialFolder`: decode किए गए Windows shell folder identifiers। |

@@ -68,21 +68,21 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 | Група полів | Поля та їх інтерпретація |
 |---|---|
 | Джерело | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: контейнер Jump List і часові позначки його файлової системи. |
-| Програма | `AppId`, `AppIdDescription`: AppID з імені файлу та відоме зіставлення з програмою. Не робіть висновків про ідентичність на основі невідомого хешу. |
+| Програма | `AppID`, `AppID-Description`: AppID з імені файлу та відоме зіставлення з програмою. Не робіть висновків про ідентичність на основі невідомого хешу. |
 | Контейнер | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: структура/версія DestList і контекст заголовка. |
 | Впорядкування | `MRU`, `EntryNumber`: позиція за останнім використанням і шістнадцятковий ідентифікатор запису/потоку. |
 | Метадані використання | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: життєвий цикл/використання/стан закріплення в DestList. Інтерпретуйте з урахуванням версії. |
-| Хост/шлях | `Hostname`, `MacAddress`, `Path`, `DisplayPath`: розташування цілі та контекст відстеження. Хост/MAC не є єдиною підставою для атрибуції. |
+| Хост/шлях | `Hostname`, `MAC-Address`, `Path`, `DisplayPath`: розташування цілі та контекст відстеження. Хост/MAC не є єдиною підставою для атрибуції. |
 | Ідентифікатори відстеження | `FileBirthDroid`, `FileDroid`, `VolumeBirthDroid`, `VolumeDroid`: зіставляйте переміщені цілі та відстеження у вбудованих LNK. |
 | Примітки | `Notes`: повідомляє про неприкріплені потоки, відновлені залишки або інший контекст парсера. |
-| Вбудований LNK | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetIDAbsolutePath`, `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`, `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: інтерпретуйте, як описано на сторінці [Ярлики LNK](lnk.md). |
+| Вбудований LNK | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetID-AbsolutePath`, `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`, `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: інтерпретуйте, як описано на сторінці [Ярлики LNK](lnk.md). |
 | Додаткові дані LNK | `NetworkPath`, `Name`, `IconLocation`: мережеві поля та поля відображення з вбудованого ярлика. |
 | Перевірка | `Problems`: відсутні потоки, усічення, розбіжність лічильників або пошкодження посилань. |
 
 ## Поля CSV CustomDestinations { #customdestinations-csv-fields }
 
-Вивід користувацьких списків починається з `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
-`AppIdDescription` і `EntryName` (назва категорії або `Tasks`), за якими йдуть усі вбудовані поля LNK,
+Вивід користувацьких списків починається з `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
+`AppID-Description` і `EntryName` (назва категорії або `Tasks`), за якими йдуть усі вбудовані поля LNK,
 перелічені вище, а потім `Notes`, `NetworkPath`, `Name`, `IconLocation` і `Problems`.
 
 JSON/JSONL додатково зберігає заголовок DestList, оцінку/контрольну суму/сховище властивостей кожного запису,

@@ -1,21 +1,16 @@
 # ESE-Befehle { #ese-commands }
 
-`parse-ese` verarbeitet Datenbanken der Extensible Storage Engine. `SRUDB.dat` von SRUM ist eine ESE-Datenbank;
-der optionale SOFTWARE-Hive ergänzt Konto- und WLAN-Namen. Ebenso sind die Datenbanken der Benutzerzugriffsprotokollierung
-von Windows Server (`Current.mdb`, `{GUID}.mdb` und `SystemIdentity.mdb`) ESE-Datenbanken, ebenso wie `WebCacheV01.dat`,
-in der Internet Explorer und der alte Edge ihren Verlauf, ihre Downloads, Cookies und ihren Cache speichern,
-`Windows.edb`, der Windows-Search-Index bis Windows 11 21H2 (den SQLite-Index von 22H2 und neuer liest
-[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)), und `qmgr.db`, die Job-Warteschlange des
-Background Intelligent Transfer Service (BITS) unter Windows 10 und neuer.
-Auch die Active-Directory-Datenbank eines Domänencontrollers, `ntds.dit`, ist eine ESE-Datenbank.
-Dasselbe gilt für die Datenbank einer Zertifizierungsstelle der Active Directory-Zertifikatdienste,
-`<CA name>.edb` in `Windows\System32\CertLog`.
+`parse-ese` liest Datenbanken der Extensible Storage Engine.
 
-Eine von einem laufenden System kopierte Datenbank ist meist „dirty“: Ihre neuesten Änderungen stehen noch nur in
-ihren Transaktionsprotokollen. Jeder `parse-ese`-Befehl spielt die Protokolle neben einer „dirty“ Datenbank
-standardmäßig im Arbeitsspeicher ein, ohne eine Datei zu verändern, und gibt an, was er eingespielt hat;
-`--no-log-replay` liest die Datenbank so, wie sie ist. [`ese-recover`](ese-recover.md) schreibt eine
-wiederhergestellte Kopie. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
+- SRUM zeichnet die Ressourcennutzung in `SRUDB.dat` auf. Der optionale SOFTWARE-Hive liefert Konto- und WLAN-Namen.
+- Windows Server speichert die Benutzerzugriffsprotokolle in `Current.mdb`, `{GUID}.mdb` und `SystemIdentity.mdb`.
+- Internet Explorer und der alte Edge speichern Verlauf, Downloads, Cookies und Cache-Einträge in `WebCacheV01.dat`.
+- Windows Search verwendete bis Windows 11 21H2 die Datei `Windows.edb`. Für die SQLite-Indizes ab 22H2 verwenden Sie [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search).
+- Ab Windows 10 speichert der intelligente Hintergrundübertragungsdienst (BITS) seine Auftragswarteschlange in `qmgr.db`.
+- Domänencontroller speichern Active Directory-Konten und -Gruppen in `ntds.dit`.
+- Eine Zertifizierungsstelle der Active Directory-Zertifikatdienste speichert `<CA name>.edb` normalerweise in `Windows\System32\CertLog`.
+
+Bei einer im laufenden Betrieb kopierten Datenbank können die letzten Änderungen noch ausschließlich in den Transaktionsprotokollen stehen. Standardmäßig versucht jeder `parse-ese`-Befehl, diese Protokolle im Arbeitsspeicher wiederzugeben. Ist das nicht möglich, nennt Juntei den Grund und liest die Datenbank im erfassten Zustand. Die Quelldateien bleiben unverändert. Mit `--no-log-replay` überspringen Sie die Wiedergabe, mit [`ese-recover`](ese-recover.md) schreiben Sie eine wiederhergestellte Kopie. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
 
 ```text
 Version: 1.5.1 (Christmas Release)

@@ -32,14 +32,14 @@ Windows 10、11 與 Server 2022 中為 59 個）。每個類別只有一項設�
 - **未知的資料仍維持未知。** 不支援的修訂版本會連同診斷資訊一起保留。未知的設定旗標
   會讓 `Success` 與 `Failure` 保持空白，且不計入已稽核設定的數量。損毀的數量表無法將
   保留字提升為另一項稽核設定。擷取的資料可能包含名稱／GUID 目錄以外的額外欄位。
-  這些欄位的設定與數值 `SubcategoryId` 會被保留，但名稱／GUID 為空；未對應的欄位本身
+  這些欄位的設定與數值 `SubcategoryID` 會被保留，但名稱／GUID 為空；未對應的欄位本身
   並非損毀的證據。
 
 
 - **順序是 Windows 自己的順序。** 在一個類別內，設定是依子類別的訊息 ID 排序，而非依其
   GUID。Special Logon（`%%12548`，Logon/Logoff 的索引 4）排在 IPsec Quick Mode 之前。
   依 GUID 順序讀取的工具會將 Windows 10 的預設值回報為 Special Logon「No Auditing」與
-  IPsec Quick Mode「Success」。`SubcategoryId` 與事件 4719（System audit policy was
+  IPsec Quick Mode「Success」。`SubcategoryID` 與事件 4719（System audit policy was
   changed）所提供的 ID 相同，因此兩者可以相互比對。
 - **是現行生效的原則，而非其來源。** 群組原則與本機原則會寫入相同的值。群組原則的
   `audit.csv`（位於 SYSVOL 與 `C:\Windows\System32\GroupPolicy`）顯示的是原本預計套用的

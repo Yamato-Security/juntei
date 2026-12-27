@@ -66,9 +66,11 @@ Se admiten los manifiestos actuales con rutas relativas a la salida y las export
 
 Cuando un manifiesto identifica una imagen VHDX o E01, las referencias de origen incluyen la imagen y la ruta interna, y el nombre de la imagen se conserva en el contexto del evento. No se necesita el espacio temporal de preparación para leer los resultados analizados.
 
-Se toma una fuente sin procesar del registro o de un comando manifiesto inequívoco. Con `-d`, las referencias al origen sin formato son relativas al directorio de pruebas y `Details.ParsedFile` son relativas al directorio analizado. Las tablas SRUM CSV se asignan a una base de datos solo cuando el host tiene un SRUDB.dat recopilado de forma única e identificable. De lo contrario, `SourceFile` apunta al archivo analizado y `Details.RawSourceAvailable` es `false`.
+El origen sin procesar se toma del registro o de un comando del manifiesto que no sea ambiguo. Con `-d`, las referencias al origen sin procesar son relativas al directorio de evidencias, y `Details.ParsedFile` es relativo al directorio de resultados del análisis. Las tablas CSV de SRUM se asignan a una base de datos solo cuando el host tiene un único SRUDB.dat recopilado que pueda identificarse sin ambigüedad. De lo contrario, `SourceFile` apunta al archivo analizado y `Details.RawSourceAvailable` es `false`.
 
 Una entrada independiente se referencia por su nombre de archivo. Las entradas con el mismo nombre de archivo usan referencias `./Inputs/<ID>/<filename>` distintas. Las rutas absolutas de origen sin procesar situadas fuera de las raíces de evidencias conocidas usan identificadores `./Sources/<ID>/<filename>`. Estas referencias opacas mantienen la distinción entre orígenes sin exportar los nombres de directorio absolutos del analista; para identificar el origen real, consulte el registro nativo mediante `ParsedFile` y `InputRecord`. Las rutas registradas en la evidencia, como las rutas de ejecutables de Windows, no se modifican.
+
+Las entradas actuales de Juntei usan etiquetas abreviadas como `Comp`, `Filename`, `Args` y `Attr`. El CSV de la MFT también acepta los encabezados actuales `File`, `SN`, `ParentEntryNum`, `ParentSN`, `Type`, `USN`, `LogfileSN` y `HasADS`, y mantiene intactas las generaciones de números de secuencia y las distinciones DOS/ADS. Se siguen aceptando las etiquetas exportadas más antiguas, y `SourceField` conserva la grafía de la entrada real. La entrada de Hayabusa conserva su propio campo `Computer`. Los metadatos del sector de arranque y de los descriptores de seguridad sin marcas de tiempo de eventos permanecen en los resultados analizados originales; no crean eventos en la línea de tiempo.
 
 ## Campos comunes de los eventos { #common-event-fields }
 
@@ -112,8 +114,6 @@ Estos valores predeterminados de la MFT se aplican al CSV de la MFT de Juntei, q
 
 ## Qué significan las marcas de tiempo { #what-the-times-mean }
 
-[Directiva de grupo](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — La cronología distingue la edición de la preferencia en UTC, la última escritura de la clave y el inicio y fin del procesamiento. Se omiten la fecha de actualización sin desfase fiable y los scripts configurados sin hora.
-
 Una marca de tiempo es una evidencia sobre un objeto registrado. Por sí sola, no prueba una ejecución ni un ataque. Los adaptadores mantienen deliberadamente estas distinciones:
 
 | Artefactos | Interpretación en la línea de tiempo |
@@ -126,8 +126,12 @@ Una marca de tiempo es una evidencia sobre un objeto registrado. Por sí sola, n
 | Bases de datos SQLite de navegadores | Visitas registradas, metadatos de última visita de páginas recuperadas, inicio y fin de descargas, creación, acceso y caducidad de cookies, y primer y último uso del historial de formularios o sus registros de eliminación. El fin de una descarga no prueba por sí solo que esta se completara ni que se ejecutara nada; la caducidad de una cookie es un plazo configurado. El estado de recuperación, la confianza y el origen se conservan en el contexto. |
 | WebCache de Internet Explorer y del Edge heredado | Acceso, creación y modificación, caducidad y sincronización de las entradas almacenadas, inicios de descarga, metadatos de cookies y acceso y limpieza de contenedores. Los datos de gestión interna de la caché no son automáticamente una evidencia de que un usuario abriera una página. |
 | Archivos PST, OST, MSG y OFT de Outlook | Envío y entrega de mensajes; creación y modificación de carpetas, elementos y adjuntos; inicio, fin y recordatorios del calendario; inicio, vencimiento, finalización y recordatorios de tareas; y propiedades con un tipo de hora explícito. Las horas programadas no prueban que se celebrara una reunión, que saltara un recordatorio ni que se ejecutara un programa. Una hora de entrega almacenada no prueba que se leyera el mensaje. |
-| Registro de acceso de usuario (UAL) | Metadatos de primer/último acceso, inserción/creación de bases de datos, tiempo de inicio del sistema operativo visto y almacenado por primera/última vez. La función, la cuenta, la dirección de origen y los contadores diarios siguen siendo contexto. Las fechas/conteos diarios no son inicios de sesión de medianoche inventados; La identidad sin tiempo y las filas DNS permanecen en los resultados analizados originales. |
+| Registro de acceso de usuarios (UAL) | Metadatos de primer y último acceso, inserción y creación en la base de datos, primera y última vez que se vio, y hora de arranque del sistema operativo almacenada. El rol, la cuenta, la dirección de origen y los contadores diarios siguen siendo contexto. Las fechas y los recuentos diarios no se convierten en inicios de sesión inventados a medianoche; las filas de identidad y de DNS sin hora permanecen en los resultados analizados originales. |
 | Análisis de directivas de grupo | Creación y cambio de GPO y de filtros WMI y el último cambio de cada atributo de GPO, de vínculo y de filtro WMI según los metadatos de replicación (con su versión y su controlador de dominio). Las ediciones de preferencias y el procesamiento de directivas de grupo son eventos de los archivos de directiva de grupo y del estado de las directivas en el Registro. Una hora de cambio no indica quién hizo el cambio; las horas de los archivos de SYSVOL quedan para la `$MFT`. |
+| [Directiva de grupo](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) | La línea de tiempo distingue la edición de una preferencia en UTC, la última escritura de la clave que la contiene y las horas de inicio y fin del procesamiento. La cadena original de actualización no tiene un desfase fiable. Queda fuera de la línea de tiempo, al igual que los scripts registrados sin hora. |
+| [Active Directory (NTDS)](../artifacts/ntds.md#timeline-behavior) | Creación y eliminación de objetos, cambios de contraseña, caducidad de cuentas, cambios de pertenencia a grupos y último inicio de sesión, en este controlador de dominio y replicado. El último inicio de sesión replicado puede tener hasta 14 días de retraso. |
+| [AD CS (CertLog)](../artifacts/certlog.md#timeline-behavior) | Envío y resolución de solicitudes, revocación y primer intento de publicación de la CRL, además del último si la hora es distinta. El periodo de validez del certificado no demuestra cuándo se utilizó. |
+| [BITS](../artifacts/bits.md#timeline-behavior) | Creación del trabajo, última modificación y finalización de la transferencia. La hora del archivo de origen se conserva en los detalles. |
 | Amcache | Últimas escrituras de las claves de inventario, contexto de la clave del volumen principal, fechas de instalación registradas y metadatos de enlace del PE. La presencia en el inventario o LinkDate no prueban por sí solos la ejecución. |
 | ShimCache | Hora de modificación del archivo almacenada, metadatos de actualización de la caché y última escritura de la clave de la caché. Ninguna es automáticamente una marca de tiempo de ejecución. |
 | SRUM | Marca de tiempo o intervalo de agregación del proveedor, inicio de la conexión, campos explícitos de intervalo de inicio y fin, y metadatos del identificador de la aplicación. Los bytes, la duración y otros contadores no son fechas. |
@@ -164,7 +168,7 @@ Los campos que se sabe que están en UTC y las marcas de tiempo con un desplazam
 
 Algunos campos de elementos del shell o FAT tienen semántica de hora local aunque un analizador previo los serialice con `Z`. La línea de tiempo conserva el valor analizado y el origen del campo; no puede recuperar la zona horaria del equipo investigado, que no consta, ni validar una conversión previa. Compruebe el artefacto sin procesar y la configuración del equipo antes de usar una hora de este tipo para una correlación precisa entre equipos.
 
-Una marca de tiempo ingenua sin zona horaria definida por artefactos se cuenta como no resuelta, en lugar de tratarse silenciosamente como UTC. Si la evidencia lo justifica, proporcione una compensación fija firmada:
+Una marca de tiempo sin zona horaria (naive), cuya zona horaria tampoco define el artefacto, se cuenta como no resuelta, en lugar de tratarse silenciosamente como UTC. Si la evidencia lo justifica, indique un desfase fijo con signo:
 
 ```bash
 juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
@@ -184,19 +188,19 @@ Cuatro categorías opcionales se excluyen de forma predeterminada:
 
 ## Registros de salida y omitidos { #output-and-skipped-records }
 
-El comando escribe **solo la línea de tiempo** seleccionada con `-o`, en el formato elegido con `-t` (`csv` por defecto, o `jsonl`). No crea archivos complementarios de resumen, de diagnóstico o sin tiempo, ni spools de diagnóstico por registro. Los archivos complementarios existentes de ejecuciones anteriores no se modifican.
+El comando escribe **solo la línea de tiempo** seleccionada con `-o`, en el formato elegido con `-t` (`csv` por defecto, o `jsonl`). No crea archivos complementarios de registros sin hora, de diagnóstico ni de resumen, ni archivos temporales (spools) de diagnóstico por registro. Los archivos complementarios existentes de ejecuciones anteriores no se modifican.
 
-Por defecto, la salida es compacta y se comprime con gzip. `-o SuperTimeline.csv` crea `SuperTimeline.csv.gz`. Para un archivo sin comprimir, usa `--no-compression` y un nombre sin el sufijo `.gz`. `--full` conserva los mensajes, los detalles y las filas individuales de los nombres cortos de la MFT. Las opciones son independientes.
+Por defecto, la salida es compacta y se comprime con gzip. Por ejemplo, `-o SuperTimeline.csv` crea `SuperTimeline.csv.gz`. Para un archivo sin comprimir, use `--no-compression` y un nombre sin el sufijo `.gz`. Use `--full` para conservar todos los mensajes y detalles originales y las filas separadas de los nombres cortos de la MFT. Las dos opciones son independientes entre sí.
 
 Un nombre corto de la MFT solo se agrupa si la correspondencia es única en ambos sentidos y las marcas de tiempo FN coinciden antes de filtrar por fecha. Los nombres ambiguos conservan filas independientes.
 
-Si la referencia del nombre corto difiere de la del nombre largo, consulta `ShortNameInputRecord`, `ShortNameLocation` o `ShortNameSourceField` en `Details`.
+Un nombre agrupado usa el archivo analizado, el registro de entrada, la ubicación y el campo de origen de la fila del nombre largo. Cuando una referencia difiere, consulte `ShortNameInputRecord`, `ShortNameLocation` o `ShortNameSourceField` en `Details` para localizar el nombre corto. Timesketch conserva su mensaje obligatorio en ambos modos.
 
-El resumen del terminal informa la cantidad de eventos de la línea de tiempo y registros sin tiempo. La marca de tiempo no válida distinta de cero y los recuentos de zonas horarias no resueltas se muestran por separado. Con `--sort`, también informa el número de duplicados consolidados. Indica además cuántas horas de nombres cortos se conservaron en el nombre largo y, con `--merge-times`, cuántos eventos se fusionaron en la fila de otro evento. Conserve los resultados analizados originales para los registros que no producen un evento de línea de tiempo y para el contexto completo del artefacto.
+El resumen del terminal indica el número de eventos de la línea de tiempo y de registros sin hora. Los recuentos de marcas de tiempo no válidas y de zonas horarias no resueltas se muestran por separado cuando no son cero. Con `--sort`, también indica el número de duplicados consolidados. Indica además cuántas horas de nombres cortos se conservaron en el nombre largo y, con `--merge-times`, cuántos eventos se fusionaron en la fila de otro evento. Conserve los resultados analizados originales para los registros que no producen un evento de línea de tiempo y para el contexto completo del artefacto.
 
-Las fechas válidas que esperan una suposición justificada de zona horaria cuentan como zonas horarias no resueltas, en lugar de marcas de tiempo no válidas. No se inventa ninguna marca de tiempo y los registros sin un tiempo mapeado utilizable no se insertan en la línea de tiempo como eventos de época sintéticos.
+Las fechas válidas que esperan una suposición justificada de zona horaria cuentan como zonas horarias no resueltas, en lugar de marcas de tiempo no válidas. No se inventa ninguna marca de tiempo, y los registros sin una hora asignada utilizable no se insertan en la línea de tiempo como eventos de época sintéticos.
 
-Los registros con tiempos válidos fuera del rango solicitado se cuentan como filtrados, no sin tiempo. Una exportación exitosa significa que las entradas analizadas seleccionadas se procesaron exitosamente; no significa que todos los artefactos hayan sido recolectados, que cada campo tenga una marca de tiempo o que cada ataque sea detectable.
+Los registros con horas válidas fuera del intervalo solicitado se cuentan como filtrados, no como registros sin hora. Una exportación correcta significa que las entradas analizadas seleccionadas se procesaron correctamente; no significa que se hayan recopilado todos los artefactos, que cada campo tenga una marca de tiempo o que cada ataque sea detectable.
 
 Las exportaciones CSV pueden aplanar metadatos anidados: los perfiles de Información del sistema, los puntos de montaje de usuario de USB, los elementos del shell y otros contextos estructurados pueden ser más completos en JSON/JSONL nativo. Use la entrada nativa cuando esos campos sean importantes. La línea de tiempo no puede reconstruir datos que una exportación CSV haya omitido. Los ID de artefacto no admitidos y los archivos de entrada mal formados provocan un error, en lugar de un resultado correcto con datos parciales.
 
@@ -204,7 +208,7 @@ Las exportaciones CSV pueden aplanar metadatos anidados: los perfiles de Informa
 
 Las entradas se leen en flujo y se procesan en paralelo. De forma predeterminada, cada hilo de trabajo escribe un fragmento de eventos con formato; los fragmentos se concatenan en el orden de los archivos de entrada, sin ordenarlos ni volver a leer sus estructuras de eventos. El CSV tiene un único encabezado aunque se procesen varios archivos. El orden de salida es determinista sea cual sea el número de hilos de trabajo; no implica un orden cronológico.
 
-`Input files` muestra el tamaño combinado de las entradas analizadas seleccionadas y las líneas de tiempo Hayabusa. `Results saved` muestra el tamaño del archivo de línea de tiempo guardado. Ambos utilizan las mismas unidades `KiB`/`MiB`/`GiB` legibles por humanos que `auto-parse`.
+`Input files` muestra el tamaño combinado de las entradas analizadas seleccionadas y de las líneas de tiempo de Hayabusa. `Results saved` muestra el tamaño del archivo de línea de tiempo guardado. Ambos utilizan las mismas unidades `KiB`/`MiB`/`GiB` legibles por humanos que `auto-parse`.
 
 Con `--sort`, los búferes se vuelcan a un directorio temporal privado y, a continuación, unas pasadas de fusión acotadas producen una salida cronológica. La ordenación usa los segundos enteros completos y los nanosegundos, incluidas las fechas anteriores a 1970. El orden entre horas iguales es determinista sea cual sea el número de hilos de trabajo y el presupuesto de ordenación. Una barra de progreso avanza por cada evento procesado durante las fusiones intermedias y finales, incluidas las pasadas repetidas. Aparece en una terminal y se oculta cuando la salida se redirige.
 
@@ -212,9 +216,17 @@ Con `--sort`, los búferes se vuelcan a un directorio temporal privado y, a cont
 
 El espacio temporal en disco debe dar cabida a los fragmentos de eventos con formato (modo predeterminado) o a los registros de ordenación expandidos y las pasadas de fusión (`--sort`), además de a los resultados finales. Ambos modos mantienen la preparación temporal de la salida y la protección que impide publicar resultados de entradas fallidas. Un registro puede generar muchos eventos, por lo que la línea de tiempo puede ser mucho mayor que la entrada. Filtre por intervalo de tiempo o por artefactos cuando proceda y elija un volumen temporal con suficiente espacio libre.
 
-Ctrl+C cancela de forma cooperativa, elimina los directorios privados de clasificación/preparación y sale con el código `130`. En Linux y macOS esto también se aplica a SIGTERM y SIGHUP. La cancelación se comprueba mientras se lee, normaliza, fusiona y escribe la línea de tiempo, antes de que comience la publicación. Una terminación imposible de detectar o una pérdida de energía aún pueden dejar archivos temporales.
+Ctrl+C cancela de forma cooperativa, elimina los directorios privados de ordenación/preparación y sale con el código `130`. En Linux y macOS esto también se aplica a SIGTERM y SIGHUP. La cancelación se comprueba mientras se lee, normaliza, fusiona y escribe la línea de tiempo, antes de que comience la publicación. Una terminación que no se puede capturar o un corte de energía pueden seguir dejando archivos temporales.
 
-Las salidas existentes requieren `-C`. La línea de tiempo no debe sobrescribir entradas, manifiestos, evidencia local referenciada o sus directorios de evidencia protegida. Los errores de entrada o de clasificación dejan intacta la línea de tiempo existente. La línea de tiempo completa se coloca junto a su destino y lo reemplaza atómicamente. Utilice un nuevo nombre de archivo de salida para cada ejecución cuando sea importante conservar una exportación completa anterior.
+Las salidas existentes requieren `-C`. La línea de tiempo no debe sobrescribir entradas, manifiestos, evidencia local referenciada o sus directorios de evidencia protegida. Los errores de entrada o de ordenación dejan intacta la línea de tiempo existente. La línea de tiempo completa se coloca junto a su destino y lo reemplaza atómicamente. Utilice un nuevo nombre de archivo de salida para cada ejecución cuando sea importante conservar una exportación completa anterior.
+
+## Analizadores de varias tablas más recientes { #newer-multi-table-parsers }
+
+El JSON/JSONL nativo incluye el nombre de cada tabla. En un CSV independiente, los adaptadores de navegadores, WebCache y Outlook identifican la tabla por su esquema de columnas, de modo que cambiar el nombre del CSV o usar los sufijos de origen del análisis automático no altera la interpretación de las marcas de tiempo. UAL mantiene sus campos de marca de tiempo conocidos y explícitos; los contadores de acceso y el texto no relacionado que parezca una fecha no se interpretan como fechas por suposición.
+
+Las filas de propiedades de Outlook solo se proyectan cuando su tipo declarado es un tipo de hora simple o multivalor. Una cadena que contiene una fecha sigue siendo una cadena. Los mensajes incrustados conservan sus ID de elemento y sus referencias al elemento principal, y las horas de extracción de los adjuntos no sustituyen a las marcas de tiempo almacenadas de los adjuntos. Las filas de archivos, destinatarios, contactos o propiedades sin marca de tiempo permanecen en la salida nativa, y el resumen del terminal las cuenta como registros sin hora.
+
+Los mismos esquemas de salida CSV y JSONL se aplican a estos analizadores; añadir un artefacto nuevo no añade cientos de columnas CSV. El contexto específico de cada artefacto permanece en `Details`.
 
 ## Más información { #further-details }
 
@@ -223,13 +235,3 @@ Las salidas existentes requieren `-C`. La línea de tiempo no debe sobrescribir 
 - [Salida y formato de Plaso](https://plaso.readthedocs.io/en/latest/sources/user/Output-and-formatting.html)
 - [Evidencia e interpretación](../overview/evidence-model.md)
 - [Formatos de salida](../getting-started/output-formats.md)
-
-Las entradas Juntei actuales utilizan etiquetas abreviadas como `Comp`, `Filename`, `Args` y `Attr`. MFT CSV también acepta los actuales `File`, `SN`, `ParentEntryNum`, `ParentSN`, `Type`, `USN`, `LogfileSN` y Encabezados `HasADS`, manteniendo intactas las generaciones de números de secuencia y las distinciones DOS/ADS. Se siguen aceptando etiquetas exportadas más antiguas y `SourceField` conserva la ortografía en la entrada real. La entrada Hayabusa conserva su propio campo `Computer`. Los metadatos del sector de arranque y del descriptor de seguridad sin marcas de tiempo de eventos permanecen en los resultados analizados originales; no crea eventos de línea de tiempo.
-
-## Analizadores de varias tablas más recientes { #newer-multi-table-parsers }
-
-El JSON/JSONL nativo incluye el nombre de cada tabla. En un CSV independiente, los adaptadores de navegadores, WebCache y Outlook identifican la tabla por su esquema de columnas, de modo que cambiar el nombre del CSV o usar los sufijos de origen del análisis automático no altera la interpretación de las marcas de tiempo. UAL mantiene sus campos de marca de tiempo conocidos y explícitos; los contadores de acceso y el texto no relacionado que parezca una fecha no se interpretan como fechas por suposición.
-
-Las filas de propiedades de Outlook solo se proyectan cuando su tipo declarado es un tipo de hora simple o multivalor. Una cadena que contiene una fecha sigue siendo una cadena. Los mensajes incrustados conservan sus ID de elemento y sus referencias al elemento principal, y las horas de extracción de los adjuntos no sustituyen a las marcas de tiempo almacenadas de los adjuntos. Las filas de archivos, destinatarios, contactos o propiedades sin marca de tiempo siguen siendo rastreables en la salida nativa y en el informe de registros sin marca de tiempo.
-
-Los mismos esquemas de salida CSV y JSONL se aplican a estos analizadores; añadir un artefacto nuevo no añade cientos de columnas CSV. El contexto específico de cada artefacto permanece en `Details`.

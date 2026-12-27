@@ -1,21 +1,16 @@
 # ESE 명령어 { #ese-commands }
 
-`parse-ese`는 ESE(Extensible Storage Engine) 데이터베이스를 처리합니다. SRUM의 `SRUDB.dat`는 ESE 데이터베이스이며,
-선택적으로 지정하는 SOFTWARE 하이브를 통해 계정 이름과 Wi-Fi 이름을 보강합니다. Windows Server의 사용자 액세스 로깅
-데이터베이스(`Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb`)도 ESE 데이터베이스이며, Internet Explorer와
-레거시 Edge가 방문 기록, 다운로드, 쿠키, 캐시를 저장하는 `WebCacheV01.dat`, Windows 11 21H2까지의 Windows Search 색인인
-`Windows.edb`(22H2 이후의 SQLite 색인은 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)가
-읽습니다), Windows 10 이상에서 BITS(Background Intelligent Transfer Service)의 작업 대기열인 `qmgr.db`도
-마찬가지입니다.
-도메인 컨트롤러의 Active Directory 데이터베이스인 `ntds.dit`도 ESE 데이터베이스입니다.
-Active Directory 인증서 서비스(AD CS) 인증 기관의 데이터베이스인 `Windows\System32\CertLog`의
-`<CA name>.edb`도 ESE 데이터베이스입니다.
+`parse-ese` 명령은 Extensible Storage Engine 데이터베이스를 읽습니다.
 
-실행 중인 시스템에서 복사한 데이터베이스는 보통 더티 상태이며, 최신 변경 사항은 아직 트랜잭션 로그에만
-있습니다. 모든 `parse-ese` 명령어는 기본적으로 더티 데이터베이스 옆에 있는 로그를 어떤 파일도 변경하지 않고
-메모리에서 재생하며, 무엇을 재생했는지 표시합니다. `--no-log-replay`를 지정하면 데이터베이스를 있는 그대로
-읽습니다. [`ese-recover`](ese-recover.md)는 복구된 사본을 기록합니다.
-[ESE 로그 재생](ese-recover.md)을 참조하십시오.
+- SRUM은 리소스 사용량을 `SRUDB.dat` 파일에 기록합니다. SOFTWARE 하이브도 제공하면 계정과 Wi-Fi 이름을 확인할 수 있습니다.
+- Windows Server는 사용자 액세스 로그를 `Current.mdb`, `{GUID}.mdb` 및 `SystemIdentity.mdb` 파일에 저장합니다.
+- Internet Explorer와 이전 버전의 Edge는 방문 기록, 다운로드, 쿠키, 캐시 항목을 `WebCacheV01.dat` 파일에 저장합니다.
+- Windows Search는 Windows 11 21H2까지 `Windows.edb` 파일을 사용했습니다. 22H2 이후 버전의 SQLite 인덱스에는 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) 명령을 사용하세요.
+- Windows 10부터 BITS(Background Intelligent Transfer Service)는 작업 큐를 `qmgr.db` 파일에 저장합니다.
+- 도메인 컨트롤러는 Active Directory 계정과 그룹을 `ntds.dit` 파일에 저장합니다.
+- Active Directory 인증서 서비스의 인증 기관은 일반적으로 `<CA name>.edb` 파일을 `Windows\System32\CertLog` 폴더에 저장합니다.
+
+실행 중인 시스템에서 복사한 데이터베이스는 최신 변경 사항이 아직 트랜잭션 로그에만 남아 있을 수 있습니다. 각 `parse-ese` 명령은 기본적으로 메모리에서 로그 재생을 시도합니다. 재생할 수 없으면 Juntei는 그 이유를 표시하고 수집 당시의 데이터베이스를 읽습니다. 원본 파일은 변경되지 않습니다. 재생을 건너뛰려면 `--no-log-replay` 옵션을, 복구한 사본을 저장하려면 [`ese-recover`](ese-recover.md) 명령을 사용하세요. 자세한 내용은 [ESE 로그 재생](ese-recover.md) 문서를 참조하세요.
 
 ```text
 Version: 1.5.1 (Christmas Release)

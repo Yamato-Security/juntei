@@ -53,7 +53,8 @@ Ausgabe. Verwenden Sie `-f` für eine einzelne Datei.
 
 ## Hinweise für die Analyse { #analyst-cautions }
 
-- Eine unveränderliche Beweiskopie analysieren. Juntei verwendet eine Speicherabbildung der Datei; die Datenbank darf während des Lesens weder geändert noch gekürzt werden.
+- Parsen Sie eine unveränderliche Beweiskopie. Ändern oder kürzen Sie die Datenbank nicht, während sie gelesen wird;
+  Juntei bildet die Datei für einen effizienten Zugriff in den Arbeitsspeicher ab.
 - `GatherTime` ist der Zeitpunkt, zu dem der Indexer das Element gelesen hat, nicht der Zeitpunkt, zu dem ein
   Benutzer es erstellt, geändert oder geöffnet hat. Die Indizierung läuft im Hintergrund, oft Minuten bis Stunden
   nach einer Änderung, und pausiert, während der Computer ausgelastet ist oder im Akkubetrieb läuft.
@@ -158,7 +159,7 @@ namens `Windows.edb` oder `Windows.db`, die kein Windows-Search-Index ist, wird 
 | `Store` | `System_Search_Store`: `file`, `mapi` (Outlook), `iehistory`, `csc` (Offlinedateien) oder `winrt` (Windows-Apps). |
 | `IsFolder`, `IsDeleted` | `System_IsFolder` und `System_IsDeleted`, wie gespeichert. |
 | `DeletedCount` | Der Löschzähler der Gatherer-Zeile. |
-| `Size` | `System_Size` in Bytes. Leer bei Ordnern, die einen Platzhalter enthalten. |
+| `Size` | `System_Size` in Bytes. Leer bei Ordnern, bei denen hier nur ein Platzhalter steht. |
 | `FileAttributes` | `System_FileAttributes` als Zahl (16 Verzeichnis, 32 Archiv, 2 versteckt, …). |
 | `FileOwner` | `System_FileOwner` (`DOMAIN\user`), wie der Indexer ihn gelesen hat. |
 | `DateCreated`, `DateModified`, `DateAccessed` | Die Zeiten der Datei, wie der Indexer sie übernommen hat (UTC). |
@@ -178,7 +179,7 @@ namens `Windows.edb` oder `Windows.db`, die kein Windows-Search-Index ist, wird 
 | `PropertyCount` | Anzahl der Eigenschaften, die der Property Store für das Element enthält. |
 | `OtherProperties` | Alle übrigen Eigenschaften als `Name=Value`, getrennt durch `; `. |
 | `SourceFile` | Die gelesene Datenbank, relativ zum Eingabeverzeichnis, oder bei `-f` ihr Name. Beim SQLite-Index ist es `Windows.db` oder, wenn sie allein gelesen wird, `Windows-gather.db`. |
-| `Problems` | Werte, die sich nicht dekodieren ließen, Zeiten, die keine Zeiten sind, doppelte Zeilen und Beschädigungen. Nicht unterdrücken. Die Datenbankwarnungen weisen auf fehlende WAL-Dateien und ignorierte Frames hin. Nach einem Checkpoint kann das Fehlen der WAL-Datei normal sein. |
+| `Problems` | Werte, die sich nicht dekodieren ließen, Zeiten, die keine Zeiten sind, doppelte Zeilen und Beschädigungen. Nicht unterdrücken. Prüfen Sie die Datenbankwarnungen auf fehlende WAL-Dateien oder ignorierte Frames. Nach einem Checkpoint kann eine fehlende WAL-Datei normal sein. |
 
 JSON und JSONL haben dieselben Felder mit typisierten Werten: Zahlen bleiben Zahlen, fehlende Werte sind
 `null`. Statt `OtherProperties` enthalten sie `Properties`, jede Eigenschaft des Elements mit ihrem Namen, ihrer

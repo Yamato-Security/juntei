@@ -26,6 +26,8 @@ Die Protokolle liegen neben der Datenbank und haben einen gemeinsamen Basisnamen
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
 | `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `qmgr.db` | `C:\ProgramData\Microsoft\Network\Downloader\` | `edb` |
+| `<CA name>.edb` | `C:\Windows\System32\CertLog\` | `edb` |
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
@@ -51,7 +53,7 @@ Ohne den Hive sucht Juntei auch im Ordner `Windows\Logs` neben `Windows\NTDS`, i
 
 ## In den Parsern { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` und `parse-ese windows-search` spielen die Protokolle
+`parse-ese bits`, `parse-ese certlog`, `parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` und `parse-ese windows-search` spielen die Protokolle
 standardmäßig ein, wenn eine Datenbank „dirty“ ist und ihre Protokolle und ihr Checkpoint daneben liegen. Die
 Konsole zeigt, was eingespielt wurde:
 

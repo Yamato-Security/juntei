@@ -35,14 +35,14 @@ host.
   setting flags leave `Success` and `Failure` empty and are excluded from audited-setting counts.
   A damaged count table cannot promote the reserved word into another audit setting.
   Captures can contain additional slots beyond the name/GUID catalogue. Their settings and
-  numeric `SubcategoryId` are retained with empty names/GUIDs; an unmapped slot is not itself
+  numeric `SubcategoryID` are retained with empty names/GUIDs; an unmapped slot is not itself
   evidence of corruption.
 
 
 - **The order is Windows' own.** Within a category, the settings are in the order of the
   subcategories' message IDs, not their GUIDs. Special Logon (`%%12548`, Logon/Logoff's index
   4) comes before IPsec Quick Mode. Tools that read them in GUID order report Windows 10's
-  default as Special Logon "No Auditing" and IPsec Quick Mode "Success". `SubcategoryId` is the
+  default as Special Logon "No Auditing" and IPsec Quick Mode "Success". `SubcategoryID` is the
   same ID event 4719 (System audit policy was changed) gives, so the two can be matched.
 - **The policy in force, not its source.** Group Policy and local policy write the same value.
   Group Policy's `audit.csv` (in SYSVOL and `C:\Windows\System32\GroupPolicy`) shows what was

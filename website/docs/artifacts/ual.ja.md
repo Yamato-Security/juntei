@@ -30,8 +30,8 @@ C:\Windows\System32\LogFiles\Sum\Svc*.log, Svc.chk   (transaction logs)
 - `Sum` ディレクトリのすべてのデータベースを解析してください。同じクライアントが `Current.mdb` と、その年の `{GUID}.mdb` の両方に行を持つことがあります。
 - 行がないことは、何も接続しなかったことの証明にはなりません。UAL は無効にできます (`Disable-Ual`、または User Access Logging Service の停止による)。また、ログなしで読み取ったダーティなデータベースには最新の変更が含まれていません。
 - `SystemIdentity.mdb` がない場合、`RoleName` には Windows Server が各役割に付けている名前が使われます。
-- `LastAccess` がゼロまたは不正な場合、その値から年を判断しません。有効な `InsertDate`、次に年別データベースのメタデータを使用し、年が不明な場合は `DayOfYear` を保持します。
-- 集計値はすべての収集元の行を合算した値です。`Current.mdb`、年別データベース、スナップショットには重複があり得るため、重複を除いた接続数やログオン数として扱わないでください。
+- `LastAccess` がゼロまたは不正な場合、その値からは年を判断できません。その場合、Juntei は有効な `InsertDate` を、次に年別データベースのメタデータを使用し、有効な年がわからない場合は `DayOfYear` を保持します。
+- 概要に表示される合計値は、すべての収集元の行を合算した値です。`Current.mdb`、年別データベース、スナップショットには重複があり得るため、重複を除いた接続数やログオン数として扱わないでください。
 
 ## Juntei で解析する { #parse-with-juntei }
 

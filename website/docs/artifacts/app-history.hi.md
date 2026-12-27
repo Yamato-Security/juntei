@@ -46,7 +46,7 @@ C:\Users\<user>\NTUSER.DAT
   तब `FirstUsedUTC` खाली रहता है और `KeyLastWrittenUTC` केवल settings का अंतिम बदलाव होता है। `-accepteula`
   के साथ, या किसी अन्य उपयोगकर्ता के रूप में चलाया गया टूल (PsExec का remote पक्ष SYSTEM के रूप में चलता है)
   उसी उपयोगकर्ता की key लिखता है।
-- **स्थिति, समय नहीं।** List entries क्रमबद्ध होती हैं (`MruPosition` 0 सबसे हाल की है), लेकिन
+- **स्थिति, समय नहीं।** List entries क्रमबद्ध होती हैं (`MRU-Position` 0 सबसे हाल की है), लेकिन
   केवल list key का last write सबसे हाल की entry का समय बताता है। पुरानी entries पहले, किसी
   अज्ञात समय पर उपयोग की गई थीं।
 - **टाइप किए गए नाम।** WinRAR का `ArcName` archive बनाते समय टाइप किया गया archive नाम है: अक्सर बिना फ़ोल्डर

@@ -68,21 +68,21 @@ des fichiers uniques `JumpLists.json` ou `JumpLists.jsonl` ; la structure des e
 | Groupe de champs | Champs et interprétation |
 |---|---|
 | Source | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed` : le conteneur de la Jump List et ses horodatages du système de fichiers. |
-| Application | `AppId`, `AppIdDescription` : AppID tiré du nom de fichier et correspondance avec une application connue. N'en déduisez pas l'identité à partir d'une empreinte inconnue. |
+| Application | `AppID`, `AppID-Description` : AppID tiré du nom de fichier et correspondance avec une application connue. N'en déduisez pas l'identité à partir d'une empreinte inconnue. |
 | Conteneur | `HasSps`, `DestListVersion`, `LastUsedEntryNumber` : structure/version du DestList et contexte de l'en-tête. |
 | Ordre | `MRU`, `EntryNumber` : position d'utilisation la plus récente et identifiant hexadécimal de l'entrée/du flux. |
 | Métadonnées d'utilisation | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition` : cycle de vie/utilisation/état d'épinglage du DestList. À interpréter selon la version. |
-| Hôte/chemin | `Hostname`, `MacAddress`, `Path`, `DisplayPath` : emplacement de la cible et contexte de suivi. L'hôte/l'adresse MAC ne suffit pas à lui seul pour l'attribution. |
+| Hôte/chemin | `Hostname`, `MAC-Address`, `Path`, `DisplayPath` : emplacement de la cible et contexte de suivi. L'hôte/l'adresse MAC ne suffit pas à lui seul pour l'attribution. |
 | Identifiants de suivi | `FileBirthDroid`, `FileDroid`, `VolumeBirthDroid`, `VolumeDroid` : permettent de corréler les cibles déplacées et le suivi des LNK incorporés. |
 | Remarques | `Notes` : vous informe des flux non rattachés, des restes récupérés ou d'autres éléments de contexte du parseur. |
-| LNK incorporé | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetIDAbsolutePath`, `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`, `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args` : à interpréter comme décrit dans [Raccourcis LNK](lnk.md). |
+| LNK incorporé | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetID-AbsolutePath`, `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`, `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args` : à interpréter comme décrit dans [Raccourcis LNK](lnk.md). |
 | LNK supplémentaire | `NetworkPath`, `Name`, `IconLocation` : champs réseau et de présentation du raccourci incorporé. |
 | Validation | `Problems` : flux manquants, troncature, désaccord entre les décomptes ou dommages des liens. |
 
 ## Champs CSV CustomDestinations { #customdestinations-csv-fields }
 
-La sortie personnalisée commence par `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
-`AppIdDescription` et `EntryName` (nom de catégorie ou `Tasks`), suivis de tous les champs LNK incorporés
+La sortie personnalisée commence par `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
+`AppID-Description` et `EntryName` (nom de catégorie ou `Tasks`), suivis de tous les champs LNK incorporés
 listés ci-dessus, puis de `Notes`, `NetworkPath`, `Name`, `IconLocation` et `Problems`.
 
 Les sorties JSON/JSONL conservent en outre l'en-tête DestList, le score/la somme de contrôle/le magasin de propriétés de chaque entrée,

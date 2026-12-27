@@ -133,8 +133,7 @@ kullanıcı için on binlerce dosya anlamına gelebilir. Disk imajlarından önb
 1. Kolajları açın ve metin arayın: bilgisayar ve kullanıcı adları, dosya yolları, komutlar, konsol pencereleri,
    tarayıcı adres çubukları ve iletişim kutuları.
 2. `--extract` ile kaydedilmiş bir karo klasöründen RdpCacheStitcher ile ekranları yeniden oluşturun.
-3. Kullanıcının bağlandığı bilgisayarları istemcinin kayıt defterinden (`parse-registry
-   remote-access`), `.rdp` dosyalarından ve `mstsc.exe` uygulamasının Jump Lists verilerinden bulun. Bu
+3. Kullanıcının bağlandığı bilgisayarları istemcinin kayıt defterinden (`parse-registry remote-access`), `.rdp` dosyalarından ve `mstsc.exe` uygulamasının Jump Lists verilerinden bulun. Bu
    bilgisayarlarda eşleşen RDP oturum açma olaylarını ve Kullanıcı Erişim Günlüğü (UAL) kayıtlarını arayın.
 4. Karoların ne zaman yazıldığını daraltmak için önbellek dosyalarının ve bunların birim gölge kopyalarındaki
    kopyalarının `$MFT` zamanlarını kullanın.
@@ -145,6 +144,6 @@ kullanıcı için on binlerce dosya anlamına gelebilir. Disk imajlarından önb
 - [ANSSI — bmc-tools](https://github.com/ANSSI-FR/bmc-tools)
 - [BSI — RdpCacheStitcher](https://github.com/BSI-Bund/RdpCacheStitcher)
 - [Velociraptor — Windows.Forensics.RDPCache](https://github.com/Velocidex/velociraptor/blob/master/artifacts/definitions/Windows/Forensics/RDPCache.yaml)
-- [dissect.target — RDP cache plugin](https://github.com/fox-it/dissect.target/blob/main/dissect/target/plugins/os/windows/rdpcache.py)
+- [dissect.target — RDP önbelleği eklentisi](https://github.com/fox-it/dissect.target/blob/main/dissect/target/plugins/os/windows/rdpcache.py)
 - [Microsoft — MS-RDPBCGR 3.1.9: Interleaved RLE-Based Bitmap Compression](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/b6a3f5c2-0804-4c10-9d25-a321720fd23e)
-- [FreeRDP — persistent bitmap cache](https://github.com/FreeRDP/FreeRDP/blob/master/libfreerdp/cache/persistent.c)
+- [FreeRDP — kalıcı bitmap önbelleği](https://github.com/FreeRDP/FreeRDP/blob/master/libfreerdp/cache/persistent.c)

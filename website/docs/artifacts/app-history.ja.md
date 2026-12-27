@@ -1,23 +1,23 @@
 # アプリケーション履歴 { #application-history }
 
-## ツールが後に残すもの { #what-tools-leave-behind }
+## ツールが残す痕跡 { #what-tools-leave-behind }
 
-多くのサードパーティ ツールは、ユーザーの `NTUSER.DAT` に設定と履歴を保存します。 Sysinternals ツール、アーカイバー、クラウド同期クライアント、リモート アクセス ツールなど、攻撃者がデータを使用する、またはデータを取得する前にステージングするために使用するツールがいくつかあります。 Juntei は次のように読み取ります。
+多くのサードパーティ ツールは、設定と履歴をユーザーの `NTUSER.DAT` に保存します。その中には、攻撃者が使うツールや、持ち出す前のデータをまとめるために使うツールがいくつもあります。Sysinternals ツール、アーカイバー、クラウド同期クライアント、リモート アクセス ツールです。Juntei は次のものを読み取ります。
 
-| アプリケーション | `HKCU\Software` の下のキー | それが示すもの |
+| アプリケーション | `HKCU\Software` の下のキー | わかること |
 |---|---|---|
-| シスインターナル | `Sysinternals\<tool>` | ユーザーがライセンスを受け入れた各ツール (`EulaAccepted`): PsExec、ProcDump、Sysmon など |
-| WinRAR | `WinRAR\ArcHistory`, `DialogEditHistory\ArcName`, `DialogEditHistory\ExtrPath` | アーカイブがオープンしました。ダイアログに入力されたアーカイブ名と抽出フォルダー |
-| 7-Zip | `7-Zip\Compression\ArcHistory`, `Extraction\PathHistory`, `FM\FolderHistory`, `FM\CopyHistory`, `FM\PanelPath0/1` | アーカイブが作成されました。抽出フォルダー。ファイルマネージャーで参照およびコピーされたフォルダー |
-| WinZip | `Nico Mak Computing\WinZip\filemenu`, `extract`, `mru\archives` | 「ファイル」メニューのアーカイブ、抽出フォルダー、最近のアーカイブ |
-| OneDrive | `Microsoft\OneDrive\Accounts\<account>` | 各アカウントの電子メール アドレス、ローカル フォルダーおよび名前。同期されたライブラリ (`ScopeIdToMountPointPathCache`) とフォルダー (`Tenants\<tenant>`) |
-| Adobe Acrobat および Reader | `Adobe\{Acrobat Reader,Adobe Acrobat}\<version>\AVGeneral\cRecentFiles`, `cRecentFolders` | 最後に開いた PDF ファイルとフォルダー (ファイル名、サイズ、日付) |
-| TeamViewer | `TeamViewer` (および古いバージョンの `Version<N>`) | すべての値: アカウントとユーザー名、ファイル転送開始フォルダー (`<partner ID>?<local>|<remote>`) など |
-| CCクリーナー | `Piriform\CCleaner` | すべての値: クリーンに設定されているもの、`UpdateKey`、… |
+| Sysinternals | `Sysinternals\<tool>` | ユーザーがライセンスに同意した (`EulaAccepted`) 各ツール: PsExec、ProcDump、Sysmon など |
+| WinRAR | `WinRAR\ArcHistory`, `DialogEditHistory\ArcName`, `DialogEditHistory\ExtrPath` | 開いたアーカイブ。ダイアログに入力されたアーカイブ名と展開先フォルダー |
+| 7-Zip | `7-Zip\Compression\ArcHistory`, `Extraction\PathHistory`, `FM\FolderHistory`, `FM\CopyHistory`, `FM\PanelPath0/1` | 作成したアーカイブ。展開先フォルダー。ファイル マネージャーで参照したフォルダーとコピー先のフォルダー |
+| WinZip | `Nico Mak Computing\WinZip\filemenu`, `extract`, `mru\archives` | [ファイル] メニューに表示されるアーカイブ、展開先フォルダー、最近使ったアーカイブ |
+| OneDrive | `Microsoft\OneDrive\Accounts\<account>` | 各アカウントのメール アドレス、ローカル フォルダー、名前。同期しているライブラリ (`ScopeIdToMountPointPathCache`) とフォルダー (`Tenants\<tenant>`) |
+| Adobe Acrobat と Reader | `Adobe\{Acrobat Reader,Adobe Acrobat}\<version>\AVGeneral\cRecentFiles`, `cRecentFolders` | 最近開いた PDF ファイルとフォルダー (ファイル名、サイズ、日付を含む) |
+| TeamViewer | `TeamViewer` (古いバージョンでは `Version<N>` も) | すべての値: アカウント名とユーザー名、ファイル転送の開始フォルダー (`<partner ID>?<local>|<remote>`) など |
+| CCleaner | `Piriform\CCleaner` | すべての値: 何を消去する設定になっているか、`UpdateKey` など |
 
-<span class="evidence-strength">この証拠から判断できること:</span> このユーザーがツールを実行した、またはライセンスに同意したこと、ツールがこれらのアーカイブやフォルダを開いた・作成した・展開したこと、あるいはこのユーザー向けにクラウドアカウントが設定されたことを示します。多くの履歴には項目ごとの時刻がなく、リストのキーの最終書き込み時刻で日時を判断できるのは、直近の項目だけです。
+<span class="evidence-strength">この証拠から判断できること:</span> このユーザーがツールを実行した (またはライセンスに同意した)、ツールがこれらのアーカイブやフォルダーを開いた、作成した、または展開した、あるいはこのクラウド アカウントがこのユーザー用に設定されたと判断できます。ほとんどの履歴にはエントリごとの時刻がありません。日時がわかるのは最新のエントリだけで、リストのキーの最終書き込み日時がその日時になります。
 
-## 場所 { #location }
+## 保存場所 { #location }
 
 ```text
 C:\Users\<user>\NTUSER.DAT
@@ -28,17 +28,17 @@ C:\Users\<user>\NTUSER.DAT
   Software\Adobe\Acrobat Reader\<version>\AVGeneral\cRecentFiles\c1, c2, …
 ```
 
-すべてのユーザーの `NTUSER.DAT` とそのトランザクション ログを収集し、ユーザーの SID としてシステムの `SOFTWARE` を収集します。
+すべてのユーザーの `NTUSER.DAT` をトランザクション ログとともに収集してください。ユーザーの SID を得るために、システムの `SOFTWARE` も収集してください。
 
 ## 分析時の注意点 { #analyst-cautions }
 
-- **Sysinternals EULA accept.** `FirstUsedUTC` は、唯一の値が `1` に設定された読み取り可能な `EulaAccepted` である場合、キーの最終書き込み時刻からの初回使用推定値です。拒否または破損した EULA はこの見積もりを受け取りません。レジストリ設定を事前に構成、コピー、または編集することもでき、他のアーティファクトとの実行とその時間を裏付けます。設定を保持するツール (プロセス エクスプローラー、自動実行など) は後でキーを書き換えます。`FirstUsedUTC` は空であり、`KeyLastWrittenUTC` は最後の設定変更にすぎません。 `-accepteula` で実行するか、別のユーザー (PsExec のリモート側は SYSTEM として実行) として実行されるツールは、そのユーザーのキーを書き込みます。
-- **Positions (times ではありません)。** リスト エントリは順序付けされます (`MruPosition` 0 が最新です)。ただし、リスト キーの最後の書き込み日付のみが最新のものになります。古いエントリは、不明な時期に以前に使用されていました。
-- **型付けされた名前.** WinRAR の `ArcName` は、アーカイブを作成するときに入力されるアーカイブ名です。多くの場合、フォルダーのないファイル名です。
-- **Adobe パス** は、Adobe が書き込んだまま保持されます (`/C/Users/alice/a.pdf` は `C:\Users\alice\a.pdf`)。その `sDate` (`Details` 内) は、書かれたままの PDF 日付文字列です。
-- **CCleaner の `UpdateKey`** はゾーンなしの現地時間です。書かれたままに保管されています。
-- **TeamViewer.** 接続ログはファイル (`Connections_incoming.txt`、`TeamViewer*_Logfile.log`) であり、レジストリ値ではありません。これらも収集してください。
-- **Absence.** ユーザーとツールはこれらの履歴をクリアできます (CCleaner 自体もクリアできます)。
+- **Sysinternals の EULA への同意。** `FirstUsedUTC` は、キーの値が読み取り可能な `EulaAccepted` (値は `1`) だけの場合に、キーの最終書き込み日時から推定した初回使用日時です。EULA が拒否された場合や破損している場合は、この推定値はありません。レジストリの設定は事前に構成したり、コピーしたり、編集したりすることもできるため、実行とその日時はほかのアーティファクトで裏付けてください。設定をこのキーに保存するツール (Process Explorer、Autoruns など) は、後でキーを書き換えます。その場合、`FirstUsedUTC` は空になり、`KeyLastWrittenUTC` は最後に設定を変更した日時にすぎません。`-accepteula` を付けて実行したツールや、別のユーザーとして実行したツール (PsExec のリモート側は SYSTEM として実行されます) は、そのツールを実行したユーザーのキーに書き込みます。
+- **時刻ではなく順序。** リストのエントリには順序があります (`MRU-Position` 0 が最新) が、日時がわかるのは最新のエントリだけで、リストのキーの最終書き込み日時がその日時です。それより古いエントリは、それ以前の不明な日時に使われたものです。
+- **入力された名前。** WinRAR の `ArcName` は、アーカイブを作成するときに入力されたアーカイブ名で、多くの場合はフォルダーを含まないファイル名です。
+- **Adobe のパス** は、Adobe が書き込んだ形のまま保持します (`/C/Users/alice/a.pdf` は `C:\Users\alice\a.pdf` のことです)。`sDate` (`Details` 内) は PDF の日付文字列で、書き込まれたまま保持します。
+- **CCleaner の `UpdateKey`** はタイム ゾーンのない現地時刻で、書き込まれたまま保持します。
+- **TeamViewer。** 接続ログはレジストリ値ではなく、ファイル (`Connections_incoming.txt`、`TeamViewer*_Logfile.log`) です。これらも収集してください。
+- **履歴がない場合。** ユーザーやツールは、これらの履歴を消去できます (CCleaner 自体にもその機能があります)。
 
 ## Juntei で解析する { #parse-with-juntei }
 
@@ -62,34 +62,34 @@ juntei parse-registry app-history -f NTUSER.DAT -t jsonl \
   | jq 'select(.App == "Sysinternals" and .FirstUsed != null)'
 ```
 
-この概要には、最新の Sysinternals の初回使用推定値、各リストで最後に使用されたアーカイブとフォルダー、および OneDrive アカウントがリストされます。
+概要には、Sysinternals の初回使用推定値 (新しいものから順に)、各リストで最後に使われたアーカイブとフォルダー、OneDrive アカウントが表示されます。
 
 ## 出力フィールド { #output-fields }
 
 | フィールド | 解釈 |
 |---|---|
 | `Host`, `SourcePath` | ホストと `NTUSER.DAT`。 |
-| `User`, `UserSID` | プロファイル フォルダーの名前と、システムの `ProfileList` からの SID。 |
-| `App` | `Sysinternals`, `WinRAR`, `7-Zip`, `WinZip`, `OneDrive`, `Adobe Acrobat Reader`, `Adobe Acrobat`, `TeamViewer`, `CCleaner`. |
-| `Item` | Sysinternals ツール、リスト (`ArcHistory`、`ExtrPath`、`FolderHistory`、`filemenu`、`cRecentFiles` など)、OneDrive アカウントまたはその同期フォルダーのキー、または値の名前。 |
-| `MRU-Position` | リスト内のエントリの位置、0 が最新です。 |
+| `User`, `UserSID` | プロファイル フォルダーの名前と、システムの `ProfileList` から得たその SID。 |
+| `App` | `Sysinternals`、`WinRAR`、`7-Zip`、`WinZip`、`OneDrive`、`Adobe Acrobat Reader`、`Adobe Acrobat`、`TeamViewer`、`CCleaner` のいずれか。 |
+| `Item` | Sysinternals のツール、リスト (`ArcHistory`、`ExtrPath`、`FolderHistory`、`filemenu`、`cRecentFiles` など)、OneDrive アカウントまたはその同期フォルダーのキー、または値の名前。 |
+| `MRU-Position` | リスト内でのエントリの位置。0 が最新です。 |
 | `Path` | アーカイブ、フォルダー、またはドキュメント。 |
-| `Value` | `EulaAccepted`、OneDrive アカウントの電子メール アドレス、または同期されたライブラリの ID、TeamViewer、または CCleaner の値。 |
-| `FirstUsedUTC` | EULA の受け入れからの初回使用の推定 (上記の注意を参照)。 |
-| `Details` | OneDrive アカウントの `DisplayName`、`UserCID`、`ConfiguredTenantId`、…; Adobe ドキュメントの `Version`、`tFileName`、`uFileSize`、`uPageCount`、`sDate`。 |
-| `KeyPath`, `KeyLastWrittenUTC`, `ValueName` | レコードの出所と、そのキーが最後に変更されたとき。 |
-| `DataRaw` | デコードされない場合の値のバイト数 (16 進数)。 |
-| `TransactionLogStatus`, `LogsApplied` | レジストリ回復コンテキスト。 |
+| `Value` | `EulaAccepted`、OneDrive アカウントのメール アドレスまたは同期しているライブラリの ID、TeamViewer または CCleaner の値。 |
+| `FirstUsedUTC` | EULA への同意から推定した初回使用日時 (上記の注意点を参照)。 |
+| `Details` | OneDrive アカウントの `DisplayName`、`UserCID`、`ConfiguredTenantId` など。Adobe のドキュメントの `Version`、`tFileName`、`uFileSize`、`uPageCount`、`sDate`。 |
+| `KeyPath`, `KeyLastWrittenUTC`, `ValueName` | レコードの取得元と、そのキーが最後に変更された日時。 |
+| `DataRaw` | デコードできない場合の値のバイト列 (16 進数)。 |
+| `TransactionLogStatus`, `LogsApplied` | レジストリの復旧に関する情報。 |
 | `Problems` | デコードまたは読み取りができなかったデータ。 |
 
 ## 調査戦略 { #investigation-strategy }
 
-1. 一般のユーザーが実行しない Sysinternals ツール (PsExec、ProcDump、PsLoggedOn、SDelete) とその EULA タイムスタンプを探します。
-2. インシデントに関するアーカイブ名と抽出フォルダー (データがシステムから流出する前に、`ProgramData`、`Temp`、またはユーザーのフォルダーに作成されたアーカイブ) を確認します。
-3. 組織のものではない OneDrive アカウント、TeamViewer アカウント名とファイル転送フォルダーを確認してください。
-4. Prefetch、Amcache、BAM、および UserAssist (実行中のツール)、`$MFT` および USN ジャーナル (アーカイブのファイル)、LNK ファイルとジャンプ リスト (開いているドキュメント)、およびイベント ログと関連付けます。
+1. 一般のユーザーが実行しない Sysinternals ツール (PsExec、ProcDump、PsLoggedOn、SDelete) と、その EULA のタイムスタンプを探します。
+2. インシデント前後のアーカイブ名と展開先フォルダーを確認します。たとえば、データがシステムから持ち出される前に `ProgramData`、`Temp`、ユーザーのフォルダーで作成されたアーカイブです。
+3. 組織のものではない OneDrive アカウントや、TeamViewer のアカウント名とファイル転送フォルダーを確認します。
+4. Prefetch、Amcache、BAM、UserAssist (ツールの実行)、`$MFT` と USN ジャーナル (アーカイブのファイル)、LNK ファイルとジャンプ リスト (開いたドキュメント)、イベント ログと関連付けます。
 
 ## さらに詳しい情報 { #further-details }
 
-- [Microsoft: システム内部](https://learn.microsoft.com/en-us/sysinternals/)
-- [ys-レジストリ-パーサー](https://github.com/Yamato-Security/ys-registry-parser)
+- [Microsoft: Sysinternals](https://learn.microsoft.com/en-us/sysinternals/)
+- [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)

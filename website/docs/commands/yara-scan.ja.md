@@ -21,12 +21,12 @@ juntei yara-scan -d evidence/ --rules local-rules/ -o yara-offline/
 
 - `-T, --threads <N>`: 並列スキャン数です。既定は CPU 数で、最大 8 です。
 - `--timeout <SECONDS>`: ファイルごとの評価上限秒数です。既定は 60 です。
-- `--max-file-mib <MIB>`: 任意のファイルサイズ上限（MiB）です。既定は無制限です。個別指定がなければ MFT にも適用します。明示した上限を超えるファイルはスキップとして報告します。
+- `--max-file-mib <MIB>`: 任意のファイルサイズ上限 (MiB) です。既定は無制限です。個別指定がなければ MFT にも適用します。明示した上限を超えるファイルはスキップとして報告します。
 - `--rules-release YYYYMMDD`: Forge のリリース日、または既定の latest です。再現用にソースとハッシュを保存します。
 
 ## 結果 { #results }
 
-- `YaraDetections.csv` / `YaraDetections.jsonl`: ルールとファイルの一致です。相対パス、証拠ホスト名、ハッシュ、メタデータ、限定した一致位置を含みます。一致した内容自体は出力しません。
+- `YaraDetections.csv` / `YaraDetections.jsonl`: ルールとファイルの一致です。相対パス、証拠のコンピューター名、ハッシュ、メタデータ、限定した一致位置を含みます。一致した内容自体は出力しません。
 - `YaraFiles.csv` / `YaraFiles.jsonl`: スキップ、読み取りエラー、タイムアウト、途中結果を含む、ファイルごとの対象範囲です。
 - `Summary.json`: 完了状態、設定、件数、エンジンの版、ソースのハッシュです。
 - `Rules.yar`: ダウンロードした元のルール、またはローカルルールを展開したスナップショットです。
@@ -34,7 +34,7 @@ juntei yara-scan -d evidence/ --rules local-rules/ -o yara-offline/
 
 終了コードは、0 が完了、3 が対象範囲の未完了、2 が準備・出力エラー、130 がキャンセルです。一致は調査の手がかりであり、侵害の証明ではありません。一致がないことも安全の証明にはなりません。ルール名とアーティファクトの文脈を確認してください。隔離されたペイロードを識別するには、事前に復号しておく必要があります。
 
-## MFTの一致と復元 { #mft-recovery }
+## MFT の一致と復元 { #mft-recovery }
 
 MFT は一つずつ、既定のサイズ上限なしで、2 段階で処理します。まず生のバイト列を他のファイルと同じようにマップしてスキャンし、次にすべての FILE レコードをファイルから 1 レコードずつ読み取って、各レジデント DATA ストリームを独立したファイルとしてスキャンします。この段階は生スキャンの結果に依存しません。ストリーム単独で一致した内容だけを復元します。非レジデントの内容は MFT にバイト列がないため、出力せずに数えます。破損レコードは報告し、対象範囲を未完了にします。
 
@@ -48,5 +48,5 @@ MFT は一つずつ、既定のサイズ上限なしで、2 段階で処理し�
 
 - [エンジン: Boreal](https://github.com/vthib/boreal)
 - [ルールパッケージ: YARA Forge](https://github.com/YARAHQ/yara-forge)
-- [詳しい使い方とフィールド解説（英語）](https://github.com/Yamato-Security/juntei/blob/main/docs/yara-scan.md)
-- [詳しい使い方とフィールド解説（日本語）](https://github.com/Yamato-Security/juntei/blob/main/docs/yara-scan.ja.md)
+- [詳しい使い方とフィールド解説 (英語)](https://github.com/Yamato-Security/juntei/blob/main/docs/yara-scan.md)
+- [詳しい使い方とフィールド解説 (日本語)](https://github.com/Yamato-Security/juntei/blob/main/docs/yara-scan.ja.md)

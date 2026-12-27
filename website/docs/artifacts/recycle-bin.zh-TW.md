@@ -79,7 +79,7 @@ juntei parse-file recycle-bin -f '$IABC123.docx' -t jsonl | jq .
 JSON 與 JSONL 具有相同的欄位，但數字與布林值帶有型別，記錄中沒有的值為 `null`，`Problems` 則為
 清單。
 
-若無法列出回收筒目錄，或對應的內容檔名有歧義，`RecycledFileFound` 為未知（CSV 空白或 JSON `null`），原因記錄於 `Problems`。輸出不得覆寫回收內容（包括透過硬連結），也不得寫入已刪除的資料夾。若所有索引均無法讀取，既有結果會保留。
+若無法列出回收筒目錄，或對應的內容檔名有歧義，`RecycledFileFound` 為未知（CSV 中為空白儲存格，JSON 中為 `null`），原因記錄於 `Problems`。輸出絕不會覆寫回收的內容（包括透過硬連結覆寫），也不會寫入回收的資料夾內。若所有索引均無法讀取，既有結果會保留。
 
 ## 自動剖析 { #automatic-parsing }
 

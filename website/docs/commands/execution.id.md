@@ -265,15 +265,15 @@ juntei parse-file group-policy -f Registry.pol -t jsonl
 
 ## `parse-file iis` { #parse-file-iis }
 
-Setiap permintaan IIS W3C dibaca sesuai header bidang yang berlaku saat itu. Waktu menggunakan UTC. Jalur dan kueri mempertahankan pengodean aslinya. Berkas sumber dan nomor baris menunjukkan letak bukti.
+Setiap permintaan IIS W3C dibaca sesuai header field yang berlaku untuk permintaan itu. Waktu menggunakan UTC. Jalur dan kueri mempertahankan pengodean aslinya. Berkas sumber dan nomor baris menunjukkan letak bukti.
 
 Gunakan berkas `.log` IIS dengan header `#Fields:` yang memuat `cs-uri-stem`. Juntei melewati baris sebelum header pertama yang didukung.
 
-Juntei juga membaca log kesalahan HTTP.sys di `Windows/System32/LogFiles/HTTPERR` jika header `#Fields:` memuat `cs-uri` dan `s-reason`. Filter `LogType` dengan nilai `HTTPERR`, lalu periksa `ErrorReason` dan `QueueName`. Kesalahan dapat terjadi sebelum permintaan mencapai IIS. Jika status kosong, hasilnya belum diketahui. Aturan Sigma memeriksa setiap catatan secara terpisah. Korelasi IIS mengabaikan catatan kesalahan ini.
+Juntei juga membaca log kesalahan HTTP.sys di `Windows/System32/LogFiles/HTTPERR` jika header `#Fields:` memuat `cs-uri` dan `s-reason`. Filter `LogType` dengan nilai `HTTPERR`, lalu periksa `ErrorReason` dan `QueueName`. HTTP.sys dapat mencatat kesalahan sebelum permintaan mencapai IIS. Status yang kosong tidak menunjukkan hasilnya. Aturan Sigma satu-catatan dijalankan pada kesalahan ini, tetapi korelasi IIS mengecualikannya.
 
 `LoggedURI` menyimpan nilai `cs-uri` lengkap yang dicatat HTTP.sys. HTTP.sys mungkin telah mendekode atau memotong nilai tersebut, sehingga pemisahan `URIStem` dan `URIQuery` pada `?` pertama hanya perkiraan.
 
-Jika entri HTTPERR cocok dengan aturan dasar dalam korelasi khusus, satu peringatan per pemindaian menampilkan jumlah peringatan deteksi yang disembunyikan. Tambahkan `generate: true` ke blok `correlation` Sigma untuk mempertahankan peringatan individual. Entri HTTPERR tetap dikecualikan dari korelasi.
+Jika entri HTTPERR cocok dengan aturan dasar yang dipakai dalam korelasi kustom, pemindai menampilkan pesan peringatan satu kali per pemindaian dan menghitung peringatan deteksi yang disembunyikan. Tambahkan `generate: true` ke blok `correlation` Sigma untuk mempertahankan peringatan individual. Entri HTTPERR tetap dikecualikan dari korelasi.
 
 Aturan IIS2heal menandai agen pengguna yang mencurigakan, fragmen muatan, dan kemungkinan jalur web shell. Salah satu aturan korelasi mencari pengalihan atau penolakan yang diikuti respons `200` dalam waktu kurang dari 30 menit untuk klien dan situs yang sama. Kedua jalur harus ditulis berbeda tetapi sama setelah normalisasi. Permintaan kedua harus mencatat `-` di kolom `cs-username`. Jika kolom tidak ada, syarat ini tidak terpenuhi.
 
@@ -284,7 +284,7 @@ juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules l
 juntei auto-parse -d evidence -o parsed --sigma
 ```
 
-Pemindaian Sigma opsional mencakup indikator permintaan NemesIIS dan IIS2Bleed. Penjajakan atau percobaan yang gagal juga bisa memicu peringatan. Periksa status HTTP dan bukti pada endpoint untuk memastikan eksekusi kode. `--sigma-rules` juga memuat aturan korelasi Sigma. Korelasi IIS2Bleed bawaan memberi peringatan saat permintaan nama pendek 8.3 diikuti respons rentang byte ke klien yang sama. Juntei mencocokkan permintaan berdasarkan server dan situs. Jika IIS tidak mencatat kolom tersebut, kelompokkan semua log hasil rotasi dari setiap situs dalam direktori tersendiri.
+Pemindaian Sigma bersifat opsional. Aturan bawaan mencakup indikator permintaan NemesIIS dan IIS2Bleed. Penjajakan atau percobaan yang gagal juga bisa memicu peringatan. Periksa status HTTP dan bukti pada endpoint untuk memastikan eksekusi kode. `--sigma-rules` juga memuat aturan korelasi Sigma. Korelasi IIS2Bleed bawaan memberi peringatan saat permintaan nama pendek 8.3 diikuti respons rentang byte ke klien yang sama. Juntei mencocokkan permintaan berdasarkan server dan situs. Jika IIS tidak mencatat kolom tersebut, kelompokkan semua log hasil rotasi dari setiap situs dalam direktori tersendiri.
 
 [Aturan IIS bersama](https://github.com/Yamato-Security/iis-sigma-rules) mencari tanda injeksi SQL, skrip lintas situs, injeksi perintah sistem operasi, penelusuran direktori, dan pemalsuan permintaan sisi server pada URI yang telah didekode. Enam aturan pemeriksa muatan mengabaikan respons `404` biasa. Jika muatan cocok, aturan tetap memberi peringatan untuk `404.5`, `404.11`, `404.18`, dan `404.19` karena filter permintaan IIS mungkin telah memblokir percobaan tersebut. Pertahankan `sc-substatus` saat mengekspor log. Log W3C standar tidak memuat isi permintaan POST.
 
@@ -292,9 +292,9 @@ Aturan ini juga mendeteksi pola perutean ProxyShell di Exchange, POST yang tidak
 
 Aturan lain menandai permintaan ke jalur sensitif, penelusuran paksa, skrip dalam folder unggahan, dan agen pengguna pemindai. Respons `304` tidak menyertakan isi berkas. Operasi `PUT` yang berhasil ke jalur skrip lebih diprioritaskan daripada `MOVE` atau `COPY` melalui WebDAV. Periksa aktivitas berkas untuk mengetahui tujuan operasi. Aturan penebakan kata sandi mendeteksi sedikitnya 20 kegagalan masuk IIS dari satu klien pada situs yang sama dalam lima menit.
 
-Aturan CVE-2026-105519 menggabungkan `cs-uri-stem` dan `cs-uri-query` untuk mencari pola penelusuran direktori di batas jalur dan kueri. Aturan ini juga menandai upaya yang menghasilkan respons kesalahan dari server. Respons `200` saja tidak membuktikan bahwa pemeriksaan otorisasi berhasil dilewati.
+Aturan CVE-2026-105519 menggabungkan `cs-uri-stem` dan `cs-uri-query` untuk mencari pola penelusuran direktori di batas jalur dan kueri. Aturan ini tetap menandai upaya meskipun server mengembalikan kesalahan. Respons `200` saja tidak membuktikan bahwa pemeriksaan otorisasi berhasil dilewati.
 
-Juntei melewati lalu lintas IIS yang teridentifikasi sebagai FTP, SMTP, atau NNTP. Karena server yang sibuk dapat mencatat jutaan permintaan, [`super-timeline`](super-timeline.md) secara default hanya menambahkan peringatan Sigma; gunakan `--include-iis-requests` untuk menambahkan semua permintaan.
+Juntei melewati entri log IIS yang dapat dikenalinya sebagai FTP, SMTP, atau NNTP. Karena server yang sibuk dapat mencatat jutaan permintaan, [`super-timeline`](super-timeline.md) secara default hanya menambahkan peringatan Sigma; gunakan `--include-iis-requests` untuk menambahkan semua permintaan.
 
 Untuk Apache, Nginx, dan Tomcat, gunakan [`parse-file web-access-logs`](#parse-file-web-access-logs), yang menulis kolom permintaan yang sama dan menjalankan aturan yang tidak khusus IIS.
 

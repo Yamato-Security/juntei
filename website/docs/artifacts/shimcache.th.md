@@ -39,7 +39,6 @@ ControlSet00N\Control\Session Manager\AppCompatCache\AppCompatCache
 - ลำดับมีประโยชน์แต่ไม่ใช่ไทม์ไลน์ที่แม่นยำในทุกกรณี รายการซ้ำเกิดขึ้นได้ข้าม control set/slack
 - รายการ `FromSlack` ถูกกู้คืนจากนอกแคชที่ใช้งานอยู่ และต้องใช้ความระมัดระวังเพิ่มเติม
 - `SYSTEM` ที่ dirty และไม่มี log ที่ใช้งานได้อาจขาดระเบียนปัจจุบัน ให้อ่านสรุปการกู้คืน
-- สิ่งที่พบ (finding) บ่งชี้รูปแบบการตั้งชื่อ/พาธที่น่าสงสัย ไม่ใช่คำตัดสินว่าเป็นมัลแวร์
 
 ## วิเคราะห์ด้วย Juntei { #parse-with-juntei }
 
@@ -85,13 +84,13 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `IsCurrent` | control set ของ entry นี้ตรงกับ `SYSTEM\Select\Current` หรือไม่ ว่างเปล่าหากไม่สามารถทราบได้อย่างแน่ชัด |
 | `SelectCurrent`, `SelectDefault`, `SelectLastKnownGood`, `SelectFailed` | หมายเลข control set ดิบจาก `SYSTEM\Select` สำหรับบริบทและการวิเคราะห์การกู้คืน |
 
-JSON/JSONL ยังเก็บรักษาข้อมูล entry, tag, ระเบียนย่อยของแอปแบบแพ็กเกจ, finding แบบมีโครงสร้าง,
+JSON/JSONL ยังเก็บรักษาข้อมูล entry, tag, ระเบียนย่อยของแอปแบบแพ็กเกจ,
 ปัญหาของแคช และรายละเอียดการกู้คืนเพิ่มเติมด้วย
 
 ## กลยุทธ์การตรวจสอบ { #investigation-strategy }
 
 1. ให้ความสำคัญกับ control set ปัจจุบัน แต่เก็บชุดอื่นและ slack ไว้เป็นหลักฐานในอดีต
-2. ค้นหาพาธและ finding อย่าใช้ `LastModifiedTimeUTC` เป็นเวลาการเรียกใช้งาน
+2. ค้นหาพาธของไฟล์ อย่าใช้ `LastModifiedTimeUTC` เป็นเวลาเรียกใช้โปรแกรม
 3. เมื่อ `Executed == Yes` ให้ยืนยันด้วย Prefetch, SRUM, event log หรือร่องรอยขณะทำงานอื่น ๆ
 4. จับคู่พาธกับ `$MFT`/USN เพื่อระบุประวัติการสร้าง การลบ และเมทาดาทา
 5. รายงานว่ามีการเล่นซ้ำ transaction log หรือไม่ และแคชขณะระบบทำงานอาจยังไม่ได้ถูกเขียนลงดิสก์หรือไม่

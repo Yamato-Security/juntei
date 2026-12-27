@@ -23,7 +23,7 @@ Use `--min-severity info` for the complete candidate inventory. The manual comma
 `medium`; its profile can classify partial allow matches as `LOW` even when missing payload or
 signer evidence prevents a full comparison. Neither an allow match nor an unfamiliar entry settles
 whether something is malicious. `auto-parse` already retains all severities and writes the findings
-under each computer's `persistence/` category.
+under each computer's `Persistence/` category.
 
 To focus on a mechanism, copy its **Check ID** from below:
 
@@ -427,7 +427,7 @@ These settings arrange for a command or library to run during boot, sign-in, or 
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | All nonempty values |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | All nonempty values |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | All nonempty values |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | All nonempty values |
 
 **How to investigate:** Remote application deployments may use these settings intentionally. Establish the affected sessions and follow the selected commands into process evidence; the registration alone does not show a remote logon.
@@ -1149,7 +1149,7 @@ reported by this check.
 
 **How to investigate:** `Path` and `SourceFile` identify the activation-trigger artifact. `Value`
 contains the candidate server command, or the CLSID if resolution is unavailable. `Description`
-links the trigger to the CLSID and captured registry source. `ResolvedPath`/`Sha256` describe only
+links the trigger to the CLSID and captured registry source. `ResolvedPath`/`SHA256` describe only
 a resolved, collected payload. An executable-name-only AppID association remains unresolved.
 A trigger can be legitimate; existence does not prove a sign-in, activation, execution, or attack.
 Inspect the library URL, class registration, payload, user context and independent execution logs.

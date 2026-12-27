@@ -9,7 +9,7 @@ juntei auto-parse -d evidence/ -o parsed/
 juntei super-timeline -d parsed/ -o SuperTimeline.csv
 ```
 
-Simpan hasil parsing, manifes, dan bukti asli. Linimasa hanya proyeksi analisis, bukan penggantinya atau penyimpanan Plaso asli.
+Simpan hasil parsing, manifes, dan bukti asli. Linimasa hanyalah proyeksi untuk analisis; linimasa tidak menggantikan rekaman-rekaman tersebut dan tidak membuat berkas penyimpanan Plaso asli.
 
 ## Penggunaan { #usage }
 
@@ -68,7 +68,9 @@ Untuk citra VHDX/E01, referensi berisi citra dan jalur internal; nama citra teta
 
 Sumber mentah diambil dari catatan atau perintah manifes yang tidak ambigu. Dengan `-d`, referensi sumber mentah relatif terhadap direktori bukti, dan `Details.ParsedFile` relatif terhadap direktori yang diurai. Tabel SRUM CSV ditetapkan ke database hanya ketika host memiliki satu SRUDB.dat yang dapat diidentifikasi secara unik. Jika tidak, `SourceFile` menunjuk ke file yang diurai dan `Details.RawSourceAvailable` adalah `false`.
 
-Input mandiri direferensikan berdasarkan nama filenya. Input dengan nama file yang sama menggunakan referensi `./Inputs/<ID>/<filename>` yang berbeda. Jalur sumber mentah absolut di luar akar bukti yang diketahui menggunakan pengidentifikasi `./Sources/<ID>/<filename>`. Referensi buram ini mempertahankan perbedaan sumber tanpa mengekspor nama direktori absolut analis; lihat catatan asli menggunakan `ParsedFile` dan `InputRecord` untuk sumber aslinya. Jalur yang dicatat dalam bukti, seperti jalur yang dapat dieksekusi Windows, tetap tidak berubah.
+Input mandiri direferensikan berdasarkan nama filenya. Input dengan nama file yang sama menggunakan referensi `./Inputs/<ID>/<filename>` yang berbeda. Jalur sumber mentah absolut di luar akar bukti yang diketahui menggunakan pengidentifikasi `./Sources/<ID>/<filename>`. Referensi tersamar ini mempertahankan perbedaan sumber tanpa mengekspor nama direktori absolut analis; lihat catatan asli menggunakan `ParsedFile` dan `InputRecord` untuk sumber aslinya. Jalur yang dicatat dalam bukti, seperti path berkas executable Windows, tetap tidak berubah.
+
+Input Juntei saat ini menggunakan label yang disingkat seperti `Comp`, `Filename`, `Args`, dan `Attr`. CSV MFT juga menerima header terkini `File`, `SN`, `ParentEntryNum`, `ParentSN`, `Type`, `USN`, `LogfileSN`, dan `HasADS`, sehingga generasi nomor urut dan perbedaan DOS/ADS tetap utuh. Label lama yang diekspor tetap diterima, dan `SourceField` mempertahankan ejaan pada masukan sebenarnya. Input Hayabusa mempertahankan bidang `Computer`-nya sendiri. Metadata sektor boot dan deskriptor keamanan tanpa stempel waktu peristiwa tetap berada dalam hasil penguraian asli; metadata itu tidak menghasilkan peristiwa linimasa.
 
 ## Bidang peristiwa bersama { #common-event-fields }
 
@@ -81,9 +83,9 @@ Input mandiri direferensikan berdasarkan nama filenya. Input dengan nama file ya
 | `User` | Akun atau SID yang tercatat jika tersedia; dapat kosong. |
 | `Path` | Berkas, kunci registry atau objek khusus artefak. |
 | `Message` | Deskripsi singkat untuk penampil linimasa. Profil asli mengosongkannya jika isinya hanya akan mengulang `TimestampType: Path`; profil Timesketch selalu mengisinya. |
-| `SourceFile` | Referensi sumber mentah relatif bukti, atau pengidentifikasi sumber relatif ketika akarnya tidak diketahui; jika tidak, fallback file yang diurai dijelaskan di atas. |
+| `SourceFile` | Referensi sumber mentah relatif bukti, atau pengidentifikasi sumber relatif ketika akarnya tidak diketahui; selain itu, berkas hasil parsing sebagai cadangan, seperti dijelaskan di atas. |
 | `SourceField` | Nama bidang atau lokasi bertingkat persis yang menyediakan waktu. |
-| `RecordID` | Identitas rekaman artefak, tidak harus ID rekaman EVTX ID. |
+| `RecordID` | Identitas rekaman khusus artefak; tidak selalu sama dengan Record ID EVTX. |
 | `Details` | Konteks terstruktur: waktu asli, presisi, dasar/peran waktu, berkas, rekaman/lokasi dan metadata pemulihan/aturan. Nilai yang sama dengan default-nya dihilangkan, seperti tercantum di bawah. |
 
 Dalam CSV, `Details` adalah sel JSON berpetik; dalam JSONL berupa objek. Profil Timesketch mengganti `Timestamp`, `TimestampType`, `Message` menjadi `datetime`, `timestamp_desc`, `message` sambil mempertahankan asal lainnya. Ini [tiga bidang wajib Timesketch](https://timesketch.org/guides/user/import-from-json-csv/).
@@ -112,8 +114,6 @@ Nilai default MFT ini berlaku untuk CSV MFT Juntei, yang selalu memiliki kolom-k
 
 ## Memahami waktu { #what-the-times-mean }
 
-[Kebijakan Grup](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — Linimasa membedakan waktu penyuntingan preferensi dalam UTC, penulisan terakhir ke kunci, serta awal dan akhir pemrosesan. Waktu penyegaran tanpa offset yang pasti dan pendaftaran skrip tanpa waktu tidak masuk linimasa.
-
 Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan sendirinya. Perbedaannya:
 
 | Artefak | Interpretasi linimasa |
@@ -121,13 +121,17 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 | MFT | Waktu modifikasi, akses, perubahan metadata dan pembuatan SI/FN terpisah. Atribut FN bernama tetap berbeda; dengan `--sort`, SI berulang digabung. Waktu dasar bersama dari baris ADS dikecualikan di kedua mode. Nama slack rekaman FILE yang dipulihkan memiliki peristiwa FN pemulihan tersendiri. Nama pendek 8.3 yang semua waktu FN-nya sama dengan waktu nama panjangnya di direktori yang sama ditulis sebagai `Details.ShortName` pada peristiwa nama panjang, bukan sebagai peristiwa tersendiri. Nama pendek dengan waktu yang berbeda tetap memiliki peristiwa sendiri, begitu pula setiap nama pendek jika direktori berisi beberapa hard link entri tersebut yang memiliki nama pendek. |
 | I30 | Metadata FN/indeks dengan konteks slack/pemulihan, bukan waktu penulisan indeks direktori. |
 | Jurnal USN | Waktu jurnal dan alasan pembaruan; satu rekaman dapat berisi beberapa perubahan tanpa awal yang tepat. |
-| LogFile | Snapshot waktu redo/undo dan nama berkas tetap terpisah. LSN dan offset berkas adalah ID, bukan tanggal. |
+| LogFile | Snapshot waktu redo/undo dan metadata nama berkas yang tersimpan; redo dan undo tetap terpisah. LSN dan offset berkas adalah ID, tidak pernah diubah menjadi tanggal. |
 | Prefetch | Eksekusi tercatat, yang dengan `--sort` digabung dengan ekspor linimasa Prefetch yang cocok; waktu pembuatan volume diberi label terpisah. |
 | Database SQLite browser | Kunjungan, kunjungan terakhir yang dipulihkan, awal/akhir unduhan, waktu cookie dan penggunaan/penghapusan formulir. Akhir unduhan tidak membuktikan sukses/eksekusi; kedaluwarsa cookie adalah konfigurasi. Status pemulihan, keyakinan dan asal disimpan. |
 | Internet Explorer / Edge lama WebCache | Akses, pembuatan/modifikasi, kedaluwarsa, sinkronisasi, unduhan, cookie dan pemeliharaan kontainer. Administrasi cache tidak otomatis membuktikan kunjungan pengguna. |
 | Outlook PST, OST, MSG dan OFT | Pengiriman/penerimaan, pembuatan/modifikasi folder/item/lampiran, jadwal kalender/tugas/pengingat dan properti waktu bertipe eksplisit. Jadwal tidak membuktikan rapat, pengingat atau eksekusi; penerimaan tidak membuktikan pembacaan. |
-| Pencatatan Akses Pengguna (UAL) | Metadata akses pertama/terakhir, penyisipan/pembuatan basis data, waktu boot sistem operasi yang pertama/terakhir dilihat dan disimpan. Peran, akun, alamat sumber, dan penghitung harian tetap sesuai konteks. Tanggal/penghitungan harian tidak ditemukan saat masuk tengah malam; identitas tanpa batas waktu dan baris DNS tetap berada dalam hasil parsing asli. |
+| Pencatatan Akses Pengguna (UAL) | Metadata akses pertama/terakhir, penyisipan/pembuatan basis data, waktu pertama/terakhir terlihat, dan waktu boot sistem operasi yang tersimpan. Peran, akun, alamat sumber, dan penghitung harian tetap menjadi konteks. Tanggal/hitungan harian tidak diubah menjadi logon tengah malam rekaan; baris identitas dan DNS tanpa waktu tetap berada dalam hasil parsing asli. |
 | Analisis Kebijakan Grup | Pembuatan dan perubahan GPO dan filter WMI serta perubahan terakhir setiap atribut GPO, link, dan filter WMI dari metadata replikasi (beserta versinya dan domain controller-nya). Penyuntingan preferensi dan pemrosesan Kebijakan Grup merupakan peristiwa dari berkas Kebijakan Grup dan status Kebijakan Grup di registri. Waktu perubahan tidak menunjukkan siapa yang melakukan perubahan; waktu berkas SYSVOL diserahkan kepada `$MFT`. |
+| [Kebijakan Grup](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) | Linimasa membedakan waktu penyuntingan preferensi dalam UTC, penulisan terakhir ke kunci, serta awal dan akhir pemrosesan. Waktu penyegaran tanpa offset yang pasti dan pendaftaran skrip tanpa waktu tidak masuk linimasa. |
+| [Active Directory (NTDS)](../artifacts/ntds.md#timeline-behavior) | Pembuatan dan penghapusan objek, perubahan kata sandi, masa berlaku akun berakhir, perubahan keanggotaan grup, serta waktu masuk terakhir, baik di pengontrol domain ini maupun yang direplikasi. Waktu masuk terakhir yang direplikasi bisa tertinggal hingga 14 hari. |
+| [AD CS (CertLog)](../artifacts/certlog.md#timeline-behavior) | Pengajuan dan penyelesaian permintaan, pencabutan sertifikat, serta upaya publikasi CRL pertama dan upaya terakhir jika waktunya berbeda. Masa berlaku sertifikat tidak membuktikan kapan sertifikat digunakan. |
+| [BITS](../artifacts/bits.md#timeline-behavior) | Pembuatan job, perubahan terakhir, dan selesainya transfer. Waktu berkas sumber tetap ada dalam detail. |
 | Amcache | Waktu tulis kunci inventaris, volume induk, pemasangan dan metadata tautan PE. Kehadiran inventaris atau LinkDate tidak membuktikan eksekusi. |
 | ShimCache | Modifikasi berkas, pembaruan cache dan penulisan kunci bukan otomatis waktu eksekusi. |
 | SRUM | Waktu/bucket penyedia, awal koneksi, interval eksplisit dan ID aplikasi. Byte, durasi dan penghitung bukan tanggal. |
@@ -147,8 +151,8 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 | Layanan, TaskCache, persistensi registry, BCD | Metadata kunci/konfigurasi dan waktu tugas eksplisit. Penulisan kunci layanan tidak membuktikan eksekusinya. |
 | Jaringan dan USB | Profil/sewa jaringan, pemasangan/kedatangan/pelepasan perangkat dan kunci. Waktu pengguna USB MountPoints2 asli tetap merujuk hive pengguna terkait. |
 | Informasi sistem, program terpasang, AppCompat, riwayat aplikasi | Metadata pemasangan, shutdown, inventaris/aktivitas dan kunci. Array profil/versi asli mempertahankan waktu bertingkat. |
-| Kebijakan audit, keamanan, MuiCache, registry umum | Penulisan terakhir kunci jika ada; nilai/penghitung tanpa waktu tetap dalam masukan asli. |
-| Persistence Hunter | Penulisan kunci dan perubahan terkait. Temuan bukan otomatis instalasi bertanggal atau putusan kompromi. |
+| Kebijakan audit, pengaturan keamanan, MuiCache, registry umum | Penulisan terakhir kunci jika ada; nilai/penghitung tanpa waktu tetap dalam masukan asli. |
+| Persistence Hunter | Penulisan kunci dan perubahan terkait. Temuan bukan otomatis instalasi bertanggal atau putusan bahwa sistem telah disusupi. |
 | Log Windows Firewall | Waktu setiap baris, diberi label sesuai tindakan firewall (`Windows Firewall allowed inbound connection`, `Windows Firewall dropped inbound packet`) atau, untuk baris `INFO-EVENTS-LOST`, `Windows Firewall could not log every event`, dengan protokol, alamat, dan port sebagai path. Waktunya lokal tanpa offset, sehingga memerlukan `--assume-offset`. Koneksi yang diizinkan tidak menunjukkan bahwa sesinya berhasil. |
 | IIS | Waktu tercatat setiap permintaan yang cocok dengan aturan Sigma, dengan judul aturan sebagai jenis timestamp. Gunakan `--include-iis-requests` untuk menambahkan semua baris dari `IIS-Requests` bersama peringatan. Kecocokan bisa berupa penjajakan atau percobaan yang gagal, jadi periksa status HTTP. |
 | Log akses Apache, Nginx, dan Tomcat | Sama untuk `WebAccessLogs-SigmaAlerts`: setiap kecocokan pada waktu permintaannya, dikonversi ke UTC dari offset yang tercatat. Gunakan `--include-web-requests` untuk menambahkan semua baris dari `WebAccessLogs-Requests`; baris yang bukan baris log akses tidak memiliki waktu dan tidak disertakan. |
@@ -164,7 +168,7 @@ Bidang UTC diketahui dan offset eksplisit dinormalisasi ke UTC. Nilai dan presis
 
 Sebagian bidang shell/FAT bermakna waktu lokal meski memakai `Z`. Nilai dan asal disimpan, tetapi zona endpoint yang hilang atau konversi sebelumnya tidak dapat direkonstruksi. Periksa artefak asli dan konfigurasi sebelum korelasi waktu presisi.
 
-Stempel waktu yang naif tanpa zona waktu yang ditentukan artefak dihitung sebagai belum terselesaikan, bukan diperlakukan secara diam-diam sebagai UTC. Jika bukti membenarkan hal tersebut, berikan offset tetap yang ditandatangani:
+Stempel waktu tanpa offset, yang zona waktunya juga tidak ditentukan oleh artefak, dihitung sebagai belum terselesaikan, bukan diam-diam dianggap UTC. Jika bukti mendukungnya, berikan offset tetap beserta tandanya (+ atau −):
 
 ```bash
 juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
@@ -180,23 +184,23 @@ Empat kategori dikecualikan secara default:
 - `--include-iis-requests`: semua permintaan IIS, termasuk yang memicu peringatan, berlabel `IIS HTTP request`. Server web yang sibuk dapat mencatat jutaan permintaan.
 - `--include-web-requests`: semua permintaan Apache, Nginx, dan Tomcat, termasuk yang memicu peringatan, berlabel `Apache HTTP request`, `Nginx HTTP request`, atau `Tomcat HTTP request` (`Web server HTTP request` bila server tidak diketahui).
 
-## Keluaran dan lewati catatan { #output-and-skipped-records }
+## Keluaran dan catatan yang dilewati { #output-and-skipped-records }
 
-Perintah ini menulis **hanya garis waktu** yang dipilih dengan `-o`, dalam format yang dipilih dengan `-t` (`csv` secara default, atau `jsonl`). Itu tidak membuat file pendamping tanpa batas waktu, diagnostik atau ringkasan, atau gulungan diagnostik per rekaman. File pendamping yang ada dari proses sebelumnya tidak tersentuh.
+Perintah ini menulis **hanya linimasa** yang dipilih dengan `-o`, dalam format yang dipilih dengan `-t` (`csv` secara default, atau `jsonl`). Perintah ini tidak membuat berkas pendamping untuk rekaman tanpa waktu, diagnostik, atau ringkasan, maupun berkas spool diagnostik per rekaman. Berkas pendamping yang sudah ada dari eksekusi sebelumnya dibiarkan apa adanya.
 
 Secara bawaan, keluaran menggunakan format ringkas dan kompresi gzip. `-o SuperTimeline.csv` menghasilkan `SuperTimeline.csv.gz`. Untuk berkas tanpa kompresi, gunakan `--no-compression` dengan nama tanpa akhiran `.gz`. `--full` mempertahankan pesan asli, detail, dan baris terpisah untuk nama pendek MFT. Kedua opsi dapat digunakan secara terpisah.
 
 Nama pendek MFT hanya digabungkan jika pasangannya unik di kedua arah dan waktu FN cocok sebelum penyaringan tanggal. Nama yang ambigu tetap berada di baris terpisah.
 
-Jika rujukan sumber nama pendek berbeda dari nama panjangnya, periksa `ShortNameInputRecord`, `ShortNameLocation`, atau `ShortNameSourceField` di `Details`.
+Nama pendek yang digabungkan memakai berkas hasil parsing, rekaman masukan, lokasi, dan bidang sumber milik baris nama panjang. Jika salah satu rujukan berbeda, periksa `ShortNameInputRecord`, `ShortNameLocation`, atau `ShortNameSourceField` di `Details` untuk menemukan nama pendeknya. Profil Timesketch tetap mempertahankan pesan wajibnya di kedua mode.
 
-Ringkasan terminal melaporkan jumlah peristiwa garis waktu dan catatan tanpa batas waktu. Stempel waktu tidak valid bukan nol dan jumlah zona waktu yang belum terselesaikan ditampilkan secara terpisah. Dengan `--sort`, ia juga melaporkan jumlah duplikat terkonsolidasi. Selain itu, ringkasan melaporkan berapa banyak waktu nama pendek yang disimpan pada nama panjang dan, dengan `--merge-times`, berapa banyak peristiwa yang digabung ke baris peristiwa lain. Simpan hasil penguraian asli untuk rekaman yang tidak menghasilkan peristiwa garis waktu dan untuk konteks artefak lengkap.
+Ringkasan terminal melaporkan jumlah peristiwa linimasa dan rekaman tanpa waktu. Jumlah stempel waktu tidak valid dan zona waktu yang belum terselesaikan ditampilkan terpisah bila tidak nol. Dengan `--sort`, ringkasan juga melaporkan jumlah duplikat yang dikonsolidasikan. Selain itu, ringkasan melaporkan berapa banyak waktu nama pendek yang disimpan pada nama panjang dan, dengan `--merge-times`, berapa banyak peristiwa yang digabung ke baris peristiwa lain. Simpan hasil penguraian asli untuk rekaman yang tidak menghasilkan peristiwa garis waktu dan untuk konteks artefak lengkap.
 
-Tanggal valid yang menunggu asumsi zona waktu yang dibenarkan dihitung sebagai zona waktu yang belum terselesaikan, bukan stempel waktu yang tidak valid. Tidak ada stempel waktu yang ditemukan, dan catatan tanpa waktu yang dapat dipetakan tidak dimasukkan ke dalam garis waktu sebagai peristiwa zaman sintetis.
+Tanggal valid yang masih menunggu asumsi zona waktu yang beralasan dihitung sebagai zona waktu yang belum terselesaikan, bukan stempel waktu yang tidak valid. Tidak ada stempel waktu yang dikarang, dan rekaman tanpa waktu terpetakan yang dapat dipakai tidak dimasukkan ke linimasa sebagai peristiwa epoch sintetis.
 
-Catatan dengan waktu valid di luar rentang yang diminta dihitung sebagai difilter, bukan tanpa batas waktu. Ekspor yang berhasil berarti input parsing yang dipilih berhasil diproses; ini tidak berarti setiap artefak dikumpulkan, setiap bidang memiliki stempel waktu, atau setiap serangan dapat dideteksi.
+Catatan dengan waktu valid di luar rentang yang diminta dihitung sebagai difilter, bukan tanpa waktu. Ekspor yang berhasil berarti input parsing yang dipilih berhasil diproses; ini tidak berarti setiap artefak dikumpulkan, setiap bidang memiliki stempel waktu, atau setiap serangan dapat dideteksi.
 
-CSV bisa meratakan profil sistem, mount point pengguna USB dan shell item; JSON/JSONL asli lebih kaya. Data yang hilang dari CSV tidak bisa dipulihkan. Artefak tak didukung atau masukan rusak menghasilkan kesalahan, bukan sukses parsial.
+CSV bisa meratakan profil sistem, mount point pengguna USB dan shell item; JSON/JSONL asli lebih kaya. Gunakan masukan asli bila bidang-bidang tersebut penting. Data yang dihilangkan oleh ekspor CSV tidak bisa direkonstruksi oleh linimasa. Artefak tak didukung atau masukan rusak menghasilkan kesalahan, bukan sukses parsial.
 
 ## Performa dan keamanan keluaran { #performance-and-output-safety }
 
@@ -208,11 +212,19 @@ Dengan `--sort`, buffer pengurutan meluap ke direktori sementara privat, lalu pa
 
 `--memory-limit` hanya berlaku dengan `--sort`: nilainya adalah **anggaran total buffer pengurutan**, bukan batas RSS proses. Rekaman, objek JSON, buffer CSV dan penggabungan memerlukan memori tambahan; anggaran kecil mengurangi pekerja. `--max-record-size` membatasi rekaman, default 16 MiB. Array JSON berformat dianggap satu dokumen; naikkan batas atau gunakan JSONL. Read-ahead CSV juga dihitung.
 
-Disk sementara harus menampung fragmen peristiwa berformat (default) atau rekaman pengurutan yang diperluas beserta pass penggabungan (`--sort`), di samping hasil akhir. Kedua mode tetap memakai staging keluaran sementara dan perlindungan agar hasil dari masukan yang gagal tidak dipublikasikan. Satu rekaman dapat menghasilkan banyak peristiwa. Filter waktu/artefak dan pilih volume cukup longgar.
+Disk sementara harus menampung fragmen peristiwa berformat (default) atau rekaman pengurutan yang diperluas beserta pass penggabungan (`--sort`), di samping hasil akhir. Kedua mode tetap memakai staging keluaran sementara dan perlindungan agar hasil dari masukan yang gagal tidak dipublikasikan. Satu rekaman dapat menghasilkan banyak peristiwa, sehingga linimasa bisa jauh lebih besar daripada masukannya. Bila sesuai, saring rentang waktu/artefak dan pilih volume sementara dengan ruang kosong yang cukup.
 
-Ctrl+C membatalkan secara kooperatif, menghapus direktori pengurutan/pementasan pribadi dan keluar dengan kode `130`. Pada Linux dan macOS, hal ini juga berlaku untuk SIGTERM dan SIGHUP. Pembatalan diperiksa saat membaca, menormalkan, menggabungkan dan menulis timeline, sebelum publikasi dimulai. Pengakhiran yang tidak dapat dicegah atau hilangnya daya masih dapat meninggalkan file-file sementara.
+Ctrl+C membatalkan secara kooperatif, menghapus direktori privat untuk pengurutan/staging, dan keluar dengan kode `130`. Pada Linux dan macOS, hal ini juga berlaku untuk SIGTERM dan SIGHUP. Pembatalan diperiksa saat membaca, menormalkan, menggabungkan dan menulis timeline, sebelum publikasi dimulai. Penghentian yang tidak dapat ditangkap program atau listrik padam tetap dapat meninggalkan berkas sementara.
 
-Output yang ada memerlukan `-C`. Garis waktu tidak boleh menimpa masukan, manifes, referensi bukti lokal, atau direktori bukti yang dilindungi. Kesalahan input atau kegagalan pengurutan membuat timeline yang ada tidak tersentuh. Garis waktu yang telah selesai ditempatkan di samping tujuannya dan menggantikannya secara atom. Gunakan nama file keluaran baru untuk setiap proses ketika mempertahankan ekspor lengkap sebelumnya penting.
+Output yang ada memerlukan `-C`. Garis waktu tidak boleh menimpa masukan, manifes, referensi bukti lokal, atau direktori bukti yang dilindungi. Kesalahan input atau kegagalan pengurutan membuat timeline yang ada tidak tersentuh. Linimasa yang sudah selesai disiapkan di samping tujuannya, lalu menggantikannya secara atomik. Bila ekspor lengkap sebelumnya perlu dipertahankan, gunakan nama berkas keluaran baru untuk setiap eksekusi.
+
+## Parser banyak tabel terbaru { #newer-multi-table-parsers }
+
+JSON/JSONL asli membawa nama tabel. Dalam CSV mandiri, browser, WebCache dan Outlook memakai skema kolom, sehingga nama CSV atau akhiran sumber tidak mengubah interpretasi. UAL memakai bidang waktu dikenal; penghitung dan teks mirip tanggal tidak ditebak.
+
+Properti Outlook hanya diproyeksikan jika jenisnya waktu atau banyak waktu. Tanggal dalam string tetap string. Pesan tertanam mempertahankan ID/induk; ekstraksi tidak mengganti waktu lampiran tersimpan. Baris berkas, penerima, kontak, atau properti tanpa waktu tetap ada dalam hasil asli, dan ringkasan terminal menghitungnya sebagai rekaman tanpa waktu.
+
+Skema CSV/JSONL tetap sama; artefak baru tidak menambah ratusan kolom CSV. Konteks khusus ada di `Details`.
 
 ## Rincian lanjutan { #further-details }
 
@@ -221,13 +233,3 @@ Output yang ada memerlukan `-C`. Garis waktu tidak boleh menimpa masukan, manife
 - [Keluaran dan format Plaso](https://plaso.readthedocs.io/en/latest/sources/user/Output-and-formatting.html)
 - [Bukti dan interpretasi](../overview/evidence-model.md)
 - [Format keluaran](../getting-started/output-formats.md)
-
-Input Juntei saat ini menggunakan label yang disingkat seperti `Comp`, `Filename`, `Args`, dan `Attr`. MFT CSV juga menerima `File`, `SN`, `ParentEntryNum`, `ParentSN`, `Type`, `USN`, `LogfileSN` dan Header `HasADS`, menjaga generasi nomor urut dan perbedaan DOS/ADS tetap utuh. Label lama yang diekspor tetap diterima, dan `SourceField` mempertahankan ejaan pada masukan sebenarnya. Input Hayabusa mempertahankan bidang `Computer`-nya sendiri. Metadata sektor boot dan deskriptor keamanan tanpa stempel waktu peristiwa tetap berada dalam hasil penguraian asli; itu tidak membuat acara garis waktu.
-
-## Parser banyak tabel terbaru { #newer-multi-table-parsers }
-
-JSON/JSONL asli membawa nama tabel. Dalam CSV mandiri, browser, WebCache dan Outlook memakai skema kolom, sehingga nama CSV atau akhiran sumber tidak mengubah interpretasi. UAL memakai bidang waktu dikenal; penghitung dan teks mirip tanggal tidak ditebak.
-
-Properti Outlook hanya diproyeksikan jika jenisnya waktu atau banyak waktu. Tanggal dalam string tetap string. Pesan tertanam mempertahankan ID/induk; ekstraksi tidak mengganti waktu lampiran tersimpan. Baris tanpa waktu tetap terlacak dalam hasil asli dan laporan pendamping.
-
-Skema CSV/JSONL tetap sama; artefak baru tidak menambah ratusan kolom CSV. Konteks khusus ada di `Details`.

@@ -48,7 +48,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv --clobber
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## 大小寫與路徑 { #case-and-paths }
+## 為路徑加上引號 { #case-and-paths }
 
 含有空格、`$`、Shell 中繼字元或反斜線的 Windows 路徑，請依你的 Shell 需要加上引號。在類 Bash
 的 Shell 中，單引號可避免 `$MFT` 與 `$J` 被當成變數：

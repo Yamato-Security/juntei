@@ -1,20 +1,16 @@
 # أوامر ESE { #ese-commands }
 
-يتعامل `parse-ese` مع قواعد بيانات Extensible Storage Engine (ESE). والملف `SRUDB.dat` الخاص
-بـ SRUM قاعدة بيانات ESE؛ وتُثري خلية SOFTWARE الاختيارية أسماء الحسابات وشبكات Wi-Fi. وكذلك قواعد بيانات
-تسجيل وصول المستخدمين (User Access Logging) في Windows Server ‏(`Current.mdb` و`{GUID}.mdb` و`SystemIdentity.mdb`)، والملف
-`WebCacheV01.dat` الذي يحتفظ فيه Internet Explorer وEdge القديم بسجل التصفح والتنزيلات وملفات تعريف الارتباط
-وذاكرة التخزين المؤقت، والملف `Windows.edb`، وهو فهرس Windows Search حتى Windows 11 21H2 (أما فهرس SQLite في 22H2 والإصدارات
-الأحدث فيقرؤه [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search))، والملف `qmgr.db`، وهو قائمة انتظار
-مهام خدمة النقل الذكي في الخلفية (Background Intelligent Transfer Service أو BITS) في Windows 10 والإصدارات الأحدث.
-وقاعدة بيانات Active Directory على وحدة التحكم بالمجال، `ntds.dit`، هي أيضًا قاعدة بيانات ESE.
-وكذلك قاعدة بيانات المرجع المصدق في خدمات شهادات Active Directory، وهي `<CA name>.edb` في
-`Windows\System32\CertLog`.
+يقرأ `parse-ese` قواعد بيانات Extensible Storage Engine.
 
-تكون قاعدة البيانات المنسوخة من نظام قيد التشغيل عادةً غير متسقة (dirty): فأحدث تغييراتها لا تزال في سجلات
-معاملاتها فقط. ويعيد كل أمر من أوامر `parse-ese` افتراضيًا تشغيل السجلات الموجودة بجانب قاعدة بيانات غير متسقة
-في الذاكرة، دون تغيير أي ملف، ويذكر ما أعاد تشغيله؛ أما `--no-log-replay` فيقرأ قاعدة البيانات كما هي. ويكتب
-[`ese-recover`](ese-recover.md) نسخة مستعادة. راجع [إعادة تشغيل سجلات ESE](ese-recover.md).
+- يسجّل SRUM استخدام الموارد في `SRUDB.dat`. تتيح خلية SOFTWARE الاختيارية معرفة أسماء الحسابات وشبكات Wi-Fi.
+- يحتفظ Windows Server بسجلات وصول المستخدمين في `Current.mdb` و`{GUID}.mdb` و`SystemIdentity.mdb`.
+- يحفظ Internet Explorer والإصدار القديم من Edge سجل التصفح والتنزيلات وملفات تعريف الارتباط ومدخلات ذاكرة التخزين المؤقت في `WebCacheV01.dat`.
+- استخدم Windows Search ملف `Windows.edb` حتى Windows 11 21H2. لفهارس SQLite في 22H2 والإصدارات الأحدث، استخدم [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search).
+- بدءًا من Windows 10، تحتفظ خدمة النقل الذكي في الخلفية (BITS) بقائمة انتظار المهام في `qmgr.db`.
+- تخزّن وحدات التحكم بالمجال حسابات Active Directory ومجموعاته في `ntds.dit`.
+- تخزّن جهة التصديق التابعة لخدمات شهادات Active Directory عادةً ملف `<CA name>.edb` في `Windows\System32\CertLog`.
+
+عند نسخ قاعدة بيانات من نظام قيد التشغيل، قد لا تظهر التغييرات الأخيرة إلا في سجلات المعاملات. يحاول كل أمر من أوامر `parse-ese` إعادة تطبيق تلك السجلات في الذاكرة افتراضيًا. إذا تعذر ذلك، يوضح Juntei السبب ويقرأ قاعدة البيانات كما جُمعت. تبقى الملفات المصدر دون تغيير. استخدم `--no-log-replay` لتخطي إعادة التطبيق أو [`ese-recover`](ese-recover.md) لكتابة نسخة مستردة. راجع [إعادة تطبيق سجلات ESE](ese-recover.md).
 
 ```text
 Version: 1.5.1 (Christmas Release)

@@ -131,7 +131,7 @@ hive की पहचान स्थापित करते हैं; कि
 SOFTWARE में दर्ज मूल system drive को captured system volume से map किया जाता है, इसलिए
 मूल `C:` volume को किसी अलग evidence drive label के अंतर्गत mount करने से payload metadata नहीं छूटता।
 
-`auto-parse` भी hunter चलाता है और हर computer directory के भीतर `persistence/PersistenceHunter.csv` (या `.json`/`.jsonl`)
+`auto-parse` भी hunter चलाता है और हर computer directory के भीतर `Persistence/PersistenceHunter.csv` (या `.json`/`.jsonl`)
 सहेजता है, उसके पास `PersistenceHunter-logs.txt` के साथ। इसके findings वैकल्पिक
 `-j <FILE>` SIEM timeline में भी जाते हैं। Automatic parsing पूर्ण configuration inventory, जिसमें allow rules से मेल खाने वाली
 entries भी शामिल हैं, रखने के लिए `--min-severity info` का उपयोग करती है।

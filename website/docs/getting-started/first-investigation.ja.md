@@ -1,18 +1,18 @@
-# 最初の調査 { #first-investigation }
+# 初めての調査 { #first-investigation }
 
-このワークフローは、`evidence/` でオフライン優先順位付けコレクションを受信したことを前提としています。
+この手順では、オフラインで取得したトリアージ収集データを `evidence/` に受け取ったことを前提としています。
 
-## 1。ソースを保存する { #1-preserve-the-source }
+## 1. 元の証拠を保全する { #1-preserve-the-source }
 
-検証済みのコピーから作業します。ハッシュ、収集時間、タイムゾーン、ホスト、ボリューム、および収集ツールを記録します。 Juntei は証拠を読み取りますが、常駐ストリームや隔離抽出などのオプションにより新しい出力ファイルが作成されます。これらを別の分析ディレクトリに誘導します。
+検証済みのコピーで作業します。ハッシュ、収集日時、タイムゾーン、ホスト、ボリューム、収集ツールを記録してください。Juntei は証拠を読み取るだけですが、常駐ストリームや隔離データの抽出などのオプションは新しい出力ファイルを作成します。これらの出力先は、別の分析用ディレクトリにしてください。
 
-## 2。持っているものを棚卸しする { #2-inventory-what-you-have }
+## 2. 手元にあるものを確認する { #2-inventory-what-you-have }
 
-[Collecting Evidence](collection.md) でパスを探します。欠落しているアーティファクトは正常です。コレクションにレジストリ ハイブが含まれているからといって、コレクションにトランザクション ログが含まれていると想定しないでください。
+[証拠の収集](collection.md) に記載されているパスを探します。一部のアーティファクトがないのは普通のことです。収集データにレジストリ ハイブが含まれているからといって、トランザクション ログも含まれているとは考えないでください。
 
-## 3。最初にサマリーを実行する { #3-run-summaries-first }
+## 3. まず概要を表示する { #3-run-summaries-first }
 
-多くのコマンドは、出力ファイルが要求されない場合に簡潔な概要を出力します。
+多くのコマンドは、出力ファイルを指定しないと簡潔な概要を表示します。
 
 ```bash
 juntei parse-file prefetch -d evidence/
@@ -22,17 +22,17 @@ juntei parse-file defender-logs -d evidence/
 juntei parse-file defender-quarantine -d evidence/
 ```
 
-レコードを信頼する前に、損傷、データベースのダーティ、および未適用のログの警告を読み取ります。
+レコードを信頼する前に、破損、ダーティなデータベース、未適用のログに関する警告を確認してください。
 
-複数コンピューターのコレクション内のサポートされているすべてのアーティファクトを 1 回の操作で解析するには、次を使用します。
+複数のコンピューターから集めた収集データに含まれる、対応しているすべてのアーティファクトを一度に解析するには、次のコマンドを使います。
 
 ```bash
 juntei auto-parse -d evidence/ -o analysis/
 ```
 
-ホスト検出、並列処理、出力レイアウト、および SIEM 取り込みの統合 JSONL については、「[自動コレクション解析」](../commands/auto-parse.md) を参照してください。
+ホストの検出、並列処理、出力の構成、SIEM に取り込むための統合 JSONL については、[収集データの自動解析](../commands/auto-parse.md) を参照してください。
 
-## 4。構造化された出力を保存する { #4-save-structured-output }
+## 4. 構造化された出力を保存する { #4-save-structured-output }
 
 ```bash
 mkdir -p analysis
@@ -42,28 +42,28 @@ juntei parse-ntfs usn-journal -d evidence/ -o analysis/usn
 juntei parse-registry services -d evidence/ -o analysis/services.jsonl -t jsonl
 ```
 
-スクリプトおよびネストされた値には JSONL を、スプレッドシートまたはタイムライン ビューアには CSV を推奨します。
+スクリプトでの処理や入れ子になった値には JSONL を、スプレッドシートやタイムライン ビューアーには CSV を使うことをお勧めします。
 
-## 5。信頼できる識別子からピボットする { #5-pivot-from-a-reliable-identifier }
+## 5. 信頼できる識別子を起点にピボットする { #5-pivot-from-a-reliable-identifier }
 
-ファイル名、完全なパス、SHA-1/SHA-256、ユーザー SID、MFT エントリ/シーケンス、タスク GUID、サービス名、またはタイムスタンプ ウィンドウで開始します。フィールドのみ大文字と小文字を正規化します。 Windows は大文字と小文字を区別せずに処理します。
+ファイル名、完全なパス、SHA-1/SHA-256、ユーザー SID、MFT のエントリ/シーケンス番号、タスクの GUID、サービス名、タイムスタンプの範囲などを起点にします。大文字と小文字の正規化は、Windows が大文字と小文字を区別せずに扱うフィールドに限って行ってください。
 
 ```bash
 juntei parse-file prefetch -d evidence/ -t jsonl \
   | jq 'select(.ExecutableName? | ascii_downcase == "suspicious.exe")'
 ```
 
-## 6。相関させる { #6-correlate }
+## 6. 証拠を関連付ける { #6-correlate }
 
-[Cクロスアーティファクトワークフロー](../resources/workflows.md)を使用します。実際のシーケンスは次のとおりです。
+[アーティファクトを横断する調査](../resources/workflows.md) を活用してください。実践的な順序は次のとおりです。
 
-1. 実行時間と最近の実行時間は Prefetch。
-2. `$MFT` および USN 作成、パス、名前変更、および削除のジャーナル。
-3. 過去のプレゼンスとメタデータの場合は Amcache および ShimCache。
-4. ユーザー/アプリケーション コンテキストの LNK、Jump Lists、RecentDocs、および SRUM。
-5. 永続化のためのレジストリ サービスと TaskCache。
-6. 検出、削除、発信元、ハッシュのための Defender の検出履歴と隔離。
+1. Prefetch で、実行と最近の実行時刻を確認します。
+2. `$MFT` と USN ジャーナルで、作成、パス、名前の変更、削除を確認します。
+3. Amcache と ShimCache で、過去に存在したことやメタデータを確認します。
+4. LNK、Jump Lists、RecentDocs、SRUM で、ユーザーやアプリケーションの状況を確認します。
+5. レジストリのサービスと TaskCache で、永続化を確認します。
+6. Defender の検出履歴と隔離データで、検出、削除、入手元、ハッシュを確認します。
 
-## 7。文書の再現性 { #7-document-reproducibility }
+## 7. 再現できるように記録する { #7-document-reproducibility }
 
-ソース パス、ソース ハッシュ、Juntei バージョン、正確なコマンド、出力ハッシュ、システム タイム ゾーン、およびその後のフィルタリングを記録します。生成された証拠出力をサイレントに編集しないでください。
+元の証拠のパスとハッシュ、Juntei のバージョン、実行した正確なコマンド、出力のハッシュ、システムのタイムゾーン、その後に行ったフィルタリングを記録してください。証拠から生成した出力を、記録を残さずに編集することは絶対に避けてください。

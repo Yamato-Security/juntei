@@ -1,6 +1,6 @@
 # YARA Taraması { #yara-scan }
 
-Toplanmış dosyaları taşınabilir Rust motoruyla tarayın. Windows, macOS ve Linux desteklenir. Dosyalar yalnızca veri olarak okunur, hiçbir zaman çalıştırılmaz. Bu komut otomatik bulgu ayrıştırmasından bağımsızdır.
+Toplanmış dosyaları taşınabilir Rust motoruyla tarayın. Windows, macOS ve Linux desteklenir. Dosyalar yalnızca veri olarak okunur, hiçbir zaman çalıştırılmaz. Bu komut otomatik artefakt ayrıştırmasından bağımsızdır.
 
 ## Kuralları seçme { #choose-rules }
 
@@ -17,22 +17,22 @@ juntei yara-scan -d evidence/ --rules local-rules/ -o yara-offline/
 
 ## Sınırlar ve kapsam { #limits-and-scope }
 
-Karantinadan kurtarılan içerikler dahil tüm normal dosyalar uygundur. Sembolik bağlantılar ve özel dosyalar atlanır. Arşivler ve disk görüntüleri açılmaz; canlı bellek taranmaz. Sabit çıkarılmış dosyalar ve kanıtların dışında yeni bir çıktı dizini kullanın.
+Karantinadan kurtarılan içerikler dahil tüm normal dosyalar uygundur. Sembolik bağlantılar ve özel dosyalar atlanır. Arşivler ve disk imajları açılmaz; canlı bellek taranmaz. Artık değişmeyen çıkarılmış dosyalar ve kanıtların dışında yeni bir çıktı dizini kullanın.
 
 - `-T, --threads <N>`: Paralel tarama sayısı; varsayılan CPU sayısıdır, en fazla 8.
 - `--timeout <SECONDS>`: Dosya başına değerlendirme zaman aşımı, saniye olarak; varsayılan 60.
 - `--max-file-mib <MIB>`: MiB olarak isteğe bağlı en büyük dosya boyutu; varsayılan sınırsızdır. Ayrı ayar verilmezse MFT dosyalarına da uygulanır. Belirlenen sınırı aşan dosyalar atlandı olarak raporlanır.
-- `--rules-release YYYYMMDD`: Forge sürüm tarihi veya varsayılan latest. Tekrarlanabilirlik için indirilen kaynaklar ve özetleri saklanır.
+- `--rules-release YYYYMMDD`: Forge sürüm tarihi veya varsayılan latest. Tekrarlanabilirlik için indirilen kaynak ve karmaları saklanır.
 
 ## Sonuçlar { #results }
 
-- `YaraDetections.csv` / `YaraDetections.jsonl`: Göreli yollar, kanıt bilgisayar adları, özetler, meta veriler ve sınırlı eşleşme konumlarıyla kural/dosya eşleşmeleri. Eşleşen baytlar dışa aktarılmaz.
+- `YaraDetections.csv` / `YaraDetections.jsonl`: Göreli yollar, kanıt bilgisayar adları, karmalar, meta veriler ve sınırlı eşleşme konumlarıyla kural/dosya eşleşmeleri. Eşleşen baytlar dışa aktarılmaz.
 - `YaraFiles.csv` / `YaraFiles.jsonl`: Atlamalar, okuma hataları, zaman aşımları ve kısmi sonuçlar dahil dosya başına kapsam.
-- `Summary.json`: Tamamlanma durumu, ayarlar, sayılar, motor sürümü ve kaynak özetleri.
+- `Summary.json`: Tamamlanma durumu, ayarlar, sayılar, motor sürümü ve kaynak karmaları.
 - `Rules.yar`: İndirilen kuralların aynısı veya include işlemleri genişletilmiş yerel kural anlık görüntüsü.
 - `CompilationWarnings.txt` / `CompilationError.txt`: Derleme uyarıları veya derleme başarısız olduğunda hata.
 
-Çıkış kodları: 0 tamamlandı, 3 eksik kapsam, 2 kurulum/çıktı hatası, 130 iptal anlamına gelir. Eşleşme bir araştırma ipucudur, ihlal kanıtı değildir; eşleşme olmaması da güvenliği kanıtlamaz. Kural başlığını ve bulgu bağlamını inceleyin. İçeriği tanımadan önce karantinayı çözün.
+Çıkış kodları: 0 tamamlandı, 3 eksik kapsam, 2 kurulum/çıktı hatası, 130 iptal anlamına gelir. Eşleşme bir araştırma ipucudur, ihlal kanıtı değildir; eşleşme olmaması da güvenliği kanıtlamaz. Kural başlıklarını ve artefakt bağlamını inceleyin. Karantinadaki içeriklerin ne olduğunu belirlemeden önce karantinanın kodunu çözün.
 
 ## MFT eşleşmeleri ve kurtarma { #mft-recovery }
 

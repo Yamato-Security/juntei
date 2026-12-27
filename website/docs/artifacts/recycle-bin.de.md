@@ -84,7 +84,7 @@ Erweiterung). Mit `-f` liest es die Datei unabhängig von ihrem Namen.
 JSON und JSONL haben dieselben Felder, mit typisierten Zahlen und booleschen Werten, `null` für Werte, die ein Datensatz
 nicht hat, und `Problems` als Liste.
 
-Kann ein Papierkorbverzeichnis nicht aufgelistet werden oder ist ein Inhaltsname mehrdeutig, bleibt `RecycledFileFound` unbekannt (leere CSV-Zelle oder JSON `null`); die Ursache steht in `Problems`. Ausgaben dürfen recycelte Inhalte auch über Hardlinks nicht ersetzen oder in einen recycelten Ordner schreiben. Ist kein Index lesbar, bleiben vorhandene Ergebnisse erhalten.
+Kann ein Papierkorbverzeichnis nicht aufgelistet werden oder ist ein Inhaltsname mehrdeutig, bleibt `RecycledFileFound` unbekannt (leere CSV-Zelle oder JSON `null`); die Ursache steht in `Problems`. Die Ausgabe kann Inhalte im Papierkorb nicht ersetzen, auch nicht über Hardlinks, und kann nicht in einen Ordner im Papierkorb geschrieben werden. Ist kein Index lesbar, bleiben vorhandene Ergebnisse erhalten.
 
 ## Automatisches Parsen { #automatic-parsing }
 

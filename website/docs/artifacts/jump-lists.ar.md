@@ -68,21 +68,21 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 | مجموعة الحقول | الحقول وتفسيرها |
 |---|---|
 | المصدر | `SourceFile`، `SourceCreated`، `SourceModified`، `SourceAccessed`: حاوية Jump List وأوقاتها في نظام الملفات. |
-| التطبيق | `AppId`، `AppIdDescription`: معرّف AppID من اسم الملف وتعيين التطبيق المعروف. لا تستنتج الهوية من تجزئة غير معروفة. |
+| التطبيق | `AppID`، `AppID-Description`: معرّف AppID من اسم الملف وتعيين التطبيق المعروف. لا تستنتج الهوية من تجزئة غير معروفة. |
 | الحاوية | `HasSps`، `DestListVersion`، `LastUsedEntryNumber`: بنية/إصدار DestList وسياق الرأس. |
 | الترتيب | `MRU`، `EntryNumber`: موضع آخر استخدام ومعرّف الإدخال/الدفق بالنظام الست عشري. |
 | بيانات الاستخدام الوصفية | `CreationTime`، `LastModified`، `InteractionCount`، `PinStatus`، `PinPosition`: دورة حياة إدخال DestList واستخدامه وحالة تثبيته. فسّرها حسب الإصدار. |
-| المضيف/المسار | `Hostname`، `MacAddress`، `Path`، `DisplayPath`: موقع الهدف وسياق التتبع. ولا يكفي المضيف/عنوان MAC وحده للإسناد. |
+| المضيف/المسار | `Hostname`، `MAC-Address`، `Path`، `DisplayPath`: موقع الهدف وسياق التتبع. ولا يكفي المضيف/عنوان MAC وحده للإسناد. |
 | معرّفات التتبع | `FileBirthDroid`، `FileDroid`، `VolumeBirthDroid`، `VolumeDroid`: اربط الأهداف المنقولة وتتبع LNK المضمّن. |
 | الملاحظات | `Notes`: تخبرك بالدفقات غير المرتبطة، أو البقايا المستردة، أو سياق آخر من المحلل. |
-| LNK المضمّن | `TargetCreated`، `TargetModified`، `TargetAccessed`، `FileSize`، `RelativePath`، `WorkingDirectory`، `FileAttributes`، `HeaderFlags`، `DriveType`، `VolumeSerialNumber`، `VolumeLabel`، `LocalPath`، `CommonPath`، `TargetIDAbsolutePath`، `TargetMFTEntryNumber`، `TargetMFTSequenceNumber`، `MachineID`، `MachineMACAddress`، `TrackerCreatedOn`، `ExtraBlocksPresent`، `Args`: فسّرها كما هو موضح في [اختصارات LNK](lnk.md). |
+| LNK المضمّن | `TargetCreated`، `TargetModified`، `TargetAccessed`، `FileSize`، `RelativePath`، `WorkingDirectory`، `FileAttributes`، `HeaderFlags`، `DriveType`، `VolumeSerialNumber`، `VolumeLabel`، `LocalPath`، `CommonPath`، `TargetID-AbsolutePath`، `TargetMFT-EntryNumber`، `TargetMFT-SequenceNumber`، `MachineID`، `MachineMAC-Address`، `TrackerCreatedOn`، `ExtraBlocksPresent`، `Args`: فسّرها كما هو موضح في [اختصارات LNK](lnk.md). |
 | LNK إضافي | `NetworkPath`، `Name`، `IconLocation`: حقول الشبكة والعرض من الاختصار المضمّن. |
 | التحقق | `Problems`: دفقات مفقودة، أو اقتطاع، أو عدم تطابق في الأعداد، أو تلف في الارتباط. |
 
 ## حقول CSV لـ CustomDestinations { #customdestinations-csv-fields }
 
-يبدأ الإخراج المخصص بـ `SourceFile` و`SourceCreated` و`SourceModified` و`SourceAccessed` و`AppId`
-و`AppIdDescription` و`EntryName` (اسم الفئة أو `Tasks`)، تليها جميع حقول LNK المضمّنة المذكورة
+يبدأ الإخراج المخصص بـ `SourceFile` و`SourceCreated` و`SourceModified` و`SourceAccessed` و`AppID`
+و`AppID-Description` و`EntryName` (اسم الفئة أو `Tasks`)، تليها جميع حقول LNK المضمّنة المذكورة
 أعلاه، ثم `Notes` و`NetworkPath` و`Name` و`IconLocation` و`Problems`.
 
 ويحفظ JSON/JSONL أيضًا رأس DestList، والنتيجة/المجموع الاختباري/مخزن الخصائص لكل إدخال،

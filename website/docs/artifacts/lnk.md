@@ -68,10 +68,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | Target times | `TargetCreated`, `TargetModified`, `TargetAccessed`: snapshots recorded in the LNK; useful historical clues, not current target metadata. |
 | Target basics | `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`: recorded target/launch context. Arguments can change meaning. |
 | Volume | `DriveType`, `VolumeSerialNumber`, `VolumeLabel`: identify fixed/removable/network context and correlate other shortcuts. |
-| Paths | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetIDAbsolutePath`: complementary path representations. Review disagreement and shell namespace paths. |
-| Launch behavior | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinId`: how the shell launches or configures the target. `Args` is critical. |
-| NTFS identity | `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`: target reference at link creation; match both to `$MFT`. |
-| Tracking | `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: distributed-link tracking. Use as correlation, not attribution alone. |
+| Paths | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetID-AbsolutePath`: complementary path representations. Review disagreement and shell namespace paths. |
+| Launch behavior | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinID`: how the shell launches or configures the target. `Args` is critical. |
+| NTFS identity | `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`: target reference at link creation; match both to `$MFT`. |
+| Tracking | `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: distributed-link tracking. Use as correlation, not attribution alone. |
 | Extra blocks | `ExtraBlocksPresent`: list of optional structures available; explains which other fields are supported. |
 | Presentation | `Name`, `IconLocation`, `IconIndex`, `IconEnvironment`, `EnvironmentVariables`: display and environment-expanded target data. Attackers can use misleading names/icons. |
 | Shell folders | `KnownFolder`, `SpecialFolder`: decoded Windows shell folder identifiers. |

@@ -37,7 +37,7 @@ Local Settings\Software\Microsoft\Windows\Shell\MuiCache
 
 - **設定檔擁有者不一定是處理程序的帳戶。**以其他帳戶啟動的程式，
   可以在此使用者的工作階段中顯示視窗，並在此使用者的快取中留下中繼資料。
-  `User` 與 `UserSid` 識別的是登錄區的擁有者，而非處理程序的安全性內容。
+  `User` 與 `UserSID` 識別的是登錄區的擁有者，而非處理程序的安全性內容。
 - **沒有個別程式的時間。**`KeyLastWrittenUTC` 是機碼的最後寫入時間：即其中任何程式
   最近一次變更的時間，而非特定程式執行的時間。Prefetch、BAM、UserAssist 與事件記錄才能提供
   時間。

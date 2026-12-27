@@ -45,7 +45,7 @@ profil, serta hive `SOFTWARE` milik sistem, yang memberikan SID pengguna sebuah 
 - **Waktu last-write sebuah key** berubah ketika `MRUListEx`-nya ditulis ulang, yaitu ketika salah satu
   itemnya dibuka dan dipindahkan ke depan. Jadi, waktu key tempat nilai sebuah item berada
   (`ParentKeyLastWrittenUTC`) adalah saat item tersebut terakhir dibuka **hanya jika item itu adalah item terbaru
-  di key tersebut** (`IsMostRecentInParent` bernilai true, `MruPosition` 0). Untuk item lainnya, itu adalah
+  di key tersebut** (`IsMostRecentInParent` bernilai true, `MRU-Position` 0). Untuk item lainnya, itu adalah
   waktu yang lebih belakangan, ketika item saudaranya dibuka.
 - Key milik item itu sendiri (`KeyLastWrittenUTC`) memberi tanggal pada pembukaan child terbarunya dengan cara
   yang sama.
@@ -55,14 +55,14 @@ profil, serta hive `SOFTWARE` milik sistem, yang memberikan SID pengguna sebuah 
 - **Ketiadaan membuktikan sedikit.** Explorer menulis ShellBags ketika tampilan sebuah folder disimpan; folder yang
   hanya dilihat sebentar, atau dibuka dengan cara lain (baris perintah, skrip, program), mungkin tidak memilikinya.
   Pengguna dapat menghapus key-key tersebut.
-- **Referensi NTFS adalah milik folder** (`MftEntry`, `MftSequence`) ketika item ditulis.
+- **Referensi NTFS adalah milik folder** (`MFT-Entry`, `MFT-Sequence`) ketika item ditulis.
   Cari di `$MFT` untuk melihat apakah folder yang sama masih ada, atau berkas lain telah menggunakan kembali
   entri tersebut.
 - **Drive lepas pasang** dinamai berdasarkan huruf drive-nya. Huruf tersebut adalah huruf yang dimiliki drive pada saat itu;
   cocokkan dengan riwayat USB dan perangkat yang di-mount untuk mengetahui perangkatnya.
 - **Nama berasal dari item.** Folder yang kemudian diubah namanya tetap memiliki nama lamanya di sini. Folder root dan known
   folder dinamai sebagaimana alat forensik umumnya menamainya (`This PC`, `Quick Access`, `Downloads`);
-  `Guid` memberikan pengenalnya.
+  `GUID` memberikan pengenalnya.
 - **Hasil pencarian, library, dan halaman Control Panel** adalah tampilan, bukan folder di disk
   (`property_view`, `control_panel_item`, `control_panel_category`).
 - **Item yang tidak dikenal parser mana pun** menyimpan byte-nya di `DataRaw`, dengan `ItemType` `unknown` dan
@@ -122,7 +122,7 @@ beserta penggunanya.
 
 ## Strategi investigasi { #investigation-strategy }
 
-1. Daftarkan drive lepas pasang (`volume` dengan `Guid` Removable Drives), lokasi jaringan, folder
+1. Daftarkan drive lepas pasang (`volume` dengan `GUID` Removable Drives), lokasi jaringan, folder
    FTP, dan perangkat portabel, serta folder-folder di bawahnya.
 2. Cari folder yang menarik: lokasi staging yang dapat ditulis pengguna (`Temp`, `ProgramData`, `Public`),
    folder alat dan arsip, profil pengguna lain, dan folder yang sudah tidak ada (periksa
@@ -136,4 +136,4 @@ beserta penggunanya.
 - [libyal libfwsi: Format Windows Shell Item](https://github.com/libyal/libfwsi/blob/main/documentation/Windows%20Shell%20Item%20format.asciidoc)
 - [libyal winreg-kb: Most recently used (BagMRU)](https://winreg-kb.readthedocs.io/en/latest/sources/explorer-keys/Most-recently-used.html)
 
-Pencarian SID dari `ProfileList` memerlukan satu SID yang unik dan valid secara sintaksis. Pemetaan folder profil yang ambigu dan key cadangan seperti `S-1-...bak` membuat `UserSid` tidak diketahui.
+Pencarian SID dari `ProfileList` memerlukan satu SID yang unik dan valid secara sintaksis. Pemetaan folder profil yang ambigu dan key cadangan seperti `S-1-...bak` membuat `UserSID` tidak diketahui.
