@@ -466,6 +466,7 @@ fn windows_11_lab_caches_give_each_image_and_save_it() {
         "-x",
         images.to_str().unwrap(),
     ]);
+    assert_eq!(r.code, 1, "{}", r.all());
     assert!(
         r.all().contains("already exists; add -C to overwrite it"),
         "{}",
@@ -667,6 +668,85 @@ fn source_paths_are_relative_and_inputs_are_never_overwritten() {
         "{}",
         r.all()
     );
+}
+
+#[test]
+fn extraction_and_table_cannot_replace_each_other() {
+    let dir = tempfile::tempdir().unwrap();
+    let image = dir
+        .path()
+        .join("thumbcache_96.db/thumbcache_96.db_0000.bmp");
+    let input = format!("{SYNTHETIC}/vista/thumbcache_96.db");
+    let args = [
+        "-f",
+        &input,
+        "-x",
+        dir.path().to_str().unwrap(),
+        "-o",
+        image.to_str().unwrap(),
+        "-C",
+    ];
+    let r = thumbcache(&args);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert!(!image.exists());
+    std::fs::create_dir_all(image.parent().unwrap()).unwrap();
+    std::fs::write(&image, b"previous").unwrap();
+    let r = thumbcache(&args);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert_eq!(std::fs::read(&image).unwrap(), b"previous");
+}
+
+#[cfg(unix)]
+#[test]
+fn extraction_does_not_follow_redirected_cache_folders_or_image_links() {
+    use std::os::unix::fs::symlink;
+    let dir = tempfile::tempdir().unwrap();
+    let outside = tempfile::tempdir().unwrap();
+    let folder = dir.path().join("thumbcache_96.db");
+    let input = format!("{SYNTHETIC}/vista/thumbcache_96.db");
+    let args = ["-f", &input, "-x", dir.path().to_str().unwrap(), "-C"];
+    symlink(outside.path(), &folder).unwrap();
+    let r = thumbcache(&args);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert_eq!(std::fs::read_dir(outside.path()).unwrap().count(), 0);
+    std::fs::remove_file(&folder).unwrap();
+    std::fs::create_dir(&folder).unwrap();
+    let target = outside.path().join("unrelated");
+    let image = folder.join("thumbcache_96.db_0000.bmp");
+    symlink(&target, &image).unwrap();
+    let r = thumbcache(&args);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert!(!target.exists());
+    std::fs::remove_file(&image).unwrap();
+    std::fs::write(&target, b"original").unwrap();
+    std::fs::hard_link(&target, &image).unwrap();
+    let r = thumbcache(&args);
+    assert_eq!(r.code, 0, "{}", r.all());
+    assert_eq!(std::fs::read(&target).unwrap(), b"original");
+    assert!(std::fs::read(&image).unwrap().starts_with(b"BM"));
+}
+
+#[test]
+fn a_stale_duplicate_does_not_inherit_the_indexed_vista_modification_time() {
+    let dir = tempfile::tempdir().unwrap();
+    let cache = dir.path().join("thumbcache_96.db");
+    let source = fixture("synthetic/vista");
+    std::fs::copy(
+        source.join("thumbcache_idx.db"),
+        dir.path().join("thumbcache_idx.db"),
+    )
+    .unwrap();
+    let mut bytes = std::fs::read(source.join("thumbcache_96.db")).unwrap();
+    let size = u32::from_le_bytes(bytes[28..32].try_into().unwrap()) as usize;
+    bytes.extend_from_within(24..24 + size);
+    std::fs::write(&cache, bytes).unwrap();
+    let got = rows(&["-f", cache.to_str().unwrap()]);
+    let duplicate = got.last().unwrap();
+    assert_eq!(got[0]["CacheID"], duplicate["CacheID"]);
+    assert_eq!(got[0]["InIndex"], true);
+    assert_eq!(duplicate["InIndex"], false);
+    assert!(got[0]["FileModified"].is_string());
+    assert!(duplicate["FileModified"].is_null());
 }
 
 #[test]

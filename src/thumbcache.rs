@@ -632,6 +632,9 @@ fn carve(
 ) {
     let header_size = version.entry_header();
     let end = range.end.min(data.len());
+    // A surviving header can describe a thumbnail that has since been partly
+    // overwritten. Never include the following live block in its image or hash.
+    let data = &data[..end];
     let mut at = range.start;
     let finder = memchr::memmem::Finder::new(CACHE_SIGNATURE);
     while at < end {
@@ -1029,6 +1032,17 @@ pub fn run(opts: &ThumbcacheOptions) -> i32 {
             report_error(None, &msg);
             return 1;
         }
+        if opts.extract.is_some()
+            && out
+                .symlink_metadata()
+                .is_ok_and(|m| !m.is_file() || is_reparse_point(&m))
+        {
+            report_error(
+                None,
+                &format!("Not a regular output file: {}", out.display()),
+            );
+            return 1;
+        }
         if let Err(msg) = crate::registry::check_not_read(out, || files.clone()) {
             report_error(None, &msg);
             return 1;
@@ -1047,10 +1061,24 @@ pub fn run(opts: &ThumbcacheOptions) -> i32 {
                 report_error(None, &format!("Could not create {}: {e}", dir.display()));
                 return 1;
             }
+            let table = match opts
+                .output
+                .as_deref()
+                .map(crate::auto_parse::absolute_candidate)
+                .transpose()
+            {
+                Ok(table) => table,
+                Err(e) => {
+                    report_error(None, &format!("Could not resolve the output path: {e}"));
+                    return 1;
+                }
+            };
             Some(Extractor {
                 dir: dir.clone(),
                 shown: opts.extract_shown_as.clone().unwrap_or_else(|| dir.clone()),
                 clobber: opts.clobber,
+                table,
+                conflict: false,
                 inputs: files.clone(),
                 folders: HashSet::new(),
                 images: 0,
@@ -1183,6 +1211,7 @@ pub fn run(opts: &ThumbcacheOptions) -> i32 {
             };
             let (rows, unsaved) = cache_records(&context, &cache, data.bytes(), extractor.as_mut());
             if let Some((first, count)) = unsaved {
+                stats.unsaved += count;
                 let more = if count > 1 {
                     format!(
                         " ({} more images of this file were not saved)",
@@ -1241,6 +1270,13 @@ pub fn run(opts: &ThumbcacheOptions) -> i32 {
     }
 
     // --- write -----------------------------------------------------------------------------
+    if extractor.as_ref().is_some_and(|x| x.conflict) {
+        report_error(
+            None,
+            "The records and extracted images must have different paths. Choose another -o file.",
+        );
+        return 1;
+    }
     let sink =
         match crate::registry::sink(opts.output.as_ref(), opts.clobber, data_on_stdout, || {
             files.clone()
@@ -1275,7 +1311,9 @@ pub fn run(opts: &ThumbcacheOptions) -> i32 {
             None => {}
         }
     }
-    0
+    // Keep the records and individual diagnostics, but tell scripts that an
+    // explicitly requested extraction did not complete.
+    i32::from(stats.unsaved != 0)
 }
 
 /// What was read, for the summary.
@@ -1286,6 +1324,7 @@ struct Stats {
     /// Cache files without entries.
     empty: usize,
     failed: usize,
+    unsaved: usize,
     /// Files with a thumbnail cache name that are not thumbnail caches (`-d`).
     other: usize,
 }
@@ -1338,7 +1377,7 @@ fn cache_records(
     let name = cache.name();
     // The first image that could not be saved, and how many were not.
     let mut unsaved: Option<(String, usize)> = None;
-    let file = file_name(&context.input.path);
+    let file = safe_name(&file_name(&context.input.path));
     let folder = match extractor.as_mut() {
         Some(x) if cache.entries.iter().any(|e| e.data_size > 0) => {
             Some(x.folder(&context.input.path, context.user.as_deref()))
@@ -1359,6 +1398,10 @@ fn cache_records(
         let slot = context
             .index
             .and_then(|slots| slots.get(&entry.hash).copied());
+        let indexed = slot.filter(|s| {
+            s.caches.get(cache.cache_type as usize).copied().flatten()
+                == u32::try_from(entry.offset).ok()
+        });
         let mut record = Record {
             source: context.input.shown.clone(),
             user: context.user.clone(),
@@ -1372,16 +1415,13 @@ fn cache_records(
             data_size: Some(entry.data_size),
             sha256: bytes.map(|b| util::hex_lower(&Sha256::digest(b))),
             image_file: None,
-            file_modified: slot
+            // Older copies can have the same cache ID. The time is evidence
+            // for the entry the Vista index points to, not for every copy.
+            file_modified: indexed
                 .and_then(|s| s.modified)
                 .map(crate::lnk::filetime)
                 .filter(|t| !t.is_empty()),
-            in_index: context.index.map(|_| {
-                slot.is_some_and(|s| {
-                    s.caches.get(cache.cache_type as usize).copied().flatten()
-                        == u32::try_from(entry.offset).ok()
-                })
-            }),
+            in_index: context.index.map(|_| indexed.is_some()),
             index_caches: slot.map_or_else(Vec::new, |s| s.cache_names(cache.version)),
             index_flags: slot.map(|s| s.flags.clone()),
             header_checksum: Some(entry.header_valid),
@@ -1399,7 +1439,11 @@ fn cache_records(
             (extractor.as_mut(), &folder, bytes, image_type)
         {
             let image = format!("{file}_{n:04}.{}", extension_of(kind));
-            match x.write(folder, &image, bytes) {
+            match folder
+                .as_ref()
+                .map_err(Clone::clone)
+                .and_then(|folder| x.write(folder, &image, bytes))
+            {
                 Ok(shown) => {
                     x.images += 1;
                     record.image_file = Some(shown);
@@ -1493,6 +1537,9 @@ struct Extractor {
     /// The directory as the records show it: `dir` unless `--extract-shown-as` is given.
     shown: PathBuf,
     clobber: bool,
+    /// Resolved records file, including when it does not exist yet.
+    table: Option<PathBuf>,
+    conflict: bool,
     /// The files read, which are never overwritten.
     inputs: Vec<PathBuf>,
     folders: HashSet<String>,
@@ -1502,7 +1549,7 @@ struct Extractor {
 impl Extractor {
     /// The folder of a cache file, relative to the extraction directory: the user's and the
     /// file's names, numbered when two cache files would share them.
-    fn folder(&mut self, cache: &Path, user: Option<&str>) -> PathBuf {
+    fn folder(&mut self, cache: &Path, user: Option<&str>) -> Result<PathBuf, String> {
         let name = safe_name(&file_name(cache));
         let base = match user {
             Some(user) => Path::new(&safe_name(user)).join(&name),
@@ -1514,16 +1561,45 @@ impl Extractor {
             n += 1;
             folder = base.with_file_name(format!("{name}_{n}"));
         }
-        folder
+        // Only the root is specified by the analyst. Do not follow links or
+        // junctions in either of the directories named by the evidence.
+        let mut directory = self.dir.clone();
+        for part in &folder {
+            directory.push(part);
+            if let Err(e) = fs::create_dir(&directory) {
+                if e.kind() != io::ErrorKind::AlreadyExists {
+                    return Err(format!("Could not create {}: {e}", directory.display()));
+                }
+                let meta = fs::symlink_metadata(&directory)
+                    .map_err(|e| format!("Could not inspect {}: {e}", directory.display()))?;
+                if !meta.is_dir() || is_reparse_point(&meta) {
+                    return Err(format!("Not a regular directory: {}", directory.display()));
+                }
+            }
+        }
+        Ok(folder)
     }
 
-    /// Create `folder/name` with `bytes`; its path as the records show it.
-    fn write(&self, folder: &Path, name: &str, bytes: &[u8]) -> Result<String, String> {
+    /// Return the displayed path only after publishing the entire image.
+    fn write(&mut self, folder: &Path, name: &str, bytes: &[u8]) -> Result<String, String> {
         let directory = self.dir.join(folder);
-        fs::create_dir_all(&directory)
-            .map_err(|e| format!("Could not create {}: {e}", directory.display()))?;
         let path = directory.join(name);
-        if path.exists() {
+        if let Some(table) = &self.table
+            && table
+                .file_name()
+                .is_some_and(|n| n.eq_ignore_ascii_case(name))
+            && crate::auto_parse::absolute_candidate(&path)
+                .map_err(|e| format!("Could not resolve {}: {e}", path.display()))?
+                .as_os_str()
+                .eq_ignore_ascii_case(table.as_os_str())
+        {
+            self.conflict = true;
+            return Err(format!("The records file would replace {}", path.display()));
+        }
+        if let Ok(meta) = fs::symlink_metadata(&path) {
+            if !meta.is_file() || is_reparse_point(&meta) {
+                return Err(format!("Not a regular file: {}", path.display()));
+            }
             if !self.clobber {
                 return Err(format!(
                     "{} already exists; add -C to overwrite it",
@@ -1532,10 +1608,18 @@ impl Extractor {
             }
             crate::registry::check_not_read(&path, || self.inputs.clone())?;
         }
-        let mut file =
-            File::create(&path).map_err(|e| format!("Could not create {}: {e}", path.display()))?;
+        // Replace an existing image only after the new one is complete. This
+        // also leaves the other names of a hard-linked file untouched.
+        let mut file = tempfile::NamedTempFile::new_in(&directory)
+            .map_err(|e| format!("Could not create {}: {e}", path.display()))?;
         file.write_all(bytes)
             .map_err(|e| format!("Could not write {}: {e}", path.display()))?;
+        if self.clobber {
+            file.persist(&path)
+        } else {
+            file.persist_noclobber(&path)
+        }
+        .map_err(|e| format!("Could not save {}: {e}", path.display()))?;
         Ok(self
             .shown
             .join(folder)
@@ -1543,6 +1627,17 @@ impl Extractor {
             .to_string_lossy()
             .into_owned())
     }
+}
+
+fn is_reparse_point(meta: &fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
+        meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
+    }
+    #[cfg(not(windows))]
+    meta.is_symlink()
 }
 
 /// A name for a folder: Windows' reserved characters and control characters as `_`.
@@ -1957,6 +2052,24 @@ mod tests {
         let carved = &parsed.entries[2];
         assert_eq!(carved.offset, 24 + first.len() + second.len() + 56 + 16);
         assert_eq!(carved.data_valid, Some(true));
+    }
+
+    #[test]
+    fn carved_images_cannot_consume_the_next_live_cache_entry() {
+        let old = entry(0xAB, "ab", &png(8, 8), 8, 8);
+        let current = entry(0xCD, "cd", &png(16, 16), 16, 16);
+        // Only part of a previous image survives in the free block. Its intact
+        // header still gives its old length, extending into the next live entry.
+        let mut data = cache_with(&[], &old[..old.len() - 8]);
+        data.extend(current);
+        let cache = parse_cache(&data).unwrap();
+        assert_eq!(cache.entries.len(), 2);
+        let stale = &cache.entries[0];
+        assert!(stale.carved && stale.header_valid);
+        assert!(stale.data.is_none() && stale.data_valid.is_none());
+        assert!(!stale.problems.is_empty());
+        let live = &cache.entries[1];
+        assert!(!live.carved && live.data_valid == Some(true));
     }
 
     #[test]
