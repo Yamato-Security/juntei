@@ -55,6 +55,8 @@ b7c1672b22bc8b81930488a378ef64ff9a37aa2b1d5e909d0257676a53b49d73  windows11-wal/
 086d412afc1f5a8ef512626ece63cc88eacefb8be07d145a6bec81b40ee98cb2  synthetic/rollback/wpndatabase.db-wal
 ce68e9654e502c47eee5825c679a41ec17a8aaf1c9a65f3f366341f65a75c227  synthetic/minimal/wpndatabase.db
 20876035ffc244c8b1f0076f785ace937b89c724ceb0aade037543c60ee415ab  synthetic/not-notifications/wpndatabase.db
+5636074a5a5e2ec7b9574184ba1451444bd4ea661899a655700bd2cd0a2db4cf  synthetic/reused-handler/wpndatabase.db
+fd8bee89316d93fc0b70586a73dd91a98cc6233cfcaa5b27d607247c5efe88a9  synthetic/reused-handler/wpndatabase.db-wal
 ```
 
 ## Independent readings
