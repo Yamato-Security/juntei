@@ -46,11 +46,12 @@ at byte 120, where the slot count and the file size put them and where their off
 their entries). No caches of Windows 8.0 (format version 30) were available: its folder in
 `synthetic/` follows the published layout, and its index slots are found from the end of the file.
 
-On the museum's Windows 11 caches and Windows Search database, `parse-ese windows-search` shows
-`System_ThumbnailCacheId` as the 8 stored bytes in hexadecimal, which on Windows 8 and later is the
-cache ID with its bytes reversed (`495D0568539468BA` for the entry `BA68945368055D49` of the
-`Videos\Captures` folder); on the Greendale Windows 7 specimens it is the cache ID as is.
-`parse-sqlite windows-search` (Windows 11 22H2 and later) gives it as a decimal number.
+`parse-ese windows-search` and `parse-sqlite windows-search` give `System_ThumbnailCacheId` as a
+decimal number, which in hexadecimal is the cache ID. It links 7 entries of the museum's Windows 11
+caches to paths in the museum's Windows Search database (`test_files/windows_search/museum/`), for
+example `BA68945368055D49` to the `Videos\Captures` folder, and 5 entries of the Greendale Windows 7
+specimens. `Windows.edb` stores the ID big-endian on Windows 7 and little-endian on Windows 8 and
+later, like its other integers.
 
 SHA-256 (of the decompressed files in `museum/` and `windows11/`):
 

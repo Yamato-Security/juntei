@@ -498,8 +498,8 @@ fn museum_caches_link_to_the_windows_search_index_by_cache_id() {
     assert!(got.iter().all(|r| r["Problems"] == serde_json::json!([])));
 
     // Windows 8 and later keep System.ThumbnailCacheId in the ESE database as 8 little-endian
-    // bytes, which parse-ese windows-search shows as hexadecimal in their stored order: the
-    // cache ID with its bytes reversed.
+    // bytes. parse-ese windows-search reads them as a number, as parse-sqlite windows-search
+    // does, so the cache ID is that number in hexadecimal.
     let edb = dir.path().join("Windows.edb");
     let mut input = GzDecoder::new(
         std::fs::File::open(
@@ -534,13 +534,8 @@ fn museum_caches_link_to_the_windows_search_index_by_cache_id() {
             if property["Name"] != "System_ThumbnailCacheId" {
                 continue;
             }
-            let stored = text(property, "Value");
-            let reversed: String = (0..stored.len() / 2)
-                .rev()
-                .map(|i| &stored[i * 2..i * 2 + 2])
-                .collect();
-            assert!(!ids.contains_key(stored) || ids.contains_key(&reversed));
-            if let Some(entry) = ids.get(&reversed) {
+            let number = property["Value"].as_u64().expect("a number");
+            if let Some(entry) = ids.get(&format!("{number:016X}")) {
                 linked.insert(text(&item, "ItemPath").to_owned(), *entry);
             }
         }

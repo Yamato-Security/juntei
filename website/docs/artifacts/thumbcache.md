@@ -163,19 +163,11 @@ in the run's messages.
 ## Link a thumbnail to its file
 
 The Windows Search index keeps `System_ThumbnailCacheId` among each item's properties: in
-`OtherProperties` of the CSV output, and in `Properties` in JSON and JSONL. The two parsers show it
-differently:
-
-| Index | Command | `System_ThumbnailCacheId` | To compare with `CacheID` |
-|---|---|---|---|
-| `Windows.db` (Windows 11 22H2 and later) | `parse-sqlite windows-search` | A decimal number | Write it in hexadecimal, 16 digits |
-| `Windows.edb` of Windows 7 | `parse-ese windows-search` | 16 hexadecimal digits | The same |
-| `Windows.edb` of Windows 8 to 11 | `parse-ese windows-search` | 16 hexadecimal digits | Reverse the order of the bytes: `495D0568539468BA` is `BA68945368055D49` |
-
-The ESE index stores the ID as 8 bytes without a type, and Juntei shows them in the order they are
-stored. This script prints the path of every indexed item that has a thumbnail, with the cache
-holding it. It tries both byte orders for `Windows.edb`; a false match between two random 64-bit
-IDs is very unlikely.
+`OtherProperties` of the CSV output, and in `Properties` in JSON and JSONL. Both
+`parse-ese windows-search` (`Windows.edb`) and `parse-sqlite windows-search` (`Windows.db` of
+Windows 11 22H2 and later) show it as a decimal number; written in hexadecimal with 16 digits, it
+is the `CacheID`. This script prints the path of every indexed item that has a thumbnail, with the
+cache holding it:
 
 ```bash
 juntei parse-file thumbcache -d evidence/ -t jsonl > thumbcache.jsonl
@@ -194,14 +186,8 @@ for line in open(sys.argv[1], encoding="utf-8"):
 for line in open(sys.argv[2], encoding="utf-8"):
     item = json.loads(line)
     for prop in item.get("Properties") or []:
-        if prop["Name"] != "System_ThumbnailCacheId":
-            continue
-        value = prop["Value"]
-        if isinstance(value, int):  # Windows.db: a number
-            ids = [f"{value:016X}"]
-        else:  # Windows.edb: the 8 stored bytes in hexadecimal
-            ids = [value.upper(), bytes.fromhex(value)[::-1].hex().upper()]
-        for cache_id in ids:
+        if prop["Name"] == "System_ThumbnailCacheId" and isinstance(prop["Value"], int):
+            cache_id = f"{prop['Value']:016X}"
             for row in thumbs.get(cache_id, []):
                 print(item["ItemPath"], cache_id, row["Cache"], row["SourceFile"], sep="\t")
 ```

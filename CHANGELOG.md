@@ -14,6 +14,7 @@
 **Bug Fixes:**
 
 - `gpo-analysis` no longer counts a group membership that was removed or deactivated in `link_table` as a current membership. (#281) (@YamatoSecurity)
+- `parse-ese windows-search` shows `System_ThumbnailCacheId` as a number, as `parse-sqlite windows-search` does. It showed the stored bytes in hexadecimal, in reverse order on Windows 8 and later. (#192) (@YamatoSecurity)
 
 ## 1.5.1 [2026/12/25] - Christmas Release
 
