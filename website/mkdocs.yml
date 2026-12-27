@@ -1804,6 +1804,7 @@ nav:
       - Accounts:
           - SAM Local Accounts: artifacts/sam.md
           - LSA Secrets: artifacts/lsa-secrets.md
+          - DPAPI Credentials and Keys: artifacts/dpapi.md
           - AD CS Certification Authority Database: artifacts/certlog.md
       - System Information:
           - Audit Policy: artifacts/auditpol.md

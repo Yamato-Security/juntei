@@ -1,6 +1,6 @@
 # Artifact Guide
 
-[**272 individual artifacts in 64 families**](../overview/supported-evidence.md#individual-artifacts)
+[**280 individual artifacts in 65 families**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows preserves overlapping traces in the file system, registry, compatibility databases,
 user-interface history, resource accounting, and security products. Juntei parses these sources,
@@ -44,6 +44,7 @@ but the investigator must still interpret what each source means.
 | Which programs did Defender scan, and which command lines and files did it report? | [Defender Protection Logs](defender-logs.md) | [Defender Detection History](defender-history.md), [Prefetch](prefetch.md), event logs |
 | What did Defender remove? | [Defender Quarantine](defender-quarantine.md) | Event logs, `$MFT`, USN Journal |
 | Were local accounts added or changed? | [SAM](sam.md) | Security event logs and registry transaction history |
+| Which credentials did a user save for which servers and sites, and which Wi-Fi networks did the computer know? | [DPAPI Credentials and Keys](dpapi.md) | Logon events (4624 and 4648 with explicit credentials), [Remote Access (User Side)](remote-access.md), [Networks](networks.md), [LSA Secrets](lsa-secrets.md) |
 | Who got a certificate from the CA, and for which identity? Can it log on as someone else? | [AD CS Certification Authority Database](certlog.md) | Domain controllers' Security logs (event 4768 with certificate fields), CA audit events, [UAL](ual.md) |
 
 ## Read warnings before fields
