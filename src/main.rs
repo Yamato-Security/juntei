@@ -29,6 +29,7 @@ mod defender_history;
 mod defender_logs;
 mod defender_quarantine;
 mod disk_image;
+mod dpapi;
 mod ese_recover;
 mod ese_replay;
 mod firewall;
@@ -115,6 +116,17 @@ fn main() {
             display_logo(opts.common.quiet, opts.common.no_color, true, false);
             let code = gpo::run(opts);
             print_elapsed(start, opts.common.no_color);
+            code
+        }
+        Commands::ParseDpapi(opts) => {
+            let data_only = opts.data_on_stdout();
+            if !data_only {
+                display_logo(opts.common.quiet, opts.common.no_color, true, false);
+            }
+            let code = dpapi::run(opts);
+            if !data_only {
+                print_elapsed(start, opts.common.no_color);
+            }
             code
         }
         Commands::YaraScan(opts) => {

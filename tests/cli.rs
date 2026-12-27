@@ -742,7 +742,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             );
         }
         let category = match artifact {
-            "certlog" | "lsa-secrets" | "sam" => "Accounts",
+            "certlog" | "dpapi" | "lsa-secrets" | "sam" => "Accounts",
             "app-history" => "Applications",
             "installed-programs" => "Applications",
             "browser" | "webcache" => "BrowserActivity",
@@ -791,6 +791,19 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
                 );
                 // no database in this collection
                 assert_eq!(task["Status"], "skipped", "{task}");
+                continue;
+            }
+            "dpapi" => {
+                assert_eq!(task["Command"][1], "parse-dpapi", "{task}");
+                assert_eq!(task["Command"][2], "-d", "{task}");
+                assert!(
+                    !task["Command"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|arg| arg == "--reveal" || arg == "--password"),
+                    "{task}"
+                );
                 continue;
             }
             "persistence-hunter" => {

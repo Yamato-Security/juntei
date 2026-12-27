@@ -67,8 +67,8 @@ const CATEGORIES: &[&str] = &[
 fn artifact_category(artifact: &str) -> &'static str {
     match artifact {
         // Certificates are credentials: the CA's database says which account got one, and for
-        // whom.
-        "certlog" | "lsa-secrets" | "sam" => "Accounts",
+        // whom. DPAPI holds each account's saved passwords and keys.
+        "certlog" | "dpapi" | "lsa-secrets" | "sam" => "Accounts",
         "app-history" => "Applications",
         "installed-programs" => "Applications",
         "browser" | "webcache" => "BrowserActivity",
@@ -120,6 +120,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "defender-history" => "DefenderHistory",
         "defender-logs" => "DefenderLogs",
         "defender-quarantine" => "DefenderQuarantine",
+        "dpapi" => "DPAPI",
         "featureusage" => "Registry-FeatureUsage",
         "firewall" => "FirewallLogs",
         "gpo-analysis" => "GPO",
@@ -1923,6 +1924,9 @@ fn build_tasks(
             OutputShape::File,
             &[],
         );
+        // Metadata, and what the collected hives' DPAPI_SYSTEM opens: never passwords, never
+        // --reveal.
+        add("dpapi", &["parse-dpapi"], OutputShape::File, &[]);
         add(
             "persistence",
             &["parse-registry", "persistence"],
@@ -2217,6 +2221,9 @@ impl InputInventory {
             }
             if crate::scheduled_tasks::is_task_path(&path) {
                 found.add_size("scheduled-tasks", size);
+            }
+            if crate::dpapi::is_dpapi_path(&path) {
+                found.add_size("dpapi", size);
             }
             // Windows Firewall logs, by name or by the header of a .log or .old file.
             if crate::firewall::is_directory_input(&path) {
@@ -3358,6 +3365,8 @@ mod tests {
         assert_eq!(artifact_filename("bits"), "BitsJobs");
         assert_eq!(artifact_category("certlog"), "Accounts");
         assert_eq!(artifact_filename("certlog"), "CertLog");
+        assert_eq!(artifact_category("dpapi"), "Accounts");
+        assert_eq!(artifact_filename("dpapi"), "DPAPI");
         assert_eq!(artifact_category("scheduled-tasks"), "Persistence");
         assert_eq!(artifact_filename("scheduled-tasks"), "ScheduledTasks");
         assert_eq!(artifact_category("powershell-history"), "ShellHistory");

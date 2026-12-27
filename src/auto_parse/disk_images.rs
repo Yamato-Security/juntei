@@ -801,6 +801,10 @@ fn plan(
         || crate::defender_history::is_history_path(&parent.join(&entry.name))
         // Defender's protection and detection logs, by name.
         || crate::defender_logs::is_log_path(&parent.join(&entry.name))
+        // DPAPI master keys, CREDHIST, Credential Manager and vault files, Wi-Fi profiles and
+        // Chromium Local State files, by name and folder. SYSTEM and SECURITY (for
+        // DPAPI_SYSTEM) are hives, copied by their header below.
+        || crate::dpapi::is_staged_path(&parent.join(&entry.name))
         // Windows Firewall logs by Windows' names; logs at another path by their header.
         || crate::firewall::is_log_path(&parent.join(&entry.name));
     if !local {
@@ -1701,6 +1705,87 @@ pub(super) mod tests {
             plan(&image, 0, &entry, false, folder),
             Ok(Some(Plan::Placeholder(_)))
         ));
+    }
+
+    #[test]
+    fn dpapi_files_are_staged_by_name_and_folder() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        let sid = "S-1-5-21-1000000001-2000000002-3000000003-1001";
+        let roaming = format!("C/Users/sample/AppData/Roaming/Microsoft/Protect/{sid}");
+        let vault =
+            "C/Users/sample/AppData/Local/Microsoft/Vault/4BF4C442-9B8A-41A0-B380-DD4A704DDB28";
+        let wifi = "C/ProgramData/Microsoft/Wlansvc/Profiles/Interfaces/{6B1F2E3D-0000-4000-8000-000000000001}";
+        let copied = [
+            (roaming.as_str(), "0102614f-aff1-414c-a34b-2b4bcf30225e"),
+            (roaming.as_str(), "Preferred"),
+            (
+                "C/Users/sample/AppData/Roaming/Microsoft/Protect",
+                "CREDHIST",
+            ),
+            (
+                "C/Windows/System32/Microsoft/Protect/S-1-5-18/User",
+                "Preferred",
+            ),
+            (
+                "C/Users/sample/AppData/Local/Microsoft/Credentials",
+                "1A231EFDC87349CF3B68D1EBF82FE2F6",
+            ),
+            (vault, "Policy.vpol"),
+            (vault, "33682F3336F75C82FDE96F7531943338CF7D2E35.vcrd"),
+            (vault, "3CCD5499-87A8-4B10-A215-608888DD3B55.vsch"),
+            (wifi, "{0A000000-0000-4000-8000-000000000001}.xml"),
+            (
+                "C/Users/sample/AppData/Local/Google/Chrome/User Data",
+                "Local State",
+            ),
+        ];
+        for (folder, name) in copied {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{folder}/{name}"
+            );
+        }
+        // The same names elsewhere, and other files in these folders, are not.
+        let skipped = [
+            ("C/Users/sample/Documents", "Preferred"),
+            (
+                "C/Users/sample/Documents/Credentials",
+                "1A231EFDC87349CF3B68D1EBF82FE2F6",
+            ),
+            (roaming.as_str(), "notes.txt"),
+            ("C/Users/sample/Documents", "Policy.vpol"),
+        ];
+        for (folder, name) in skipped {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Placeholder(_)))
+                ),
+                "{folder}/{name}"
+            );
+        }
     }
 
     #[test]

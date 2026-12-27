@@ -82,6 +82,17 @@ sha1 = "0.11"
 # parse-file cryptnet-url-cache: Windows names cache entries after the MD5 of their URL, and
 # Content files get MD5, SHA-1 and SHA-256 like the other hashed artifacts.
 md-5 = "0.11"
+# parse-dpapi: DPAPI master keys and blobs (3DES and AES in CBC mode, HMAC over SHA-1 and SHA-2,
+# MD4 for NT hashes), Chromium's app-bound keys (AES-GCM and ChaCha20-Poly1305) and the RSA
+# domain backup key (a modular exponentiation over num-bigint, PKCS#1 v1.5 padding removed by
+# hand). The sha1 and sha2 crates above are shared.
+des = "0.9"
+hmac = "0.13"
+md4 = "0.11"
+aes-gcm = { version = "0.11", default-features = false, features = ["aes"] }
+chacha20poly1305 = { version = "0.11", default-features = false }
+num-bigint = { version = "0.4", default-features = false }
+aes = "0.9"
 # LNK parsing: Yamato Security's ys-lnk-parser, a fork of sootmark-shell (MIT OR Apache-2.0),
 # with its code pages for links from non-Western systems.
 shell = { package = "ys-lnk-parser", git = "https://github.com/Yamato-Security/ys-lnk-parser", tag = "v1.0.0", features = ["codepages"] }
