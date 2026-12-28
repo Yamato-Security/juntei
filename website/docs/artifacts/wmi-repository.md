@@ -85,7 +85,7 @@ The header times are not the times an object was created or changed. In tests on
 
 ## Coverage and limits { #limits }
 
-Juntei keeps each object map with its own index map. If copies of the same generation disagree, it prefers a complete pair, then the pair with the most decoded records. It tries an older generation only if it cannot decode any object in the newer one. Check `MappingFile` and `Problems` to see which copy was used and why.
+Juntei keeps each object map with its own index map. If copies of the same generation disagree, it prefers a complete pair, then the pair with the most decoded records. It tries an older generation only if it cannot decode any object in the newer one. A mapping file that cannot be read also makes the inventory incomplete, because its generation is unknown and it may be the newest. Check `MappingFile` and `Problems` to see which copy was used and why.
 
 `Indexed` means reachable through the selected index. `IndexWithWarnings` signals a repository problem. `Partial` retains usable fields. `Undecoded` identifies a problem with an input or object. These states do not distinguish currently active from deleted subscriptions.
 

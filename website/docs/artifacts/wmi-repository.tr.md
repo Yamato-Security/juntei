@@ -85,7 +85,7 @@ Başlık saatleri bir nesnenin ne zaman oluşturulduğunu veya değiştirildiği
 
 ## Kapsam ve sınırlar { #limits }
 
-Juntei aynı dosyadaki nesne ve dizin eşleme tablolarını birlikte kullanır. Aynı neslin kopyaları farklıysa önce eksiksiz çifti, ardından en çok kaydın çözülebildiği çifti seçer. Yalnızca yeni nesilde hiçbir nesne çözülemezse eski bir nesli dener. Hangi kopyanın neden seçildiğini görmek için `MappingFile` ve `Problems` alanlarına bakın.
+Juntei aynı dosyadaki nesne ve dizin eşleme tablolarını birlikte kullanır. Aynı neslin kopyaları farklıysa önce eksiksiz çifti, ardından en çok kaydın çözülebildiği çifti seçer. Yalnızca yeni nesilde hiçbir nesne çözülemezse eski bir nesli dener. Okunamayan bir eşleme dosyası olduğunda da envanter eksik sayılır, çünkü dosyanın nesli bilinmez ve en yeni nesil olabilir. Hangi kopyanın neden seçildiğini görmek için `MappingFile` ve `Problems` alanlarına bakın.
 
 `Indexed` seçilen dizinden erişilebildiğini, `IndexWithWarnings` depoda sorun olduğunu belirtir. `Partial` okunabilen alanları korur. `Undecoded` girdi veya nesne sorununu gösterir. Bu durumlar etkin ve silinmiş abonelikleri ayırmaz.
 

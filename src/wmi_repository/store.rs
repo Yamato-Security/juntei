@@ -444,7 +444,9 @@ impl Mapping {
                         pairs.push(Self { name, data, index });
                     }
                 }
-                Err(e) => issues.warn(format!("{name}: invalid or unsupported mapping: {e}")),
+                // The generation of an unreadable map is unknown, so it may have been the
+                // newest. The selected one could then lack recent objects: report a gap.
+                Err(e) => issues.add(format!("{name}: invalid or unsupported mapping: {e}")),
             }
         }
         Ok(generations)

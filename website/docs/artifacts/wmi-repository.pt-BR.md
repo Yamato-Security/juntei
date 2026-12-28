@@ -85,7 +85,7 @@ As horas de cabeçalho não indicam quando um objeto foi criado ou alterado. Em 
 
 ## Cobertura e limites { #limits }
 
-O Juntei mantém os mapas de objetos e de índice do mesmo arquivo juntos. Se as cópias de uma geração forem diferentes, ele prefere um par completo e depois o par com mais registros decodificados. Só tenta uma geração anterior quando não consegue decodificar nenhum objeto da mais recente. Consulte `MappingFile` e `Problems` para ver qual cópia foi usada e por quê.
+O Juntei mantém os mapas de objetos e de índice do mesmo arquivo juntos. Se as cópias de uma geração forem diferentes, ele prefere um par completo e depois o par com mais registros decodificados. Só tenta uma geração anterior quando não consegue decodificar nenhum objeto da mais recente. Um arquivo de mapa que não pode ser lido também deixa o inventário incompleto, porque sua geração é desconhecida e pode ser a mais recente. Consulte `MappingFile` e `Problems` para ver qual cópia foi usada e por quê.
 
 `Indexed` indica acesso pelo índice selecionado. `IndexWithWarnings` sinaliza um problema no repositório. `Partial` mantém os campos legíveis. `Undecoded` identifica um problema na entrada ou no objeto. Os estados não distinguem assinaturas ativas e excluídas.
 

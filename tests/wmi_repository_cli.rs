@@ -737,6 +737,55 @@ fn older_mapping_is_used_only_when_the_newer_one_has_no_readable_objects() {
 }
 
 #[test]
+fn an_unreadable_mapping_may_be_the_newest_so_the_inventory_is_partial() {
+    let t = tempfile::tempdir().unwrap();
+    let repo = t.path().join("repo");
+    let report = |name: &str| {
+        let out = t.path().join(format!("{name}.jsonl"));
+        let result = run(&[
+            "parse-file",
+            "wmi-repository",
+            "-d",
+            repo.to_str().unwrap(),
+            "-o",
+            out.to_str().unwrap(),
+            "-t",
+            "jsonl",
+            "--report-partial",
+        ]);
+        (
+            result.status.code(),
+            rows(&fs::read_to_string(out).unwrap()),
+        )
+    };
+    fixture(&repo, CONSUMER);
+    assert_eq!(report("intact").0, Some(0));
+    let newest = repo.join("MAPPING1.MAP");
+    let intact = fs::read(&newest).unwrap();
+    let mut signature = intact.clone();
+    put(&mut signature, 0, 0);
+    // Generation 12 is lost to an empty copy, a cut-off copy and a damaged signature.
+    for (name, damaged) in [
+        ("empty", Vec::new()),
+        ("truncated", intact[..100].to_vec()),
+        ("signature", signature),
+    ] {
+        fs::write(&newest, damaged).unwrap();
+        let (code, data) = report(name);
+        assert_eq!(code, Some(3), "{name}");
+        let binding = kind(&data, "Binding");
+        assert_eq!(binding["MappingFile"], "Mapping3.map");
+        assert_eq!(binding["MappingGeneration"], 9);
+        assert_eq!(binding["ConsumerStatus"], "Resolved");
+        assert!(data.iter().any(|r| {
+            r["Problems"]
+                .as_str()
+                .is_some_and(|s| s.starts_with("MAPPING1.MAP: invalid or unsupported mapping"))
+        }));
+    }
+}
+
+#[test]
 fn auto_parse_marks_unrecovered_damage_partial_but_keeps_outputs() {
     let t = tempfile::tempdir().unwrap();
     let evidence = t.path().join("evidence");
