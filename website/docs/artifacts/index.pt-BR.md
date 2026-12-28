@@ -1,6 +1,6 @@
 # Guia de artefatos { #artifact-guide }
 
-[**294 artefatos individuais em 71 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**295 artefatos individuais em 72 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 O Windows preserva vestígios sobrepostos no sistema de arquivos, no Registro, em bancos de dados de compatibilidade,
 no histórico da interface do usuário, na contabilização de recursos e em produtos de segurança. O Juntei analisa essas fontes,
@@ -46,6 +46,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 | Um GPO distribuiu tarefas, scripts ou administradores para muitos computadores, e para quais? | [Política de Grupo no Active Directory](group-policy-ad.md) | Os logs de eventos da Política de Grupo dos computadores, [Cache do Agendador de Tarefas](taskcache.md), [Serviços](services.md), [SAM](sam.md) |
 | Foi configurada persistência? | [Serviços](services.md), [TaskCache](taskcache.md), [Registro](registry.md) | Logs de eventos, Prefetch, `$MFT` |
 | Quais tarefas agendadas estão registradas, o que executam, com qual conta e quando são iniciadas? Quando uma tarefa `.job` foi executada pela última vez? | [Arquivos de tarefas agendadas](scheduled-tasks.md) | [TaskCache](taskcache.md), logs de eventos do Agendador de Tarefas e Security, [Prefetch](prefetch.md) |
+| Qual evento acionaria um comando ou script armazenado e o que seria executado? | [Repositório WMI](wmi-repository.md) | WMI-Activity, Sysmon 19–21, Security 4688 |
 | O que o Defender detectou, e o que ele fez a respeito? | [Histórico de detecções do Defender](defender-history.md) | [Quarentena do Defender](defender-quarantine.md), logs de eventos |
 | Quais programas o Defender verificou, e quais linhas de comando e arquivos ele relatou? | [Logs de proteção do Defender](defender-logs.md) | [Histórico de detecções do Defender](defender-history.md), [Prefetch](prefetch.md), logs de eventos |
 | O que o Defender removeu? | [Quarentena do Defender](defender-quarantine.md) | Logs de eventos, `$MFT`, Diário USN |

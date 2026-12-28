@@ -1,6 +1,6 @@
 # Artefakt Kılavuzu { #artifact-guide }
 
-[**71 ailede 294 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**72 ailede 295 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows; dosya sisteminde, kayıt defterinde, uyumluluk veritabanlarında, kullanıcı arabirimi geçmişinde,
 kaynak kullanım muhasebesinde ve güvenlik ürünlerinde birbiriyle örtüşen izler saklar. Juntei bu
@@ -46,6 +46,7 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Bir GPO birçok bilgisayara görev, betik veya yönetici dağıttı mı ve hangilerine? | [Active Directory'de Grup İlkesi](group-policy-ad.md) | Bilgisayarların Grup İlkesi olay günlükleri, [Görev Zamanlayıcı Önbelleği](taskcache.md), [Hizmetler](services.md), [SAM](sam.md) |
 | Kalıcılık yapılandırıldı mı? | [Hizmetler](services.md), [TaskCache](taskcache.md), [Kayıt Defteri](registry.md) | Olay günlükleri, Prefetch, `$MFT` |
 | Hangi zamanlanmış görevler kayıtlı, ne çalıştırıyorlar, hangi hesapla ve ne zaman başlıyorlar? Bir `.job` görevi en son ne zaman çalıştı? | [Zamanlanmış Görev Dosyaları](scheduled-tasks.md) | [TaskCache](taskcache.md), Task Scheduler ve Security olay günlükleri, [Prefetch](prefetch.md) |
+| Hangi olay kayıtlı bir komutu veya betiği tetikler ve hangi işlem çalıştırılır? | [WMI Deposu](wmi-repository.md) | WMI-Activity, Sysmon 19–21, Security 4688 |
 | Defender neyi tespit etti ve buna karşı ne yaptı? | [Defender Tespit Geçmişi](defender-history.md) | [Defender Karantinası](defender-quarantine.md), olay günlükleri |
 | Defender hangi programları taradı ve hangi komut satırlarını ve dosyaları raporladı? | [Defender Koruma Günlükleri](defender-logs.md) | [Defender Tespit Geçmişi](defender-history.md), [Prefetch](prefetch.md), olay günlükleri |
 | Defender neyi kaldırdı? | [Defender Karantinası](defender-quarantine.md) | Olay günlükleri, `$MFT`, USN Journal |

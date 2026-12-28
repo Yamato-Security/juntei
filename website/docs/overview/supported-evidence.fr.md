@@ -1,6 +1,6 @@
 # Sources de preuve prises en charge { #supported-evidence }
 
-[**294 artefacts répartis en 71 familles**](#individual-artifacts)
+[**295 artefacts répartis en 72 familles**](#individual-artifacts)
 
 | Source de preuve | Commande Juntei | Particulièrement utile pour | Limitation importante |
 |---|---|---|---|
@@ -47,6 +47,7 @@
 | Boîtes de dialogue Ouvrir et Enregistrer sous | `parse-registry open-save-mru` | Fichiers ouverts ou enregistrés via les boîtes de dialogue communes, par extension, et programmes et dossiers qui les ont utilisées | Seule l'entrée la plus récente de chaque liste est datée ; l'ouverture et l'enregistrement ne sont pas distingués |
 | TaskCache | `parse-registry taskcache` | Actions des tâches planifiées, métadonnées, tâches masquées | Corrélez avec le XML des tâches et les journaux d'événements pour prouver l'exécution |
 | Fichiers des tâches planifiées | `parse-file scheduled-tasks` | Actions, compte, déclencheurs en toutes lettres avec leur référence horaire, paramètres et informations d'inscription de chaque tâche ; dernière heure d'exécution, code de sortie et état d'un fichier `.job` | La date d'inscription est écrite par celui qui a inscrit la tâche et peut manquer ou être fausse ; les déclencheurs sont des planifications, pas des exécutions ; un fichier `.job` ne conserve que sa dernière exécution, à l'heure locale, et aucun compte |
+| [Référentiel WMI](../artifacts/wmi-repository.md) | `parse-file wmi-repository` | Espaces de noms, classes, instances et liens entre filtres et consommateurs d’événements | Un abonnement indexé ne prouve ni son activation ni son exécution. |
 | Configuration de démarrage (BCD) | `parse-registry bcd` | Entrées de démarrage ; récupération désactivée, échecs ignorés, signature de test, contrôles d'intégrité désactivés, mode sans échec, avec la date de définition de chacun | Le magasin n'est souvent pas collecté (partition système EFI, `\Boot`) ; les paramètres sont hérités |
 | Démarrages automatiques du Registre | `parse-registry persistence` | Clés Run, Winlogon, IFEO, DLL AppInit/AppCert, packages LSA, détournements COM et autres emplacements de démarrage automatique | Configuration, et non preuve d'exécution ; la plupart des entrées sont des valeurs par défaut de Windows |
 | Compatibilité des applications | `parse-registry app-compat` | Couches de compatibilité, programmes que l'Assistant Compatibilité des programmes a vus s'exécuter, utilisation des programmes et modules CIT, bases de données de shims personnalisées | Les entrées de l'Assistant Compatibilité des programmes ne portent aucune heure d'exécution ; les données CIT proviennent surtout de Windows 7 et 8 |
@@ -76,7 +77,7 @@
 | État des stratégies dans le registre | `parse-registry group-policy` | Liens, listes et historique par ordinateur et par utilisateur, contrôleurs de domaine et heures de traitement | Une trace dans le registre sans fichier correspondant peut résulter d’une collecte incomplète ou d’une actualisation du cache. Cherchez des événements de création de processus sur l’hôte avant de conclure à une exécution. |
 | Informations système | `parse-registry system-info` | Noms de l'ordinateur et du domaine, version et date d'installation de Windows, fuseau horaire, dernier arrêt, dernier utilisateur, profils, SID | Configuration au moment de la collecte ; `InstallDate` change avec les mises à niveau de fonctionnalités, et Windows 11 se présente comme Windows 10 |
 
-## 294 artefacts répartis en 71 familles { #individual-artifacts }
+## 295 artefacts répartis en 72 familles { #individual-artifacts }
 
 Chaque entrée désigne un type de fichier, un artefact du Registre ou un ensemble d’enregistrements de base de données. BAM et DAM comptent séparément. Les versions ESE et SQLite de Windows Search forment une seule famille. Les copies, les rotations de journaux, les fichiers de récupération, les images disque et les règles de détection ne sont pas comptés en plus.
 

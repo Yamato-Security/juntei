@@ -220,11 +220,14 @@ pub fn discover(opts: &SuperTimelineOptions) -> io::Result<Inventory> {
             .and_then(Value::as_array)
             .ok_or_else(|| io::Error::other("Manifest has no Tasks array"))?;
         for task in tasks {
-            if text(task, &["Status"]) != "succeeded" || text(task, &["Purpose"]) == "json_timeline"
-            {
+            let status = text(task, &["Status"]);
+            let artifact = text(task, &["Artifact"]);
+            // Partial WMI tasks have a finalized inventory, including any problem rows.
+            let usable =
+                status == "succeeded" || (status == "partial" && artifact == "wmi-repository");
+            if !usable || text(task, &["Purpose"]) == "json_timeline" {
                 continue;
             }
-            let artifact = text(task, &["Artifact"]);
             let computer = text(task, &["Computer"]);
             if artifact.is_empty() || computer.is_empty() {
                 return Err(io::Error::other(

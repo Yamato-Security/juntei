@@ -62,6 +62,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file shell-history` | `.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`fish_history`、`.python_history`、`.node_repl_history` | [Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md) |
 | `parse-file thumbcache` | `thumbcache_*.db`、`thumbcache_idx.db` | [縮圖快取](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`、`access_log`、`localhost_access_log.*.txt`，以及輪替或 gzip 壓縮的副本 | [網頁存取記錄檔](../artifacts/web-access-logs.md) |
+| `parse-file wmi-repository` | `OBJECTS.DATA`, `INDEX.BTR`, `MAPPING*.MAP` | [WMI 存放庫](../artifacts/wmi-repository.md) |
 
 ## [NTFS 命令](filesystem.md) { #ntfs-commands }
 

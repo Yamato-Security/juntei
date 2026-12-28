@@ -64,6 +64,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Історія оболонок Unix і REPL](../artifacts/shell-history.md) |
 | `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [Кеш ескізів](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` і їхні ротовані або стиснені gzip копії | [Журнали доступу вебсерверів](../artifacts/web-access-logs.md) |
+| `parse-file wmi-repository` | `OBJECTS.DATA`, `INDEX.BTR`, `MAPPING*.MAP` | [Репозиторій WMI](../artifacts/wmi-repository.md) |
 
 ## [Команди NTFS](filesystem.md) { #ntfs-commands }
 

@@ -569,3 +569,15 @@ httpd, โมดูลล็อกของ Nginx และ AccessLogValve ข�
 
 ดู[กิตติกรรมประกาศ](../acknowledgements.md) สำหรับรายการเครื่องมืออ้างอิง งานวิจัยด้านรูปแบบไฟล์
 ข้อกำหนด และแหล่งหลักฐานสาธารณะทั้งหมด
+
+## คลังข้อมูล WMI { #wmi-repository }
+
+ทดสอบกับ Windows 7, Windows 10 22H2, Windows 11 และ Windows Server 2016 และ 2019
+
+ในคลังสาธารณะ Windows 7 สามชุด อินสแตนซ์ในดัชนีทั้ง 5,936 รายการตรงกับผลอ้างอิง python-cim ที่แก้ไขแล้ว ทั้งเนมสเปซ คลาส ค่าคุณสมบัติ 24,356 ค่า และเวลาส่วนหัวทั้งสองถึงระดับไมโครวินาที เปรียบเทียบวัตถุที่ฝังอยู่จากออฟเซต
+
+[Mandiant FLARE, Windows 7](https://github.com/mandiant/flare-wmi/tree/b0a5a094ff9ca7d7a1c4fc711dc00c74dec4b6b1/python-cim/tests/repos/win7) · [Sootmark WMI, python-cim](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
+
+```bash
+cargo test --locked --test wmi_repository_cli
+```

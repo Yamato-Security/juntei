@@ -1,6 +1,6 @@
 # 支援的證據類型 { #supported-evidence }
 
-[**71 類，共 294 種鑑識跡證**](#individual-artifacts)
+[**72 類，共 295 種鑑識跡證**](#individual-artifacts)
 
 | 證據來源 | Juntei 命令 | 最適合的用途 | 重要限制 |
 |---|---|---|---|
@@ -47,6 +47,7 @@
 | 開啟與另存新檔對話方塊 | `parse-registry open-save-mru` | 透過通用對話方塊開啟或儲存的檔案（依副檔名區分），以及使用這些對話方塊的程式與資料夾 | 只有每份清單中最近的項目附有時間；無法區分開啟與儲存 |
 | TaskCache | `parse-registry taskcache` | 排程工作的動作、中繼資料、隱藏的工作 | 若要取得執行期證明，請與工作 XML 及事件記錄交叉比對 |
 | 排程工作檔案 | `parse-file scheduled-tasks` | 每個工作的動作、帳戶、以文字描述的觸發程序及其時區基準、設定與註冊資訊；`.job` 檔案的上次執行時間、結束代碼與狀態 | 註冊日期由註冊該工作的一方寫入，可能缺少或不實；觸發程序是排程，而非執行；`.job` 檔案只保留上次執行，且為本機時間，也不記錄帳戶 |
+| [WMI 存放庫](../artifacts/wmi-repository.md) | `parse-file wmi-repository` | 命名空間、類別、執行個體，以及事件篩選器與取用者之間的關聯 | 索引中的訂閱紀錄不能證明訂閱已啟用或曾經執行。 |
 | 開機設定 (BCD) | `parse-registry bcd` | 開機項目；關閉復原、忽略失敗、測試簽署、關閉完整性檢查、安全模式，以及各項的設定時間 | 存放區常未被收集（EFI 系統磁碟分割、`\Boot`）；設定會被繼承 |
 | 登錄自動啟動項目 | `parse-registry persistence` | Run 機碼、Winlogon、IFEO、AppInit/AppCert DLL、LSA 套件、COM 劫持及其他自動啟動位置 | 是設定，而非執行的證明；大多數項目是 Windows 的預設值 |
 | 應用程式相容性 | `parse-registry app-compat` | 相容性層、程式相容性助理觀察到執行過的程式、CIT 程式與模組使用情形、自訂 shim 資料庫 | 程式相容性助理項目不帶執行時間；CIT 資料大多來自 Windows 7 與 8 |
@@ -76,7 +77,7 @@
 | 群組原則登錄狀態 | `parse-registry group-policy` | 電腦與使用者的原則連結、清單、歷程記錄、網域控制站及處理時間 | 只有登錄痕跡而沒有對應檔案，可能是收集不完整或快取已更新。報告執行前，請先查核該主機的處理程序建立事件。 |
 | 系統資訊 | `parse-registry system-info` | 電腦與網域名稱、Windows 版本與安裝日期、時區、上次關機、上次登入的使用者、設定檔、SID | 這是收集當時的設定；`InstallDate` 會隨功能更新而變動，而 Windows 11 會自稱為 Windows 10 |
 
-## 71 類，共 294 種鑑識跡證 { #individual-artifacts }
+## 72 類，共 295 種鑑識跡證 { #individual-artifacts }
 
 以檔案類型、登錄跡證或資料庫記錄集為單位計算。BAM 和 DAM 分開計算。Windows Search 的 ESE 和 SQLite 版本歸入同一類。複本、輪替的記錄檔、復原檔案、磁碟映像檔和偵測規則均不另計。
 

@@ -28,6 +28,7 @@ Juntei 中；授權條款請參閱各專案。
 
 ## 參考工具與獨立驗證 { #reference-tools-and-independent-validation }
 
+- [WMI 存放庫](artifacts/wmi-repository.md) — 離線解碼器的實作與測試參考了檔案格式說明和獨立的驗證結果。 [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
 - Hexastrike 的 [**PyrsistenceSniper**](https://github.com/hexastrike/PyrsistenceSniper)
   為原生 Rust 實作的 `persistence-hunter` 命令提供了持續存取檢查項目目錄、預設允許清單、LOLBAS 快照以及參考行為。
   其 MIT 授權與著作權聲明保留於 `THIRD_PARTY_NOTICES/PyrsistenceSniper-LICENSE.txt`。原始的

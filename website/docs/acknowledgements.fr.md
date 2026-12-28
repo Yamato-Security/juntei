@@ -29,6 +29,7 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 
 ## Outils de référence et validation indépendante { #reference-tools-and-independent-validation }
 
+- [Référentiel WMI](artifacts/wmi-repository.md) — Les descriptions du format et des résultats indépendants ont servi à élaborer et à tester le décodeur hors ligne. [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
 - [**PyrsistenceSniper**](https://github.com/hexastrike/PyrsistenceSniper), par Hexastrike,
   a fourni le catalogue de vérifications de persistance, la liste d'autorisation par défaut, l'instantané LOLBAS et le comportement
   de référence de la commande Rust native `persistence-hunter`. Sa licence MIT et sa mention de copyright

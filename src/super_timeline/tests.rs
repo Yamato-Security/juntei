@@ -580,6 +580,24 @@ fn abbreviated_fields_keep_current_spelling_and_accept_legacy_inputs() {
 }
 
 #[test]
+fn wmi_repository_header_times_are_not_timeline_events() {
+    // Windows writes the time the WMI service opened the repository in the session that last
+    // wrote the object. A subscription created weeks later would appear before it existed.
+    for row in [
+        json!({"RecordType":"Class","Class":"Lab_Setting","RecordID":"10.110",
+            "ClassTimeUTC":"2026-01-01T00:00:00.1234567Z","SourceFile":"Repository/OBJECTS.DATA"}),
+        json!({"RecordType":"Filter","Name":"Heartbeat","RecordID":"6.106",
+            "InstanceTime1UTC":"2026-01-01T00:00:00.1234568Z",
+            "InstanceTime2UTC":"2026-01-01T00:00:00.1234567Z","SourceFile":"Repository/OBJECTS.DATA"}),
+    ] {
+        let result = project(&row, &ctx("wmi-repository"), &policy());
+        assert!(result.events.is_empty());
+        assert_eq!(result.counts.untimed_records, 1);
+        assert_eq!(result.counts.unsupported_records, 0);
+    }
+}
+
+#[test]
 fn ntfs_metadata_without_timestamps_is_untimed_and_supported() {
     for artifact in ["boot", "secure-sds"] {
         let result = project(

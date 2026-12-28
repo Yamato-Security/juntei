@@ -23,7 +23,7 @@ Juntei という名前は、深い慈悲の心を持つ仏教の尊格「准胝�
 
 ## 対応アーティファクト
 
-Juntei は **71 分類、計 294 種類**の Windows フォレンジックアーティファクトに対応しています。
+Juntei は **72 分類、計 295 種類**の Windows フォレンジックアーティファクトに対応しています。
 各表の「対応数」は解析できるアーティファクトの種類数です。たとえば BAM と DAM は同じ分類に含まれますが、別々に数えます。
 [解析コマンド別の内訳と集計方法](https://yamato-security.github.io/juntei/ja/overview/supported-evidence/#individual-artifacts)をご覧ください。
 
@@ -147,6 +147,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **[サービス](https://yamato-security.github.io/juntei/ja/artifacts/services/)** (`SYSTEM` ハイブ) — サービスとドライバのパス、自動起動設定、実行アカウント、障害時の動作。 | Registry | 1 |
 | **[スケジュールタスク](https://yamato-security.github.io/juntei/ja/artifacts/taskcache/)** (`SOFTWARE` の `TaskCache`) — キャッシュされたタスク名、実行アクション、実行メタデータ、隠されたタスクの兆候。 | Registry | 1 |
 | **[スケジュールタスクのファイル](https://yamato-security.github.io/juntei/ja/artifacts/scheduled-tasks/)** (`Windows\System32\Tasks`、`Windows\Tasks\*.job`) — 各タスクのアクション、実行アカウント、タイムゾーンの基準付きで文章にしたトリガー、すべての設定、非表示と無効のタスク、登録情報を記録します。タスク スケジューラ 1.0 の `.job` ファイルからは、最終実行日時、終了コード、状態も記録します。 | File | 2 |
+| **[WMI リポジトリ](https://yamato-security.github.io/juntei/ja/artifacts/wmi-repository/)** (`OBJECTS.DATA`, `INDEX.BTR`, `MAPPING*.MAP`) — 名前空間、クラス、インスタンス、イベント フィルターとコンシューマーの関連付け | File | 1 |
 | **[レジストリの自動起動設定](https://yamato-security.github.io/juntei/ja/artifacts/persistence/)** (`SOFTWARE`、`SYSTEM`、`NTUSER.DAT`、`UsrClass.dat`) — Run キー、Winlogon、Image File Execution Options、AppInit / AppCert DLL、LSA パッケージ、COM ハイジャックなどの自動起動箇所と、対応する ATT&CK テクニック。 | Registry | 31 |
 | **[ブート構成](https://yamato-security.github.io/juntei/ja/artifacts/bcd/)** (`BCD`) — ブートエントリと設定。回復機能の無効化、起動エラーの無視、テスト署名、整合性チェックの無効化、セーフモードなど。 | Registry | 1 |
 

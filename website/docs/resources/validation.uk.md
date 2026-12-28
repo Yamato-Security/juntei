@@ -600,3 +600,15 @@ plaso, журнал Nginx із DFIR Artifact Museum, журнали, які Apac
 
 Повний перелік еталонних інструментів, досліджень форматів, специфікацій і джерел публічних доказів
 див. у розділі [Подяки](../acknowledgements.md).
+
+## Репозиторій WMI { #wmi-repository }
+
+Перевірено на даних із Windows 7, Windows 10 22H2, Windows 11, Windows Server 2016 і 2019.
+
+У трьох загальнодоступних репозиторіях Windows 7 усі 5 936 індексованих екземплярів збіглися з виправленим еталоном python-cim. Порівняно простори імен, класи, 24 356 значень властивостей і обидві часові позначки заголовка з точністю до мікросекунди. Вкладені об’єкти порівняно за зміщенням.
+
+[Mandiant FLARE, Windows 7](https://github.com/mandiant/flare-wmi/tree/b0a5a094ff9ca7d7a1c4fc711dc00c74dec4b6b1/python-cim/tests/repos/win7) · [Sootmark WMI, python-cim](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
+
+```bash
+cargo test --locked --test wmi_repository_cli
+```

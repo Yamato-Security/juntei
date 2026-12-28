@@ -30,6 +30,7 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
 
 ## ကိုးကားသည့် tool များနှင့် လွတ်လပ်သော မှန်ကန်မှု စစ်ဆေးခြင်း { #reference-tools-and-independent-validation }
 
+- [WMI သိုလှောင်ရုံ](artifacts/wmi-repository.md) — ဖိုင်ပုံစံ ရှင်းလင်းချက်များနှင့် သီးခြားရည်ညွှန်းရလဒ်များကို အော့ဖ်လိုင်းဖတ်စနစ်နှင့် စမ်းသပ်မှုတွင် အသုံးပြုခဲ့သည်။ [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
 - Hexastrike ၏ [**PyrsistenceSniper**](https://github.com/hexastrike/PyrsistenceSniper) သည် native Rust
   `persistence-hunter` ညွှန်ကြားချက်အတွက် persistence စစ်ဆေးချက် catalogue၊ မူလ allowlist၊ LOLBAS snapshot
   နှင့် ကိုးကားရန် အပြုအမူကို ပံ့ပိုးပေးခဲ့ပါသည်။ ၎င်း၏ MIT license နှင့် မူပိုင်ခွင့် ကြေညာချက်ကို

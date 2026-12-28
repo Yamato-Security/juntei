@@ -64,7 +64,7 @@ Time limits are inclusive and require an explicit UTC offset or `Z`.
 
 | Input | How it is identified |
 |---|---|
-| `-d DIR` | `manifest.json` supplies succeeded primary tasks, artifact IDs, computers and exact output files. Secondary `auto-parse -j` tasks are excluded to prevent importing both copies. |
+| `-d DIR` | `manifest.json` lists successful primary tasks, artifact IDs, computers and exact output files. Secondary `auto-parse -j` tasks are excluded to prevent importing both copies. Rows from primary WMI tasks marked `partial` also count toward the untimed total. |
 | `-f FILE` | Native JSON/JSONL uses embedded `Artifact` and `Comp` fields. Untagged exports need `--input-artifact`; standalone CSV always requires it. |
 | `--computer NAME` | Fallback when the input record has no computer name; otherwise an unknown computer is explicitly `Unknown`. |
 | `--hayabusa FILE` | JSONL with Hayabusa timestamps, rule metadata, computer and, when present, `EvtxFile`. |
@@ -189,6 +189,7 @@ attack. The adapters intentionally keep these distinctions:
 | RecentDocs, MRU, Open/Save MRU, ShellBags, Office | Recorded use/trust/shell-item times and key context. A list's key time is not the individual last-use time of every item in the list. |
 | SAM and LSA secrets | Recorded account logon/password/expiration or secret-set metadata and related key times. These do not replace authentication event logs. |
 | [DPAPI](../artifacts/dpapi.md#timeline-behavior) | A Credential Manager credential's last write (only once opened: its time is encrypted), a vault credential's last write and the preferred master key's expiry, with the target or file as the path. No event holds a secret, even from an output made with `--reveal`. Master keys and CREDHIST entries hold no times of their own. |
+| [WMI Repository](../artifacts/wmi-repository.md#timeline-behavior) | Not placed on the timeline. The repository header times record when the WMI service opened the repository, not when an object was created or changed. Rows count as untimed. |
 | Services, TaskCache, registry persistence, BCD | Key/configuration metadata and explicitly recorded task times. Service-key writes alone do not prove service execution. |
 | Networks and USB | Network profile/lease and device-install/arrival/removal fields, with registry key context. Native USB user MountPoints2 times retain the corresponding user-hive source. |
 | System Info, installed programs, AppCompat, application history | Explicit install, shutdown, inventory/activity and key metadata fields. Native System Info profile/version arrays retain their nested times. |

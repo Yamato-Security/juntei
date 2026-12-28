@@ -55,7 +55,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | Entrada | Cómo se identifica |
 |---|---|
-| `-d DIR` | `manifest.json` proporciona las tareas primarias completadas correctamente, los ID de artefacto, los equipos y los archivos de salida exactos. Las tareas secundarias de `auto-parse -j` se excluyen para no importar ambas copias. |
+| `-d DIR` | `manifest.json` proporciona las tareas primarias completadas correctamente, los ID de artefacto, los equipos y los archivos de salida exactos. Las tareas secundarias de `auto-parse -j` se excluyen para no importar ambas copias. Las filas de tareas WMI principales con estado `partial` también cuentan como registros sin marca de tiempo. |
 | `-f FILE` | El JSON/JSONL nativo usa los campos `Artifact` y `Comp` incrustados. Las exportaciones sin etiquetar necesitan `--input-artifact`; un CSV independiente siempre lo requiere. |
 | `--computer NAME` | Valor de reserva cuando el registro de entrada no tiene nombre de equipo; si no se indica, un equipo desconocido figura explícitamente como `Unknown`. |
 | `--hayabusa FILE` | JSONL con las marcas de tiempo de Hayabusa, los metadatos de las reglas, el equipo y, cuando existe, `EvtxFile`. |
@@ -155,6 +155,7 @@ Una marca de tiempo es una evidencia sobre un objeto registrado. Por sí sola, n
 | RecentDocs, MRU, MRU de Abrir/Guardar, ShellBags, Office | Horas registradas de uso, de confianza y de los elementos del shell, y contexto de la clave. La hora de la clave de una lista no es la hora de último uso de cada uno de sus elementos. |
 | SAM y secretos LSA | Metadatos registrados de inicio de sesión, contraseña y caducidad de las cuentas o de establecimiento de secretos, y horas de las claves relacionadas. No sustituyen a los registros de eventos de autenticación. |
 | [DPAPI](../artifacts/dpapi.md#timeline-behavior) | La última escritura de una credencial del Administrador de credenciales (solo una vez abierta: su hora está cifrada), la última escritura de una credencial de la bóveda y la caducidad de la clave maestra preferida, con el destino o el archivo como ruta. Ningún evento contiene un secreto, ni siquiera a partir de una salida generada con `--reveal`. Las claves maestras y las entradas de CREDHIST no tienen horas propias. |
+| [Repositorio WMI](../artifacts/wmi-repository.md#timeline-behavior) | No se colocan en la cronología. Las horas de encabezado del repositorio indican cuándo el servicio WMI abrió el repositorio, no cuándo se creó o modificó un objeto. Las filas cuentan como registros sin fecha. |
 | Servicios, TaskCache, inicios automáticos del Registro, BCD | Metadatos de claves y de configuración, y horas de tareas registradas explícitamente. Las escrituras en claves de servicio no prueban por sí solas que el servicio se ejecutara. |
 | Redes y USB | Campos de perfil y concesión de red, y de instalación, llegada y retirada de dispositivos, con el contexto de la clave del Registro. En la salida nativa de USB, las horas de MountPoints2 de cada usuario conservan como origen el hive de usuario correspondiente. |
 | Información del sistema, programas instalados, AppCompat, historial de aplicaciones | Campos explícitos de instalación, apagado, inventario o actividad, y metadatos de las claves. Las matrices nativas de perfiles y versiones de Información del sistema conservan sus horas anidadas. |

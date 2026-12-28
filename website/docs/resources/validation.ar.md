@@ -569,3 +569,15 @@ DFIR Artifact Museum، وسجلات كتبها Apache httpd 2.4.71 وNginx 1.30.
 
 راجع [شكر وتقدير](../acknowledgements.md) للاطلاع على القائمة الكاملة للأدوات المرجعية، وأبحاث
 التنسيقات، والمواصفات، ومصادر الأدلة العامة.
+
+## مستودع WMI { #wmi-repository }
+
+اختُبر على Windows 7 وWindows 10 22H2 وWindows 11 وWindows Server 2016 و2019.
+
+طابقت جميع المثيلات المفهرسة البالغ عددها 5,936 في مستودعات Windows 7 العامة الثلاثة نتائج python-cim المرجعية المصححة، بما في ذلك مساحة الأسماء والفئة و24,356 قيمة خصائص ووقتا الترويسة بدقة الميكروثانية. قورنت الكائنات المضمنة باستخدام الإزاحة.
+
+[Mandiant FLARE, Windows 7](https://github.com/mandiant/flare-wmi/tree/b0a5a094ff9ca7d7a1c4fc711dc00c74dec4b6b1/python-cim/tests/repos/win7) · [Sootmark WMI, python-cim](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
+
+```bash
+cargo test --locked --test wmi_repository_cli
+```

@@ -39,6 +39,7 @@ Commands:
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
   thumbcache             Parse Windows thumbnail caches (thumbcache_*.db) and save their images
   web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
+  wmi-repository         Inventory WMI repository classes, instances and permanent event subscriptions
 
 Options:
   -h, --help  Print help
@@ -911,3 +912,41 @@ UTC із записаним зміщенням, клієнт, запит, роз
 `Problems`. Вхідний каталог розпізнає журнали за вмістом. `--sigma` перевіряє запити за вбудованими
 правилами для вебсерверів, які не призначені лише для IIS (їх 21). Див.
 [Журнали доступу вебсерверів](../artifacts/web-access-logs.md).
+
+## `parse-file wmi-repository` { #parse-file-wmi-repository }
+
+[Репозиторій WMI](../artifacts/wmi-repository.md) · Простори імен, класи, екземпляри та зв’язки між фільтрами й споживачами подій
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file wmi-repository <INPUT> [OPTIONS]
+
+Read offline WMI repository files together. Keep OBJECTS.DATA, INDEX.BTR and MAPPING1.MAP to
+MAPPING3.MAP in the same directory. Each binding links to its filter and consumer by record ID
+when both can be identified. A subscription record does not establish execution.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for WMI repositories
+  -f, --file <FILE>      One OBJECTS.DATA file beside its index and mapping files
+      --computer <NAME>  Attribute these repositories to a known computer
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, write the records to stdout
+  -C, --clobber             Overwrite the output file
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file wmi-repository -d evidence/ -o wmi.csv
+juntei parse-file wmi-repository -f Repository/OBJECTS.DATA --computer LAB01 -o wmi.jsonl -t jsonl
+```

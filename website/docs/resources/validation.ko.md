@@ -512,3 +512,15 @@ Sigma 검사의 경우, 각 파일의 요청을 같은 필드를 가진 IIS W3C 
 - 공개 `SAM` 하이브 7개에서 `dissect.target`과 비교한 SAM 계정 구조
 
 참조 도구, 형식 연구, 사양, 공개 증거 출처의 전체 목록은 [감사의 말](../acknowledgements.md)을 참조하십시오.
+
+## WMI 리포지토리 { #wmi-repository }
+
+Windows 7, Windows 10 22H2, Windows 11, Windows Server 2016 및 2019에서 수집한 데이터로 테스트했습니다.
+
+공개 Windows 7 리포지토리 세 개의 인덱스에 있는 5,936개 인스턴스가 모두 수정된 python-cim 참조 결과와 일치했습니다. 네임스페이스, 클래스, 속성값 24,356개, 두 헤더 시각을 마이크로초 단위로 비교했습니다. 내장 객체는 오프셋으로 비교했습니다.
+
+[Mandiant FLARE, Windows 7](https://github.com/mandiant/flare-wmi/tree/b0a5a094ff9ca7d7a1c4fc711dc00c74dec4b6b1/python-cim/tests/repos/win7) · [Sootmark WMI, python-cim](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
+
+```bash
+cargo test --locked --test wmi_repository_cli
+```

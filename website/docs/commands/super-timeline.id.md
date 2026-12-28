@@ -55,7 +55,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | Masukan | Cara identifikasi |
 |---|---|
-| `-d DIR` | `manifest.json` menyediakan tugas utama berhasil, ID artefak, komputer dan berkas tepat. Tugas sekunder `auto-parse -j` dikecualikan agar tidak diimpor ganda. |
+| `-d DIR` | `manifest.json` menyediakan tugas utama berhasil, ID artefak, komputer dan berkas tepat. Tugas sekunder `auto-parse -j` dikecualikan agar tidak diimpor ganda. Baris dari tugas utama WMI berstatus `partial` juga dihitung sebagai rekaman tanpa waktu. |
 | `-f FILE` | JSON/JSONL asli memakai `Artifact` dan `Comp` tertanam. Ekspor tanpa label memerlukan `--input-artifact`; CSV mandiri selalu memerlukannya. |
 | `--computer NAME` | Nama cadangan jika komputer tidak tercatat; komputer tak diketahui ditandai `Unknown`. |
 | `--hayabusa FILE` | JSONL dengan waktu Hayabusa, metadata aturan, komputer dan `EvtxFile` jika tersedia. |
@@ -155,6 +155,7 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 | RecentDocs, MRU, Buka/Simpan MRU, ShellBags, Office | Waktu penggunaan/kepercayaan/shell dan konteks kunci. Waktu kunci daftar bukan penggunaan terakhir setiap item. |
 | SAM dan rahasia LSA | Metadata login/kata sandi/kedaluwarsa/rahasia dan kunci tidak menggantikan log autentikasi. |
 | [DPAPI](../artifacts/dpapi.md#timeline-behavior) | Waktu penulisan terakhir kredensial Credential Manager (hanya setelah dibuka, karena waktunya terenkripsi), waktu penulisan terakhir kredensial vault, dan waktu kedaluwarsa master key pilihan, dengan target atau berkas sebagai path. Tidak ada peristiwa yang berisi rahasia, bahkan dari keluaran yang dibuat dengan `--reveal`. Master key dan entri CREDHIST tidak menyimpan waktunya sendiri. |
+| [Repositori WMI](../artifacts/wmi-repository.md#timeline-behavior) | Tidak ditempatkan di lini masa. Waktu header repositori menunjukkan kapan layanan WMI membuka repositori, bukan kapan objek dibuat atau diubah. Baris dihitung sebagai rekaman tanpa waktu. |
 | Layanan, TaskCache, persistensi registry, BCD | Metadata kunci/konfigurasi dan waktu tugas eksplisit. Penulisan kunci layanan tidak membuktikan eksekusinya. |
 | Jaringan dan USB | Profil/sewa jaringan, pemasangan/kedatangan/pelepasan perangkat dan kunci. Waktu pengguna USB MountPoints2 asli tetap merujuk hive pengguna terkait. |
 | Informasi sistem, program terpasang, AppCompat, riwayat aplikasi | Metadata pemasangan, shutdown, inventaris/aktivitas dan kunci. Array profil/versi asli mempertahankan waktu bertingkat. |

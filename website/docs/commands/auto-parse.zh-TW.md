@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 執行的剖析器 { #parsers-it-runs }
 
-[**71 類，共 294 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**72 類，共 295 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 某個剖析器失敗並不會中止其他剖析器。`auto-parse` 會為每台找到的
 電腦執行下列工作。這些工作使用與手動剖析相同、依來源分組的命令，例如
@@ -219,6 +219,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - [DPAPI 認證資訊與金鑰](../artifacts/dpapi.md)：主金鑰、CREDHIST、認證管理員檔案、保存庫、Wi-Fi 設定檔與 Chromium 瀏覽器金鑰，以及電腦本身的 `DPAPI_SYSTEM` 能開啟的內容（不接受密碼，也不會揭露任何機密資訊）
 - [程式相容性助理記錄檔](../artifacts/pca.md)
 - [.NET CLR 使用記錄檔](../artifacts/clr-usage-logs.md)
+- [WMI 存放庫](../artifacts/wmi-repository.md)
 - [PowerShell 歷程記錄](../artifacts/powershell-history.md)、[PowerShell 文字記錄](../artifacts/powershell-transcripts.md)、[Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Windows 防火牆記錄檔](../artifacts/firewall.md)
@@ -390,7 +391,9 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── Registry-TaskCache.csv
 │   │   ├── Registry-TaskCache-logs.txt
 │   │   ├── ScheduledTasks.csv
-│   │   └── ScheduledTasks-logs.txt
+│   │   ├── ScheduledTasks-logs.txt
+│   │   ├── WMIRepository.csv
+│   │   └── WMIRepository-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -467,7 +470,7 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN Journal |
 | `NetworkActivity` | BITS 工作（已排入佇列的下載與上傳）；CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；Windows 防火牆記錄檔（允許的連線與丟棄的封包）；IIS 要求，以及指定 `--sigma` 時的 Sigma 警示；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知；Apache、Nginx 與 Tomcat 存取記錄檔及其 Sigma 警示 |
 | `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則；來自 `ntds.dit` 的 Active Directory 帳戶、電腦與群組 |
-| `Persistence` | Persistence Hunter 的發現項目、開機設定（BCD）、登錄自動啟動項目、服務、TaskCache、排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`） |
+| `Persistence` | Persistence Hunter 的發現項目、開機設定（BCD）、登錄自動啟動項目、服務、TaskCache、排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`）、WMI 存放庫 |
 | `ProcessExecution` | 應用程式相容性、BAM 與 DAM、Capability Access Manager（相機、麥克風與位置的使用）、.NET CLR 使用記錄檔、FeatureUsage 與釘選項目、MuiCache、Prefetch、Prefetch 時間軸、SRUM 應用程式／CPU 活動、UserAssist、Windows 時間軸（`ActivitiesCache.db`） |
 | `Registry` | 一般的登錄區機碼與值，包括復原的記錄 |
 | `SecurityProducts` | Defender 偵測歷程記錄；Defender 隔離中繼資料與選擇性擷取的內容；安全性設定（Defender、UAC、認證保護、RDP、防火牆、記錄） |
@@ -498,7 +501,7 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 `NTDS.csv`、
 `PowerShellHistory.csv`、`PowerShellTranscripts.csv`、
 `ShellHistory.csv`、
-`ScheduledTasks.csv`、
+`ScheduledTasks.csv`、`WMIRepository.csv`、
 `Registry-LsaSecrets.csv`、
 `DPAPI.csv`、
 `GroupPolicy.csv`、`Registry-GroupPolicy.csv`、
@@ -552,7 +555,7 @@ Outlook 的資料表位於 `Communication`：`Outlook-Files.csv`、`Outlook-Fold
 身分、主機名稱的出處、證據路徑、跡證 `Category`、命令列、執行時間、結束
 代碼、結果路徑、記錄檔路徑、所要求的 JSONL 時間軸與任何匯出錯誤、是否要求擷取 Defender，
 以及每個工作是
-成功、略過還是失敗。讀取了 dirty ESE 資料庫的工作會在 `EseLogReplay` 中列出這些資料庫，並附上已重播的交易記錄檔，或未重播的原因。
+成功、部分成功、略過還是失敗。讀取了 dirty ESE 資料庫的工作會在 `EseLogReplay` 中列出這些資料庫，並附上已重播的交易記錄檔，或未重播的原因。
 
 Auto-parse 不會寫入任何絕對路徑，因此分享結果時不會暴露證據、
 結果或 Juntei 在分析系統上的位置：
@@ -593,6 +596,8 @@ MFT、LogFile 或 USN Journal 工作則顯示其個別的輸入大小。估計�
 
 將 `Status` 篩選為 `skipped` 或 `failed`，即可找出需要檢查的工作；略過之工作的 `Error`
 可能為空白，說明則記載於其 `Log` 檔案中。
+
+也請檢查標記為 `partial` 的 WMI 工作。若解碼有遺漏或必須使用較舊的世代，`auto-parse` 會保留可讀取的資料列，若指定匯出合併的 JSONL 也會包含這些資料列，並以代碼 1 結束。若從同一世代的其他副本完整復原，則只會記錄警告。
 
 終端機摘要包含目前輸出目錄下一般檔案的總數與總大小，
 包括兩份清單檔、剖析器記錄檔以及擷取出的檔案。不會追蹤符號連結。

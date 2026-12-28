@@ -38,6 +38,7 @@ Commands:
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
   thumbcache             Parse Windows thumbnail caches (thumbcache_*.db) and save their images
   web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
+  wmi-repository         Inventory WMI repository classes, instances and permanent event subscriptions
 
 Options:
   -h, --help  Print help
@@ -884,3 +885,41 @@ juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
 ```
 
 Common 與 Combined Log Format 的記錄檔中，每筆要求各產生一筆記錄，使用 `parse-file iis` 的要求欄位；不論有無虛擬主機與額外欄位、是純文字還是 gzip 壓縮皆可讀取。欄位包括 UTC 時間與記錄的時差、用戶端、拆分為方法、路徑與查詢的要求、狀態、大小、使用者、使用者代理程式與參照網頁（Referer）。跳脫字元會被解碼，`Raw` 保留記錄時的原始行。不是存取記錄行的行也會保留其資料列，並在 `Problems` 中說明原因。目錄輸入依內容辨識記錄檔。`--sigma` 會以 21 條非 IIS 專用的內建網頁伺服器規則掃描這些要求。請參閱 [網頁存取記錄檔](../artifacts/web-access-logs.md)。
+
+## `parse-file wmi-repository` { #parse-file-wmi-repository }
+
+[WMI 存放庫](../artifacts/wmi-repository.md) · 命名空間、類別、執行個體，以及事件篩選器與取用者之間的關聯
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file wmi-repository <INPUT> [OPTIONS]
+
+Read offline WMI repository files together. Keep OBJECTS.DATA, INDEX.BTR and MAPPING1.MAP to
+MAPPING3.MAP in the same directory. Each binding links to its filter and consumer by record ID
+when both can be identified. A subscription record does not establish execution.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for WMI repositories
+  -f, --file <FILE>      One OBJECTS.DATA file beside its index and mapping files
+      --computer <NAME>  Attribute these repositories to a known computer
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, write the records to stdout
+  -C, --clobber             Overwrite the output file
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file wmi-repository -d evidence/ -o wmi.csv
+juntei parse-file wmi-repository -f Repository/OBJECTS.DATA --computer LAB01 -o wmi.jsonl -t jsonl
+```

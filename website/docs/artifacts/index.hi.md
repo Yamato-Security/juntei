@@ -1,6 +1,6 @@
 # आर्टिफ़ैक्ट मार्गदर्शिका { #artifact-guide }
 
-[**71 समूहों में 294 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**72 समूहों में 295 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows file system, registry, compatibility databases,
 user-interface history, resource accounting और सुरक्षा उत्पादों में एक-दूसरे से जुड़े (overlapping) निशान सुरक्षित रखता है। Juntei इन स्रोतों को parse करता है,
@@ -46,6 +46,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 | क्या किसी GPO ने कई computers पर tasks, scripts या administrators भेजे, और किन computers पर? | [Active Directory में समूह नीति](group-policy-ad.md) | Computers के समूह नीति event logs, [टास्क शेड्यूलर कैश](taskcache.md), [सेवाएँ](services.md), [SAM](sam.md) |
 | क्या persistence configure किया गया था? | [सेवाएँ](services.md), [TaskCache](taskcache.md), [रेजिस्ट्री](registry.md) | Event logs, Prefetch, `$MFT` |
 | कौन-से scheduled tasks register हैं, वे क्या चलाते हैं, किस account से और कब शुरू होते हैं? कोई `.job` task आखिरी बार कब चला? | [शेड्यूल्ड टास्क फ़ाइलें](scheduled-tasks.md) | [TaskCache](taskcache.md), Task Scheduler और Security event logs, [Prefetch](prefetch.md) |
+| किस घटना पर सहेजा गया कमांड या स्क्रिप्ट चलेगा और वह क्या करेगा? | [WMI रिपॉज़िटरी](wmi-repository.md) | WMI-Activity, Sysmon 19–21, Security 4688 |
 | Defender ने क्या detect किया, और उसके बारे में क्या किया? | [Defender पहचान इतिहास](defender-history.md) | [Defender क्वारंटीन](defender-quarantine.md), event logs |
 | Defender ने किन programs को scan किया, और उसने कौन-सी command lines और files report कीं? | [Defender सुरक्षा लॉग](defender-logs.md) | [Defender पहचान इतिहास](defender-history.md), [Prefetch](prefetch.md), event logs |
 | Defender ने क्या हटाया? | [Defender क्वारंटीन](defender-quarantine.md) | Event logs, `$MFT`, USN Journal |

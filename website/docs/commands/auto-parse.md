@@ -184,7 +184,7 @@ Collected systems' time-zone configuration is available in the
 
 ## Parsers it runs
 
-[**294 individual artifacts in 71 families**](../overview/supported-evidence.md#individual-artifacts)
+[**295 individual artifacts in 72 families**](../overview/supported-evidence.md#individual-artifacts)
 
 One parser failing does not stop the others. `auto-parse` runs these jobs for every discovered
 computer. Jobs use the same source-grouped commands as manual parsing, such as
@@ -256,6 +256,7 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
   `DPAPI_SYSTEM` opens (no passwords are taken and no secret is revealed)
 - [Program Compatibility Assistant Logs](../artifacts/pca.md)
 - [.NET CLR Usage Logs](../artifacts/clr-usage-logs.md)
+- [WMI Repository](../artifacts/wmi-repository.md)
 - [PowerShell History](../artifacts/powershell-history.md), [PowerShell Transcripts](../artifacts/powershell-transcripts.md), [Unix Shell and REPL History](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Windows Firewall Logs](../artifacts/firewall.md)
@@ -431,7 +432,9 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── Registry-TaskCache.csv
 │   │   ├── Registry-TaskCache-logs.txt
 │   │   ├── ScheduledTasks.csv
-│   │   └── ScheduledTasks-logs.txt
+│   │   ├── ScheduledTasks-logs.txt
+│   │   ├── WMIRepository.csv
+│   │   └── WMIRepository-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -508,7 +511,7 @@ CSV keeps separate tables because each artifact has different columns:
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | BITS jobs (queued downloads and uploads); CryptoAPI's URL cache (`certutil -urlcache` downloads, CRLs and OCSP responses); Windows Firewall logs (allowed connections and dropped packets); IIS requests and, with `--sigma`, their Sigma alerts; network profiles, interfaces, shares, port proxies and routes; SRUM connections, traffic and push notifications; Apache, Nginx and Tomcat access logs with their Sigma alerts |
 | `LateralMovement` | Users' outbound Remote Desktop, PuTTY and WinSCP connections, mapped drives and shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs; RDP bitmap caches (the remote screens' tiles); User Access Logging (the clients of a server's roles); Group Policy from a domain controller's `ntds.dit` and SYSVOL; Active Directory accounts, computers and groups from `ntds.dit` |
-| `Persistence` | Persistence Hunter's findings, boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` and `Windows\Tasks\*.job`) |
+| `Persistence` | Persistence Hunter's findings, boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` and `Windows\Tasks\*.job`), WMI Repository |
 | `ProcessExecution` | Application compatibility, BAM and DAM, Capability Access Manager (camera, microphone and location uses), .NET CLR usage logs, FeatureUsage and pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU activity, UserAssist, Windows Timeline (`ActivitiesCache.db`) |
 | `Registry` | General hive keys and values, including recovered records |
 | `SecurityProducts` | Defender detection history; Defender quarantine metadata and optional extracted content; security settings (Defender, UAC, credential protection, RDP, firewall, logging) |
@@ -539,7 +542,7 @@ Default CSV filenames are `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpC
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
 `ShellHistory.csv`,
-`ScheduledTasks.csv`,
+`ScheduledTasks.csv`, `WMIRepository.csv`,
 `Registry-LsaSecrets.csv`,
 `DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
@@ -595,7 +598,7 @@ in `SystemInformation`.
 identity, hostname provenance, evidence paths, artifact `Category`, command lines, duration, exit
 code, result path, log path, the requested JSONL timeline and any export error, whether Defender extraction was requested,
 and whether each task
-succeeded, was skipped, or failed. A task that read dirty ESE databases lists them in
+succeeded, returned partial results, was skipped, or failed. A task that read dirty ESE databases lists them in
 `EseLogReplay`, with the transaction logs replayed or the reason they were not.
 
 Auto-parse writes no absolute path, so results can be shared without showing where the evidence,
@@ -637,6 +640,8 @@ Files are categorized individually; `OutputFiles` also appears in the JSON manif
 
 Filter `Status` to `skipped` or `failed` to find tasks requiring review; a skipped task's `Error`
 may be empty, with the explanation in its `Log` file.
+
+Also check WMI tasks marked `partial`. If decoding leaves gaps or requires an older generation, `auto-parse` keeps the readable rows, includes them in the combined JSONL export when requested, and exits with code 1. A complete recovery from another copy of the same generation only produces a warning.
 
 The terminal summary includes the total number and size of regular files currently beneath the
 output directory, including both manifests, parser logs, and extracted files. Symbolic links are

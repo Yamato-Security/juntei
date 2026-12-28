@@ -29,6 +29,7 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
 
 ## Referenzwerkzeuge und unabhängige Validierung { #reference-tools-and-independent-validation }
 
+- [WMI-Repository](artifacts/wmi-repository.md) — Die Formatbeschreibungen und unabhängigen Referenzergebnisse dienten zur Entwicklung und Prüfung des Offline-Dekoders. [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
 - [**PyrsistenceSniper**](https://github.com/hexastrike/PyrsistenceSniper) von Hexastrike
   lieferte den Katalog der Persistenzprüfungen, die Standard-Allowlist, den LOLBAS-Snapshot und das Referenzverhalten
   für den nativen Rust-Befehl `persistence-hunter`. Seine MIT-Lizenz und sein Copyright-Vermerk

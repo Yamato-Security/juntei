@@ -589,3 +589,15 @@ free-cell recovery, cell slack, hive bins से परे के डेटा, 
 
 संदर्भ tools, format
 शोध, specifications और सार्वजनिक साक्ष्य स्रोतों की पूरी सूची के लिए [आभार](../acknowledgements.md) देखें।
+
+## WMI रिपॉज़िटरी { #wmi-repository }
+
+Windows 7, Windows 10 22H2, Windows 11 और Windows Server 2016 व 2019 के डेटा से परीक्षण किया गया।
+
+तीन सार्वजनिक Windows 7 रिपॉज़िटरी के सभी 5,936 इंडेक्स किए गए इंस्टेंस सुधारे गए python-cim संदर्भ से मेल खाए। नेमस्पेस, क्लास, 24,356 प्रॉपर्टी मान और दोनों हेडर समय माइक्रोसेकंड तक जाँचे गए। अंदर के ऑब्जेक्ट की तुलना ऑफ़सेट से की गई।
+
+[Mandiant FLARE, Windows 7](https://github.com/mandiant/flare-wmi/tree/b0a5a094ff9ca7d7a1c4fc711dc00c74dec4b6b1/python-cim/tests/repos/win7) · [Sootmark WMI, python-cim](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
+
+```bash
+cargo test --locked --test wmi_repository_cli
+```

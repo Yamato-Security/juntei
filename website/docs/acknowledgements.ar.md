@@ -28,6 +28,7 @@
 
 ## الأدوات المرجعية والتحقق المستقل { #reference-tools-and-independent-validation }
 
+- [مستودع WMI](artifacts/wmi-repository.md) — استند تطوير المحلل غير المتصل واختباراته إلى أوصاف التنسيق والنتائج المرجعية المستقلة. [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
 - قدّم مشروع [**PyrsistenceSniper**](https://github.com/hexastrike/PyrsistenceSniper) من Hexastrike
   فهرس فحوصات الاستمرارية، وقائمة السماح الافتراضية، ولقطة LOLBAS، والسلوك المرجعي للأمر
   `persistence-hunter` المكتوب أصلًا بلغة Rust. ويُحتفظ بترخيص MIT الخاص به وإشعار حقوق النشر في

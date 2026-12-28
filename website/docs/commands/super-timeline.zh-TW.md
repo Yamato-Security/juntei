@@ -55,7 +55,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | 輸入 | 識別方式 |
 |---|---|
-| `-d DIR` | `manifest.json` 提供成功完成的主要工作、跡證 ID、電腦與確切的輸出檔案。次要的 `auto-parse -j` 工作會被排除，以免同一份資料的兩份副本都被匯入。 |
+| `-d DIR` | `manifest.json` 提供成功完成的主要工作、跡證 ID、電腦與確切的輸出檔案。次要的 `auto-parse -j` 工作會被排除，以免同一份資料的兩份副本都被匯入。 標記為 `partial` 的 WMI 主要工作也會計入無時間記錄總數。 |
 | `-f FILE` | 原生 JSON／JSONL 使用內嵌的 `Artifact` 與 `Comp` 欄位。未帶跡證標記的匯出需要 `--input-artifact`；獨立的 CSV 則一律需要此選項。 |
 | `--computer NAME` | 輸入記錄沒有電腦名稱時所採用的備用值；未指定此選項時，未知的電腦會明確標示為 `Unknown`。 |
 | `--hayabusa FILE` | 含有 Hayabusa 時間戳記、規則中繼資料、電腦，以及（若有的話）`EvtxFile` 的 JSONL。 |
@@ -155,6 +155,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 | RecentDocs、MRU、開啟／另存新檔 MRU、ShellBags、Office | 所記錄的使用／信任／殼層項目時間及機碼脈絡。清單的機碼時間並不是清單中每個項目各自的最後使用時間。 |
 | SAM 與 LSA 機密資訊 | 所記錄的帳戶登入／密碼／到期或機密資訊設定中繼資料，以及相關的機碼時間。這些並不能取代驗證事件記錄。 |
 | [DPAPI](../artifacts/dpapi.md#timeline-behavior) | 認證管理員認證資訊的最後寫入時間（僅限已開啟者，因為這個時間經過加密）、保存庫認證資訊的最後寫入時間，以及慣用主金鑰的到期時間，並以目標或檔案作為路徑。即使來源是以 `--reveal` 產生的輸出，任何事件也不會包含機密資訊。主金鑰與 CREDHIST 項目本身不含任何時間。 |
+| [WMI 存放庫](../artifacts/wmi-repository.md#timeline-behavior) | 不放入時間軸。存放庫標頭時間是 WMI 服務開啟存放庫的時間，而非物件建立或變更的時間。這些紀錄計入無時間紀錄。 |
 | 服務、TaskCache、登錄自動啟動項目、BCD | 機碼／設定中繼資料，以及明確記錄的排程工作時間。單憑服務機碼的寫入，並不能證明服務曾經執行。 |
 | 網路與 USB | 網路設定檔／租約，以及裝置安裝／連接／移除欄位，並附上登錄機碼脈絡。原生 USB 輸出中，使用者 MountPoints2 的時間會保留其對應的使用者登錄區來源。 |
 | 系統資訊、已安裝程式、AppCompat、應用程式歷程 | 明確的安裝、關機、清冊／活動以及機碼中繼資料欄位。原生系統資訊的設定檔／版本陣列會保留其巢狀時間。 |

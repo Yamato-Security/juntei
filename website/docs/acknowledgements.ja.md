@@ -26,6 +26,7 @@ Juntei が存在するのは、DFIR およびオープンソース コミュニ�
 
 ## 参照ツールと独立した検証 { #reference-tools-and-independent-validation }
 
+- [WMI リポジトリ](artifacts/wmi-repository.md) — オフライン デコーダーの実装と検証には、ファイル形式の資料と独立した参照結果を使用しました。 [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
 - Hexastrike による [**PyrsistenceSniper**](https://github.com/hexastrike/PyrsistenceSniper) は、ネイティブ Rust 実装の `persistence-hunter` コマンドに、永続化チェックのカタログ、既定の許可リスト、LOLBAS のスナップショット、参照となる動作を提供しました。同プロジェクトの MIT ライセンスと著作権表示は `THIRD_PARTY_NOTICES/PyrsistenceSniper-LICENSE.txt` に残しています。この Python プロジェクトは、オリジナルの [PersistenceSniper](https://github.com/last-byte/PersistenceSniper) から着想を得ています。系譜の全体については、[永続化ハンティングの謝辞](persistence-hunter/acknowledgements.md)を参照してください。
 
 - Vincent Thiberville による [**Boreal**](https://github.com/vthib/boreal) は、`yara-scan` コマンドに組み込まれた YARA 互換の Rust エンジンです (MIT または Apache-2.0。ライセンス表示は `THIRD_PARTY_NOTICES/crates.txt` にあります)。

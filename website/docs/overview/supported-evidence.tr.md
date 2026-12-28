@@ -1,6 +1,6 @@
 # Desteklenen Kanıt Türleri { #supported-evidence }
 
-[**71 ailede 294 ayrı adli bilişim artefaktı**](#individual-artifacts)
+[**72 ailede 295 ayrı adli bilişim artefaktı**](#individual-artifacts)
 
 | Kanıt kaynağı | Juntei komutu | En faydalı olduğu alan | Önemli sınırlama |
 |---|---|---|---|
@@ -47,6 +47,7 @@
 | Aç ve Farklı Kaydet iletişim kutuları | `parse-registry open-save-mru` | Ortak iletişim kutuları aracılığıyla açılan veya kaydedilen dosyalar (uzantıya göre) ve bunları kullanan programlar ve klasörler | Yalnızca her listenin en son girdisinin tarihi vardır; açma ve kaydetme birbirinden ayırt edilmez |
 | TaskCache | `parse-registry taskcache` | Zamanlanmış görev eylemleri, meta veriler, gizli görevler | Çalışma zamanı kanıtı için görev XML'i ve olay günlükleriyle ilişkilendirin |
 | Zamanlanmış görev dosyaları | `parse-file scheduled-tasks` | Her görevin eylemleri, hesabı, saat dilimi dayanağıyla birlikte sözcüklerle yazılmış tetikleyicileri, ayarları ve kayıt ayrıntıları; bir `.job` dosyasının son çalıştırma zamanı, çıkış kodu ve durumu | Kayıt tarihini görevi kaydeden taraf yazar; tarih eksik veya yanlış olabilir; tetikleyiciler çalıştırma değil, zamanlamadır; bir `.job` dosyası yalnızca son çalıştırmayı yerel saatle tutar ve hesap içermez |
+| [WMI Deposu](../artifacts/wmi-repository.md) | `parse-file wmi-repository` | Ad alanları, sınıflar, örnekler ve olay filtreleriyle tüketiciler arasındaki bağlar | Dizinde bir abonelik bulunması, aboneliğin etkin olduğunu veya çalıştığını kanıtlamaz. |
 | Önyükleme yapılandırması (BCD) | `parse-registry bcd` | Önyükleme girdileri; kapatılmış kurtarma, yok sayılan hatalar, test imzalama, kapatılmış bütünlük denetimleri, güvenli mod ve her birinin ne zaman ayarlandığı | Depo çoğu zaman toplanmaz (EFI sistem bölümü, `\Boot`); ayarlar devralınır |
 | Kayıt defteri otomatik başlatmaları | `parse-registry persistence` | Run anahtarları, Winlogon, IFEO, AppInit/AppCert DLL'leri, LSA paketleri, COM ele geçirmeleri ve diğer otomatik başlatma konumları | Yapılandırmadır, yürütmenin kanıtı değildir; girdilerin çoğu Windows varsayılanlarıdır |
 | Uygulama uyumluluğu | `parse-registry app-compat` | Uyumluluk katmanları, Program Uyumluluk Yardımcısı'nın çalıştığını gördüğü programlar, CIT program ve modül kullanımı, özel shim veritabanları | Program Uyumluluk Yardımcısı girdileri çalışma zamanı içermez; CIT verileri çoğunlukla Windows 7 ve 8'den gelir |
@@ -76,7 +77,7 @@
 | Grup İlkesi kayıt defteri durumu | `parse-registry group-policy` | Bilgisayar ve kullanıcı bağlantıları, ilke listeleri, geçmiş, etki alanı denetleyicileri ve işleme zamanları | Kayıt defterinde bir iz olup buna karşılık gelen dosyanın olmaması, eksik bir toplamayla veya önbelleğin yenilenmesiyle tutarlı olabilir. Çalıştırıldığını bildirmeden önce o bilgisayardaki işlem oluşturma olaylarını inceleyin. |
 | Sistem bilgileri | `parse-registry system-info` | Bilgisayar ve etki alanı adları, Windows sürümü ve yükleme tarihi, saat dilimi, son kapatma, son kullanıcı, profiller, SID'ler | Toplama anındaki yapılandırma; `InstallDate` özellik yükseltmeleriyle değişir ve Windows 11 kendisini Windows 10 olarak adlandırır |
 
-## 71 ailede 294 ayrı adli bilişim artefaktı { #individual-artifacts }
+## 72 ailede 295 ayrı adli bilişim artefaktı { #individual-artifacts }
 
 Her öğe farklı bir dosya türünü, kayıt defteri artefaktını veya veritabanı kayıt kümesini temsil eder. BAM ve DAM ayrı sayılır. Windows Search’ün ESE ve SQLite sürümleri tek ailedir. Kopyalar, dönüşümlü günlükler, kurtarma dosyaları, disk imajları ve algılama kuralları sayıya eklenmez.
 

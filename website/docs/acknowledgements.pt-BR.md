@@ -30,6 +30,7 @@ cada projeto para conhecer sua licença.
 
 ## Ferramentas de referência e validação independente { #reference-tools-and-independent-validation }
 
+- [Repositório WMI](artifacts/wmi-repository.md) — As descrições do formato e os resultados independentes orientaram a implementação e os testes do decodificador offline. [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
 - O [**PyrsistenceSniper**](https://github.com/hexastrike/PyrsistenceSniper), da Hexastrike,
   forneceu o catálogo de verificações de persistência, a lista de permissões padrão, o snapshot do
   LOLBAS e o comportamento de referência para o comando nativo em Rust `persistence-hunter`. Sua

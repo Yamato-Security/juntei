@@ -65,7 +65,7 @@ de artefato selecionados. Os limites de tempo são inclusivos e exigem um desloc
 
 | Entrada | Como é identificada |
 |---|---|
-| `-d DIR` | O `manifest.json` informa as tarefas primárias bem-sucedidas, os IDs de artefato, os computadores e os arquivos de saída exatos. As tarefas secundárias de `auto-parse -j` são excluídas para que as duas cópias não sejam importadas. |
+| `-d DIR` | O `manifest.json` informa as tarefas primárias bem-sucedidas, os IDs de artefato, os computadores e os arquivos de saída exatos. As tarefas secundárias de `auto-parse -j` são excluídas para que as duas cópias não sejam importadas. As linhas de tarefas WMI primárias com status `partial` também entram na contagem de registros sem horário. |
 | `-f FILE` | O JSON/JSONL nativo usa os campos `Artifact` e `Comp` embutidos nos registros. Exportações sem essa identificação precisam de `--input-artifact`; um CSV avulso sempre exige essa opção. |
 | `--computer NAME` | Valor de reserva quando o registro de entrada não tem nome de computador; sem essa opção, um computador desconhecido aparece explicitamente como `Unknown`. |
 | `--hayabusa FILE` | JSONL com carimbos de data/hora do Hayabusa, metadados das regras, computador e, quando presente, `EvtxFile`. |
@@ -186,6 +186,7 @@ um ataque. Os adaptadores preservam intencionalmente estas distinções:
 | RecentDocs, MRU, Open/Save MRU, ShellBags, Office | Horários registrados de uso/confiança/itens de shell e o contexto da chave. O horário da chave de uma lista não é o horário de último uso de cada item da lista. |
 | SAM e segredos LSA | Metadados registrados de logon/senha/expiração das contas ou de definição dos segredos, e os horários das chaves relacionadas. Eles não substituem os logs de eventos de autenticação. |
 | [DPAPI](../artifacts/dpapi.md#timeline-behavior) | A última gravação de uma credencial do Gerenciador de Credenciais (só depois de aberta: o horário dela é criptografado), a última gravação de uma credencial do cofre e a expiração da chave mestra preferida, com o destino ou o arquivo como caminho. Nenhum evento contém um segredo, nem mesmo a partir de uma saída gerada com `--reveal`. Chaves mestras e entradas do CREDHIST não têm horários próprios. |
+| [Repositório WMI](../artifacts/wmi-repository.md#timeline-behavior) | Não entram na linha do tempo. As horas de cabeçalho do repositório indicam quando o serviço WMI abriu o repositório, não quando um objeto foi criado ou alterado. As linhas contam como registros sem horário. |
 | Serviços, TaskCache, persistência no Registro, BCD | Metadados de chave/configuração e horários de tarefas registrados explicitamente. Gravações em chaves de serviço, por si sós, não provam a execução do serviço. |
 | Redes e USB | Campos de perfil/concessão de rede e de instalação/chegada/remoção de dispositivos, com o contexto da chave do Registro. Nos dados nativos de USB, os horários de MountPoints2 dos usuários mantêm como origem o hive do usuário correspondente. |
 | Informações do sistema, programas instalados, AppCompat, histórico de aplicativos | Campos explícitos de instalação, desligamento, inventário/atividade e metadados de chave. Nos dados nativos das Informações do sistema, os arrays de perfis/versões mantêm seus horários aninhados. |

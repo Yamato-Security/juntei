@@ -1,6 +1,6 @@
 # Sumber bukti yang didukung { #supported-evidence }
 
-[**294 artefak dalam 71 kelompok**](#individual-artifacts)
+[**295 artefak dalam 72 kelompok**](#individual-artifacts)
 
 | Sumber bukti | Perintah Juntei | Paling berguna untuk | Keterbatasan penting |
 |---|---|---|---|
@@ -47,6 +47,7 @@
 | Dialog Buka dan Simpan Sebagai | `parse-registry open-save-mru` | Berkas yang dibuka atau disimpan melalui dialog umum, per ekstensi, serta program dan folder yang menggunakannya | Hanya entri terbaru di setiap daftar yang memiliki waktu; dibuka dan disimpan tidak dibedakan |
 | TaskCache | `parse-registry taskcache` | Tindakan tugas terjadwal, metadata, tugas tersembunyi | Korelasikan dengan XML tugas dan log peristiwa untuk bukti runtime |
 | Berkas tugas terjadwal | `parse-file scheduled-tasks` | Tindakan, akun, pemicu dalam bentuk kata-kata beserta dasar zona waktunya, pengaturan, dan detail registrasi setiap tugas; waktu eksekusi terakhir, kode keluar, dan status berkas `.job` | Tanggal registrasi ditulis oleh siapa pun yang mendaftarkan tugas dan bisa tidak ada atau tidak benar; pemicu adalah jadwal, bukan eksekusi; berkas `.job` hanya menyimpan eksekusi terakhirnya, dalam waktu lokal, dan tidak menyimpan akun |
+| [Repositori WMI](../artifacts/wmi-repository.md) | `parse-file wmi-repository` | Ruang nama, kelas, instans, dan tautan antara filter peristiwa dan konsumen | Adanya langganan di indeks tidak membuktikan bahwa langganan itu aktif atau pernah dijalankan. |
 | Konfigurasi boot (BCD) | `parse-registry bcd` | Entri boot; pemulihan dimatikan, kegagalan diabaikan, test signing, pemeriksaan integritas dimatikan, safe mode, beserta kapan masing-masing ditetapkan | Store ini sering tidak dikumpulkan (EFI system partition, `\Boot`); pengaturan bersifat diwariskan |
 | Autostart registry | `parse-registry persistence` | Kunci Run, Winlogon, IFEO, DLL AppInit/AppCert, paket LSA, COM hijack, dan lokasi autostart lainnya | Konfigurasi, bukan bukti eksekusi; sebagian besar entri adalah default Windows |
 | Kompatibilitas aplikasi | `parse-registry app-compat` | Lapisan kompatibilitas, program yang terlihat berjalan oleh Program Compatibility Assistant, penggunaan program dan modul CIT, database shim kustom | Entri Program Compatibility Assistant tidak membawa waktu eksekusi; data CIT sebagian besar berasal dari Windows 7 dan 8 |
@@ -76,7 +77,7 @@
 | Status Kebijakan Grup di registri | `parse-registry group-policy` | Tautan, daftar dan riwayat kebijakan untuk komputer dan pengguna, pengontrol domain, serta waktu pemrosesan | Jejak registri tanpa berkas yang sesuai bisa disebabkan pengumpulan yang tidak lengkap atau penyegaran cache. Periksa peristiwa pembuatan proses pada komputer tersebut sebelum menyimpulkan skrip dijalankan. |
 | Informasi sistem | `parse-registry system-info` | Nama komputer dan domain, versi Windows dan tanggal instalasi, zona waktu, shutdown terakhir, pengguna terakhir, profil, SID | Konfigurasi pada saat pengumpulan; `InstallDate` bergeser dengan feature upgrade, dan Windows 11 menyebut dirinya Windows 10 |
 
-## 294 artefak dalam 71 kelompok { #individual-artifacts }
+## 295 artefak dalam 72 kelompok { #individual-artifacts }
 
 Setiap entri mewakili jenis berkas, artefak registri, atau kumpulan rekaman basis data yang berbeda. BAM dan DAM dihitung terpisah. Versi ESE dan SQLite dari Windows Search masuk satu kelompok. Salinan, rotasi log, berkas pemulihan, citra disk, dan aturan deteksi tidak menambah jumlah artefak.
 

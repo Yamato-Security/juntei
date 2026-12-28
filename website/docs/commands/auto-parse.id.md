@@ -162,7 +162,7 @@ Konfigurasi zona waktu sistem yang dikumpulkan tersedia di hasil
 
 ## Parser yang dijalankannya { #parsers-it-runs }
 
-[**294 artefak dalam 71 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**295 artefak dalam 72 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Kegagalan satu parser tidak menghentikan parser lainnya. `auto-parse` menjalankan tugas-tugas ini untuk setiap komputer
 yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasarkan sumber yang sama seperti penguraian manual, seperti
@@ -233,6 +233,7 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
   (tidak ada kata sandi yang diterima dan tidak ada rahasia yang diungkap)
 - [Log Asisten Kompatibilitas Program](../artifacts/pca.md)
 - [Log Penggunaan .NET CLR](../artifacts/clr-usage-logs.md)
+- [Repositori WMI](../artifacts/wmi-repository.md)
 - [Riwayat PowerShell](../artifacts/powershell-history.md), [Transkrip PowerShell](../artifacts/powershell-transcripts.md), [Riwayat shell Unix dan REPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Log Windows Firewall](../artifacts/firewall.md)
@@ -405,7 +406,9 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── Registry-TaskCache.csv
 │   │   ├── Registry-TaskCache-logs.txt
 │   │   ├── ScheduledTasks.csv
-│   │   └── ScheduledTasks-logs.txt
+│   │   ├── ScheduledTasks-logs.txt
+│   │   ├── WMIRepository.csv
+│   │   └── WMIRepository-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -482,7 +485,7 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Jurnal USN |
 | `NetworkActivity` | Job BITS (unduhan dan unggahan dalam antrean); cache URL CryptoAPI (unduhan `certutil -urlcache`, CRL, dan respons OCSP); log Windows Firewall (koneksi yang diizinkan dan paket yang dibuang); permintaan IIS dan, dengan `--sigma`, peringatan Sigma-nya; profil jaringan, antarmuka, share, port proxy, dan route; koneksi, lalu lintas, dan push notification SRUM; log akses Apache, Nginx, dan Tomcat beserta peringatan Sigma-nya |
 | `LateralMovement` | Koneksi keluar Remote Desktop, PuTTY, dan WinSCP milik pengguna, mapped drive, dan share; log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect; cache bitmap RDP (tile dari layar jarak jauh); Pencatatan Akses Pengguna (klien dari role-role sebuah server); Kebijakan Grup dari `ntds.dit` dan SYSVOL milik domain controller; akun, komputer, dan grup Active Directory dari `ntds.dit` |
-| `Persistence` | Temuan Persistence Hunter, konfigurasi boot (BCD), autostart registry, layanan, TaskCache, berkas tugas terjadwal (`Windows\System32\Tasks` dan `Windows\Tasks\*.job`) |
+| `Persistence` | Temuan Persistence Hunter, konfigurasi boot (BCD), autostart registry, layanan, TaskCache, berkas tugas terjadwal (`Windows\System32\Tasks` dan `Windows\Tasks\*.job`), Repositori WMI |
 | `ProcessExecution` | Kompatibilitas aplikasi, BAM dan DAM, Capability Access Manager (penggunaan kamera, mikrofon, dan lokasi), log penggunaan .NET CLR, FeatureUsage dan item yang disematkan, MuiCache, Prefetch, timeline Prefetch, aktivitas aplikasi/CPU SRUM, UserAssist, Linimasa Windows (`ActivitiesCache.db`) |
 | `Registry` | Key dan nilai hive umum, termasuk record yang dipulihkan |
 | `SecurityProducts` | Riwayat deteksi Defender; metadata karantina Defender dan konten hasil ekstraksi opsional; pengaturan keamanan (Defender, UAC, perlindungan kredensial, RDP, firewall, logging) |
@@ -513,7 +516,7 @@ Nama berkas CSV default adalah `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, 
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
 `ShellHistory.csv`,
-`ScheduledTasks.csv`,
+`ScheduledTasks.csv`, `WMIRepository.csv`,
 `Registry-LsaSecrets.csv`,
 `DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
@@ -569,7 +572,7 @@ di `SystemInformation`.
 provenans nama host, path bukti, `Category` artefak, command line, durasi, exit
 code, path hasil, path log, timeline JSONL yang diminta dan error ekspor apa pun, apakah ekstraksi Defender diminta,
 serta apakah setiap tugas
-berhasil, dilewati, atau gagal. Tugas yang membaca basis data ESE yang dirty mencantumkannya di
+berhasil, menghasilkan data parsial, dilewati, atau gagal. Tugas yang membaca basis data ESE yang dirty mencantumkannya di
 `EseLogReplay`, beserta log transaksi yang diputar ulang atau alasan log tersebut tidak diputar ulang.
 
 Auto-parse tidak menulis path absolut apa pun, sehingga hasil dapat dibagikan tanpa memperlihatkan lokasi bukti,
@@ -611,6 +614,8 @@ Berkas dikategorikan secara individual; `OutputFiles` juga muncul di manifest JS
 
 Filter `Status` ke `skipped` atau `failed` untuk menemukan tugas yang perlu ditinjau; `Error` milik tugas yang dilewati
 dapat kosong, dengan penjelasannya ada di berkas `Log`-nya.
+
+Periksa juga tugas WMI berstatus `partial`. Jika ada data yang gagal didekode atau diperlukan generasi yang lebih lama, `auto-parse` menyimpan baris yang terbaca, menyertakannya dalam ekspor JSONL gabungan jika diminta, dan keluar dengan kode 1. Pemulihan lengkap dari salinan lain pada generasi yang sama hanya menghasilkan peringatan.
 
 Ringkasan terminal menyertakan jumlah total dan ukuran berkas reguler yang saat ini berada di bawah
 direktori keluaran, termasuk kedua manifest, log parser, dan berkas hasil ekstraksi. Symbolic link tidak

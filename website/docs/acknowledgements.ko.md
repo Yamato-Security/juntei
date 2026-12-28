@@ -29,6 +29,7 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
 
 ## 참조 도구와 독립 검증 { #reference-tools-and-independent-validation }
 
+- [WMI 리포지토리](artifacts/wmi-repository.md) — 오프라인 디코더 구현과 테스트에 형식 설명 및 독립적인 비교 결과를 참고했습니다. [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
 - Hexastrike의 [**PyrsistenceSniper**](https://github.com/hexastrike/PyrsistenceSniper)는 네이티브 Rust
   `persistence-hunter` 명령어의 지속성 검사 카탈로그, 기본 허용 목록, LOLBAS 스냅샷 및 참조 동작을
   제공했습니다. 해당 MIT 라이선스와 저작권 고지는 `THIRD_PARTY_NOTICES/PyrsistenceSniper-LICENSE.txt`에

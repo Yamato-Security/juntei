@@ -64,6 +64,7 @@ Werkzeuge. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix-Shell- und REPL-Verlauf](../artifacts/shell-history.md) |
 | `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [Miniaturansichten-Cache](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` sowie rotierte oder Gzip-Kopien | [Webzugriffsprotokolle](../artifacts/web-access-logs.md) |
+| `parse-file wmi-repository` | `OBJECTS.DATA`, `INDEX.BTR`, `MAPPING*.MAP` | [WMI-Repository](../artifacts/wmi-repository.md) |
 
 ## [NTFS-Befehle](filesystem.md) { #ntfs-commands }
 

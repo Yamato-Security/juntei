@@ -30,6 +30,7 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
 
 ## Herramientas de referencia y validación independiente { #reference-tools-and-independent-validation }
 
+- [Repositorio WMI](artifacts/wmi-repository.md) — La implementación y las pruebas del decodificador sin conexión se basaron en descripciones del formato y resultados independientes. [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
 - [**PyrsistenceSniper**](https://github.com/hexastrike/PyrsistenceSniper), de Hexastrike,
   aportó el catálogo de comprobaciones de persistencia, la lista de permitidos predeterminada, la
   instantánea de LOLBAS y el comportamiento de referencia para el comando nativo en Rust

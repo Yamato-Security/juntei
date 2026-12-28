@@ -1,6 +1,6 @@
 # 아티팩트 가이드 { #artifact-guide }
 
-[**71개 범주에 속하는 아티팩트 294종**](../overview/supported-evidence.md#individual-artifacts)
+[**72개 범주에 속하는 아티팩트 295종**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사용자 인터페이스 기록, 리소스 사용량 기록 및
 보안 제품에 서로 겹치는 흔적을 보존합니다. Juntei는 이러한 출처를 파싱하지만, 각 출처가 무엇을
@@ -46,6 +46,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | GPO가 작업, 스크립트 또는 관리자를 여러 컴퓨터에 배포했으며, 그 대상은 어느 컴퓨터입니까? | [Active Directory의 그룹 정책](group-policy-ad.md) | 컴퓨터의 그룹 정책 이벤트 로그, [작업 스케줄러 캐시](taskcache.md), [서비스](services.md), [SAM](sam.md) |
 | 지속성이 구성되었는가? | [서비스](services.md), [TaskCache](taskcache.md), [레지스트리](registry.md) | 이벤트 로그, Prefetch, `$MFT` |
 | 어떤 예약된 작업이 등록되어 있으며, 각각 무엇을 어떤 계정으로 언제 실행합니까? `.job` 작업은 마지막으로 언제 실행되었습니까? | [예약된 작업 파일](scheduled-tasks.md) | [TaskCache](taskcache.md), 작업 스케줄러 및 Security 이벤트 로그, [Prefetch](prefetch.md) |
+| 어떤 이벤트가 저장된 명령이나 스크립트를 트리거하며, 이때 무엇이 실행되도록 설정되어 있는가? | [WMI 리포지토리](wmi-repository.md) | WMI-Activity, Sysmon 19–21, Security 4688 |
 | Defender가 무엇을 탐지했고, 그에 대해 어떤 조치를 했는가? | [Defender 탐지 기록](defender-history.md) | [Defender 격리 데이터](defender-quarantine.md), 이벤트 로그 |
 | Defender가 어떤 프로그램을 검사했으며, 어떤 명령줄과 파일을 보고했는가? | [Defender 보호 로그](defender-logs.md) | [Defender 탐지 기록](defender-history.md), [Prefetch](prefetch.md), 이벤트 로그 |
 | Defender가 무엇을 제거했는가? | [Defender 격리 데이터](defender-quarantine.md) | 이벤트 로그, `$MFT`, USN 저널 |

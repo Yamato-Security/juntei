@@ -644,3 +644,15 @@ comparaciones específicas de cada artefacto incluyen:
 
 Consulte [Agradecimientos](../acknowledgements.md) para ver la lista completa de herramientas de
 referencia, investigaciones sobre formatos, especificaciones y fuentes de evidencias públicas.
+
+## Repositorio WMI { #wmi-repository }
+
+Probado con datos de Windows 7, Windows 10 22H2, Windows 11 y Windows Server 2016 y 2019.
+
+Las 5936 instancias indexadas de tres repositorios públicos de Windows 7 coincidieron con la referencia corregida de python-cim. Se compararon espacios de nombres, clases, 24 356 valores de propiedades y las dos horas del encabezado al microsegundo. Los objetos incrustados se compararon por desplazamiento.
+
+[Mandiant FLARE, Windows 7](https://github.com/mandiant/flare-wmi/tree/b0a5a094ff9ca7d7a1c4fc711dc00c74dec4b6b1/python-cim/tests/repos/win7) · [Sootmark WMI, python-cim](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
+
+```bash
+cargo test --locked --test wmi_repository_cli
+```

@@ -55,7 +55,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | Girdi | Tanımlama |
 |---|---|
-| `-d DIR` | `manifest.json` başarılı birincil görevleri, artefakt kimliklerini, bilgisayarları ve çıktı dosyalarını verir. Çift aktarımı önlemek için ikincil `auto-parse -j` görevleri dışlanır. |
+| `-d DIR` | `manifest.json` başarılı birincil görevleri, artefakt kimliklerini, bilgisayarları ve çıktı dosyalarını verir. Çift aktarımı önlemek için ikincil `auto-parse -j` görevleri dışlanır. `partial` işaretli birincil WMI görevlerinin satırları da zaman bilgisi olmayan kayıtların sayısına dahildir. |
 | `-f FILE` | Yerel JSON/JSONL, gömülü `Artifact` ve `Comp` alanlarını kullanır. Etiketsiz dışa aktarımlar `--input-artifact` gerektirir; bağımsız CSV için daima zorunludur. |
 | `--computer NAME` | Kaydın bilgisayar adı yoksa yedek ad; bilinmeyen bilgisayar açıkça `Unknown` olarak gösterilir. |
 | `--hayabusa FILE` | Hayabusa zamanları, kural metaverileri, bilgisayar ve varsa `EvtxFile` içeren JSONL. |
@@ -155,6 +155,7 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 | RecentDocs, MRU, Aç/Kaydet MRU, ShellBags, Office | Kullanım/güven/shell zamanları ve anahtar bağlamı. Liste anahtarının zamanı her öğenin son kullanımı değildir. |
 | SAM ve LSA sırları | Hesap giriş/parola/son kullanma, sır güncelleme ve anahtar metaverileri kimlik doğrulama olay günlüklerinin yerini almaz. |
 | [DPAPI](../artifacts/dpapi.md#timeline-behavior) | Bir Kimlik Bilgileri Yöneticisi kimlik bilgisinin son yazılma zamanı (yalnızca kimlik bilgisi açıldıktan sonra: bu zaman şifrelidir), bir kasa kimlik bilgisinin son yazılma zamanı ve tercih edilen ana anahtarın son kullanma tarihi; yol olarak hedef veya dosya kullanılır. `--reveal` ile oluşturulmuş bir çıktıdan bile hiçbir olay sır içermez. Ana anahtarlar ve CREDHIST girdileri kendilerine ait bir zaman içermez. |
+| [WMI Deposu](../artifacts/wmi-repository.md#timeline-behavior) | Zaman çizelgesine konmaz. Depo başlık saatleri, nesnenin oluşturulduğu veya değiştirildiği saati değil, WMI hizmetinin depoyu açtığı saati gösterir. Satırlar zamansız olarak sayılır. |
 | Hizmetler, TaskCache, kayıt defteri kalıcılığı, BCD | Anahtar/yapılandırma ve açık görev zamanları. Hizmet anahtarı yazımı çalıştırılma kanıtı değildir. |
 | Ağlar ve USB | Ağ profili/kira, aygıt kurma/geliş/çıkarma ve anahtar bağlamı. Yerel USB kullanıcı MountPoints2 zamanları ilgili kullanıcı kovanını korur. |
 | Sistem bilgisi, kurulu programlar, AppCompat, uygulama geçmişi | Kurulum, kapanma, envanter/etkinlik ve anahtar metaverileri. Yerel profil/sürüm dizilerinin iç zamanları korunur. |

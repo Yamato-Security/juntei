@@ -161,7 +161,7 @@ Manifest သည် hostname ကို ရှာဖွေတွေ့ရှိသ
 
 ## ၎င်း လည်ပတ်စေသော parser များ { #parsers-it-runs }
 
-[**အုပ်စု 71 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 294 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 72 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 295 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Parser တစ်ခု မအောင်မြင်ခြင်းက အခြား parser များကို မရပ်တန့်စေပါ။ `auto-parse` သည် ရှာဖွေတွေ့ရှိသော ကွန်ပျူတာတိုင်းအတွက်
 ဤ job များကို လည်ပတ်စေပါသည်။ Job များသည် `parse-ntfs mft`၊ `parse-registry amcache`၊ `parse-ese srum` နှင့်
@@ -231,6 +231,7 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
 - [DPAPI credential များနှင့် key များ](../artifacts/dpapi.md): master key များ၊ CREDHIST၊ Credential Manager ဖိုင်များ၊ vault များ၊ Wi-Fi profile များနှင့် Chromium ဘရောက်ဇာ key များ၊ ကွန်ပျူတာ၏ ကိုယ်ပိုင် `DPAPI_SYSTEM` က ဖွင့်ပေးသည့်အရာများနှင့်အတူ (password မယူပါ၊ မည်သည့် secret ကိုမျှ မဖော်ပြပါ)
 - [ပရိုဂရမ် ကိုက်ညီမှု အကူ မှတ်တမ်းများ](../artifacts/pca.md)
 - [.NET CLR အသုံးပြုမှု မှတ်တမ်းများ](../artifacts/clr-usage-logs.md)
+- [WMI သိုလှောင်ရုံ](../artifacts/wmi-repository.md)
 - [PowerShell မှတ်တမ်း](../artifacts/powershell-history.md), [PowerShell transcript ဖိုင်များ](../artifacts/powershell-transcripts.md), [Unix shell နှင့် REPL မှတ်တမ်း](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Windows Firewall မှတ်တမ်းများ](../artifacts/firewall.md)
@@ -403,7 +404,9 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 │   │   ├── Registry-TaskCache.csv
 │   │   ├── Registry-TaskCache-logs.txt
 │   │   ├── ScheduledTasks.csv
-│   │   └── ScheduledTasks-logs.txt
+│   │   ├── ScheduledTasks-logs.txt
+│   │   ├── WMIRepository.csv
+│   │   └── WMIRepository-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -480,7 +483,7 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | BITS job များ (တန်းစီထားသော download နှင့် upload များ)။ CryptoAPI ၏ URL cache (`certutil -urlcache` download များ၊ CRL များနှင့် OCSP response များ)။ Windows Firewall log များ (ခွင့်ပြုခဲ့သော connection များနှင့် drop လုပ်ခဲ့သော packet များ)။ IIS တောင်းဆိုချက်များနှင့် `--sigma` ဖြင့် ၎င်းတို့၏ Sigma သတိပေးချက်များ။ ကွန်ရက် profile များ၊ interface များ၊ share များ၊ port proxy များနှင့် route များ၊ SRUM ချိတ်ဆက်မှုများ၊ traffic နှင့် push notification များ။ Apache၊ Nginx နှင့် Tomcat access log များနှင့် ၎င်းတို့၏ Sigma alert များ |
 | `LateralMovement` | အသုံးပြုသူများ၏ အပြင်ဘက်သို့ Remote Desktop၊ PuTTY နှင့် WinSCP ချိတ်ဆက်မှုများ၊ map လုပ်ထားသော drive များနှင့် share များ။ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect log များ။ RDP bitmap cache များ (အဝေးရှိ မျက်နှာပြင်များ၏ tile များ)။ အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (server တစ်ခု၏ role များကို အသုံးပြုသော client များ)။ domain controller ၏ `ntds.dit` နှင့် SYSVOL မှ Group Policy။ `ntds.dit` မှ Active Directory account များ၊ ကွန်ပျူတာများနှင့် group များ |
-| `Persistence` | Persistence Hunter ၏ တွေ့ရှိချက်များ၊ boot ပြင်ဆင်မှု (BCD)၊ registry autostart များ၊ service များ၊ TaskCache၊ scheduled task ဖိုင်များ (`Windows\System32\Tasks` နှင့် `Windows\Tasks\*.job`) |
+| `Persistence` | Persistence Hunter ၏ တွေ့ရှိချက်များ၊ boot ပြင်ဆင်မှု (BCD)၊ registry autostart များ၊ service များ၊ TaskCache၊ scheduled task ဖိုင်များ (`Windows\System32\Tasks` နှင့် `Windows\Tasks\*.job`), WMI သိုလှောင်ရုံ |
 | `ProcessExecution` | Application compatibility၊ BAM နှင့် DAM၊ Capability Access Manager (camera၊ microphone နှင့် တည်နေရာ အသုံးပြုမှုများ)၊ .NET CLR အသုံးပြုမှု မှတ်တမ်းများ၊ FeatureUsage နှင့် pin များ၊ MuiCache၊ Prefetch၊ Prefetch timeline၊ SRUM application/CPU လှုပ်ရှားမှု၊ UserAssist၊ Windows အချိန်လိုင်း (`ActivitiesCache.db`) |
 | `Registry` | ပြန်လည်ရယူထားသော record များ အပါအဝင် ယေဘုယျ hive key များနှင့် value များ |
 | `SecurityProducts` | Defender detection history၊ Defender quarantine metadata နှင့် ရွေးချယ်နိုင်သော ထုတ်ယူထားသည့် အကြောင်းအရာ၊ လုံခြုံရေးဆက်တင်များ (Defender၊ UAC၊ credential ကာကွယ်မှု၊ RDP၊ firewall၊ logging) |
@@ -511,7 +514,7 @@ Amcache နှင့် Jump Lists တို့တွင် ၎င်းတိ�
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
 `ShellHistory.csv`,
-`ScheduledTasks.csv`,
+`ScheduledTasks.csv`, `WMIRepository.csv`,
 `Registry-LsaSecrets.csv`,
 `DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
@@ -565,7 +568,7 @@ Log များသည် `Registry-SAM-logs.txt`၊ `PrefetchTimeline-logs.txt`
 identity၊ hostname ၏ ဇစ်မြစ်၊ အထောက်အထား path များ၊ artifact `Category`၊ command line များ၊ ကြာချိန်၊ exit
 code၊ ရလဒ် path၊ log path၊ တောင်းဆိုထားသော JSONL timeline နှင့် export error မည်သည်မဆို၊ Defender ထုတ်ယူမှုကို တောင်းဆိုခဲ့/မတောင်းဆိုခဲ့
 နှင့် task တစ်ခုစီ
-အောင်မြင်ခဲ့သည်၊ ကျော်ခဲ့သည် သို့မဟုတ် မအောင်မြင်ခဲ့သည်ကို မှတ်တမ်းတင်ပါသည်။ Dirty ESE database များကို ဖတ်ခဲ့သော task သည်
+အောင်မြင်ခဲ့သည်၊ ရလဒ်တစ်စိတ်တစ်ပိုင်း ရရှိခဲ့သည်၊ ကျော်ခဲ့သည် သို့မဟုတ် မအောင်မြင်ခဲ့သည်ကို မှတ်တမ်းတင်ပါသည်။ Dirty ESE database များကို ဖတ်ခဲ့သော task သည်
 ၎င်းတို့ကို `EseLogReplay` တွင် replay လုပ်ခဲ့သော transaction log များ သို့မဟုတ် replay မလုပ်ခဲ့ရသည့် အကြောင်းရင်းနှင့်အတူ
 စာရင်းပြုစုပါသည်။
 
@@ -608,6 +611,8 @@ JSON array ဖြစ်ကာ `Category` သည် မျှဝေထားသ�
 
 ပြန်လည်စစ်ဆေးရန် လိုအပ်သော task များကို ရှာရန် `Status` ကို `skipped` သို့မဟုတ် `failed` ဖြင့် စစ်ထုတ်ပါ။ ကျော်ခဲ့သော task ၏ `Error`
 သည် ဗလာ ဖြစ်နိုင်ပြီး ရှင်းလင်းချက်ကို ၎င်း၏ `Log` ဖိုင်တွင် တွေ့နိုင်ပါသည်။
+
+`partial` ဟု ဖော်ပြထားသော WMI လုပ်ငန်းများကိုလည်း စစ်ဆေးပါ။ အချက်အလက် အပြည့်အစုံ မဖတ်နိုင်လျှင် သို့မဟုတ် အဟောင်းမျိုးဆက်ကို သုံးရလျှင် `auto-parse` သည် ဖတ်နိုင်သည့်အတန်းများကို သိမ်းပြီး တောင်းဆိုပါက ပေါင်းစည်းထားသော JSONL ဖိုင်တွင်ပါ ထည့်ကာ ကုဒ် 1 ဖြင့် အဆုံးသတ်သည်။ မျိုးဆက်တူ အခြားမိတ္တူမှ အပြည့်အဝ ပြန်ရလျှင် သတိပေးချက်သာ ထုတ်သည်။
 
 Terminal အနှစ်ချုပ်တွင် manifest နှစ်ခုလုံး၊ parser log များနှင့် ထုတ်ယူထားသော ဖိုင်များ အပါအဝင် output ဖိုင်တွဲအောက်တွင်
 လက်ရှိရှိသော ပုံမှန်ဖိုင်များ၏ စုစုပေါင်း အရေအတွက်နှင့် size ပါဝင်ပါသည်။ Symbolic link များကို မလိုက်ပါ။ Size များကို

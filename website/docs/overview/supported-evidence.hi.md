@@ -1,6 +1,6 @@
 # समर्थित साक्ष्य स्रोत { #supported-evidence }
 
-[**71 समूहों में 294 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
+[**72 समूहों में 295 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
 
 | साक्ष्य स्रोत | Juntei command | सबसे अधिक उपयोगी | महत्वपूर्ण सीमा |
 |---|---|---|---|
@@ -47,6 +47,7 @@
 | खोलें और इस रूप में सहेजें संवाद | `parse-registry open-save-mru` | Common dialogs के माध्यम से खोली या सहेजी गई फ़ाइलें, extension के अनुसार, और उनका उपयोग करने वाले programs और folders | हर सूची की केवल सबसे हाल की entry का समय होता है; खोलना और सहेजना अलग नहीं पहचाने जाते |
 | TaskCache | `parse-registry taskcache` | Scheduled-task actions, metadata, hidden tasks | Runtime प्रमाण के लिए task XML और event logs से correlate करें |
 | शेड्यूल्ड टास्क फ़ाइलें | `parse-file scheduled-tasks` | हर task के actions, account, शब्दों में triggers और उनका time zone आधार, settings और registration details; `.job` file का last run time, exit code और status | Registration date उसी ने लिखी होती है जिसने task register किया, और वह गायब या ग़लत हो सकती है; triggers schedules हैं, runs नहीं; `.job` file केवल अपना last run रखती है, local time में, और कोई account नहीं |
+| [WMI रिपॉज़िटरी](../artifacts/wmi-repository.md) | `parse-file wmi-repository` | नेमस्पेस, क्लास, इंस्टेंस और इवेंट फ़िल्टर व कंज़्यूमर के बीच संबंध | इंडेक्स में सब्सक्रिप्शन मिलने से उसके सक्रिय होने या कभी चलने की पुष्टि नहीं होती। |
 | बूट कॉन्फ़िगरेशन (BCD) | `parse-registry bcd` | Boot entries; बंद किया गया recovery, अनदेखी की गई failures, test signing, बंद integrity checks, safe mode, और हर एक कब सेट किया गया | Store अक्सर एकत्र नहीं किया जाता (EFI system partition, `\Boot`); settings inherited होती हैं |
 | रेजिस्ट्री ऑटोस्टार्ट | `parse-registry persistence` | Run keys, Winlogon, IFEO, AppInit/AppCert DLLs, LSA packages, COM hijacks और अन्य autostart स्थान | Configuration, निष्पादन का प्रमाण नहीं; अधिकांश entries Windows defaults हैं |
 | ऐप्लिकेशन संगतता | `parse-registry app-compat` | Compatibility layers, Program Compatibility Assistant द्वारा चलते देखे गए programs, CIT program और module उपयोग, custom shim databases | Program Compatibility Assistant entries में कोई run समय नहीं होता; CIT data अधिकतर Windows 7 और 8 से होता है |
@@ -76,7 +77,7 @@
 | रजिस्ट्री में समूह नीति की स्थिति | `parse-registry group-policy` | कंप्यूटर और उपयोगकर्ता की नीति के लिंक, सूची, इतिहास, डोमेन नियंत्रक और प्रोसेसिंग का समय | रजिस्ट्री में संकेत होने पर भी फ़ाइल न मिलने का कारण अधूरा संग्रह या कैश अपडेट हो सकता है। स्क्रिप्ट चलने की पुष्टि के लिए उसी कंप्यूटर पर प्रोसेस बनने की घटनाएँ देखें। |
 | सिस्टम जानकारी | `parse-registry system-info` | Computer और domain नाम, Windows version और install तिथि, time zone, अंतिम shutdown, अंतिम उपयोगकर्ता, profiles, SIDs | Collection के समय का configuration; `InstallDate` feature upgrades के साथ बदलता है, और Windows 11 स्वयं को Windows 10 कहता है |
 
-## 71 समूहों में 294 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
+## 72 समूहों में 295 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
 
 हर प्रविष्टि एक अलग फ़ाइल प्रकार, रजिस्ट्री आर्टिफ़ैक्ट या डेटाबेस रिकॉर्ड समूह है। BAM और DAM को अलग-अलग गिना जाता है। Windows Search के ESE और SQLite संस्करण एक ही समूह में हैं। प्रतियों, रोटेट किए गए लॉग, रिकवरी फ़ाइलों, डिस्क इमेज और डिटेक्शन नियमों को अलग से नहीं गिना जाता।
 

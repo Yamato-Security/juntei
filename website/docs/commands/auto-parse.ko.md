@@ -154,7 +154,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 실행되는 파서 { #parsers-it-runs }
 
-[**71개 범주에 속하는 아티팩트 294종**](../overview/supported-evidence.md#individual-artifacts)
+[**72개 범주에 속하는 아티팩트 295종**](../overview/supported-evidence.md#individual-artifacts)
 
 하나의 파서가 실패해도 다른 파서는 중단되지 않습니다. `auto-parse`는 발견된 모든 컴퓨터에 대해 다음 작업을
 실행합니다. 작업은 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, `parse-file prefetch` 등
@@ -215,6 +215,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - [DPAPI 자격 증명 및 키](../artifacts/dpapi.md): 마스터 키, CREDHIST, 자격 증명 관리자 파일, 볼트, Wi-Fi 프로필, Chromium 계열 브라우저의 키, 그리고 컴퓨터 자체의 `DPAPI_SYSTEM`으로 열 수 있는 항목(암호를 받지 않으며 비밀 정보를 노출하지 않음)
 - [프로그램 호환성 관리자 로그](../artifacts/pca.md)
 - [.NET CLR 사용 로그](../artifacts/clr-usage-logs.md)
+- [WMI 리포지토리](../artifacts/wmi-repository.md)
 - [PowerShell 기록](../artifacts/powershell-history.md), [PowerShell 트랜스크립트](../artifacts/powershell-transcripts.md), [Unix 셸 및 REPL 기록](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Windows 방화벽 로그](../artifacts/firewall.md)
@@ -385,7 +386,9 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 │   │   ├── Registry-TaskCache.csv
 │   │   ├── Registry-TaskCache-logs.txt
 │   │   ├── ScheduledTasks.csv
-│   │   └── ScheduledTasks-logs.txt
+│   │   ├── ScheduledTasks-logs.txt
+│   │   ├── WMIRepository.csv
+│   │   └── WMIRepository-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -462,7 +465,7 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN 저널 |
 | `NetworkActivity` | BITS 작업(대기열에 있는 다운로드 및 업로드). CryptoAPI의 URL 캐시(`certutil -urlcache` 다운로드, CRL 및 OCSP 응답). Windows 방화벽 로그(허용된 연결과 드롭된 패킷). IIS 요청 및 `--sigma` 지정 시 해당 Sigma 경보. 네트워크 프로필, 인터페이스, 공유, 포트 프록시 및 경로. SRUM 연결, 트래픽 및 푸시 알림. Apache, Nginx 및 Tomcat 액세스 로그와 그 Sigma 경보 |
 | `LateralMovement` | 사용자의 아웃바운드 원격 데스크톱, PuTTY 및 WinSCP 연결, 매핑된 드라이브 및 공유. AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect 로그. RDP 비트맵 캐시(원격 화면의 타일). 사용자 액세스 로깅(서버 역할의 클라이언트). 도메인 컨트롤러의 `ntds.dit`와 SYSVOL에서 가져온 그룹 정책. `ntds.dit`에서 가져온 Active Directory 계정, 컴퓨터, 그룹 |
-| `Persistence` | Persistence Hunter 탐지 결과, 부팅 구성(BCD), 레지스트리 자동 실행, 서비스, TaskCache, 예약된 작업 파일(`Windows\System32\Tasks` 및 `Windows\Tasks\*.job`) |
+| `Persistence` | Persistence Hunter 탐지 결과, 부팅 구성(BCD), 레지스트리 자동 실행, 서비스, TaskCache, 예약된 작업 파일(`Windows\System32\Tasks` 및 `Windows\Tasks\*.job`), WMI 리포지토리 |
 | `ProcessExecution` | 애플리케이션 호환성, BAM 및 DAM, Capability Access Manager(카메라, 마이크 및 위치 사용), .NET CLR 사용 로그, FeatureUsage 및 고정 항목, MuiCache, Prefetch, Prefetch 타임라인, SRUM 애플리케이션/CPU 활동, UserAssist, Windows 타임라인(`ActivitiesCache.db`) |
 | `Registry` | 복구된 레코드를 포함한 일반 하이브 키와 값 |
 | `SecurityProducts` | Defender 탐지 기록. Defender 격리 메타데이터 및 선택적으로 추출된 콘텐츠. 보안 설정(Defender, UAC, 자격 증명 보호, RDP, 방화벽, 로깅) |
@@ -493,7 +496,7 @@ Jump Lists는 각각 접두사가 붙은 테이블 옆에 하나의 공유 로�
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
 `ShellHistory.csv`,
-`ScheduledTasks.csv`,
+`ScheduledTasks.csv`, `WMIRepository.csv`,
 `Registry-LsaSecrets.csv`,
 `DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
@@ -542,7 +545,7 @@ Outlook 테이블은 `Communication`에 있으며(`Outlook-Files.csv`, `Outlook-
 
 `manifest.json`은 발견된 원래 `Hostname`, 고유한 출력/레코드 `Comp` ID, 호스트 이름의 출처, 증거 경로,
 아티팩트 `Category`, 명령줄, 소요 시간, 종료 코드, 결과 경로, 로그 경로, 요청된 JSONL 타임라인과 내보내기 오류,
-Defender 추출 요청 여부, 그리고 각 작업이 성공했는지, 건너뛰었는지, 실패했는지를 기록합니다. 더티 ESE
+Defender 추출 요청 여부, 그리고 각 작업이 성공했는지, 일부만 성공했는지, 건너뛰었는지, 실패했는지를 기록합니다. 더티 ESE
 데이터베이스를 읽은 작업은 `EseLogReplay`에 해당 데이터베이스를 나열하며, 재생한 트랜잭션 로그 또는 재생하지
 않은 이유를 함께 기록합니다.
 
@@ -582,6 +585,8 @@ Defender 추출 요청 여부, 그리고 각 작업이 성공했는지, 건너�
 
 검토가 필요한 작업을 찾으려면 `Status`를 `skipped` 또는 `failed`로 필터링하십시오. 건너뛴 작업의 `Error`는
 비어 있을 수 있으며, 설명은 해당 `Log` 파일에 있습니다.
+
+`partial`로 표시된 WMI 작업도 확인하세요. 디코딩에 누락이 있거나 이전 세대를 사용한 경우 `auto-parse`는 읽을 수 있는 행을 저장하고, 요청 시 통합 JSONL에도 포함한 뒤 코드 1로 종료합니다. 같은 세대의 다른 복사본으로 모두 복구하면 경고만 남깁니다.
 
 터미널 요약에는 두 매니페스트, 파서 로그, 추출된 파일을 포함하여 현재 출력 디렉터리 아래에 있는 일반 파일의
 총 개수와 크기가 포함됩니다. 심볼릭 링크는 따라가지 않습니다. 크기는 `Total filesize`와 같은 포맷터를 사용하여

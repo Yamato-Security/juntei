@@ -760,7 +760,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "gpo-analysis" | "ntds" | "rdp-cache" | "remote-access" | "remote-access-logs"
             | "ual" => "LateralMovement",
             "bcd" | "persistence" | "persistence-hunter" | "scheduled-tasks" | "services"
-            | "taskcache" => "Persistence",
+            | "taskcache" | "wmi-repository" => "Persistence",
             "activities-cache" | "appcompat" | "bam" | "capability-access" | "clr-usage-logs"
             | "featureusage" | "muicache" | "prefetch" | "pca" | "prefetch-timeline"
             | "userassist" => "ProcessExecution",
@@ -855,7 +855,8 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "rdp-cache"
             | "recycle-bin"
             | "thumbcache"
-            | "web-access-logs" => ("parse-file", artifact),
+            | "web-access-logs"
+            | "wmi-repository" => ("parse-file", artifact),
             "remote-access-logs" => ("parse-file", "remote-access"),
             "registry" => ("parse-registry", "read"),
             "registry-group-policy" => ("parse-registry", "group-policy"),

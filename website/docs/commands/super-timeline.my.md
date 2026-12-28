@@ -55,7 +55,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | Input | ခွဲခြားသတ်မှတ်ပုံ |
 |---|---|
-| `-d DIR` | `manifest.json` က အောင်မြင်ခဲ့သော primary task များ၊ artifact ID များ၊ ကွန်ပျူတာများနှင့် output ဖိုင်အတိအကျများကို ပေးပါသည်။ မိတ္တူနှစ်ခုလုံးကို import မလုပ်မိစေရန် secondary `auto-parse -j` task များကို ဖယ်ထုတ်ထားပါသည်။ |
+| `-d DIR` | `manifest.json` က အောင်မြင်ခဲ့သော primary task များ၊ artifact ID များ၊ ကွန်ပျူတာများနှင့် output ဖိုင်အတိအကျများကို ပေးပါသည်။ မိတ္တူနှစ်ခုလုံးကို import မလုပ်မိစေရန် secondary `auto-parse -j` task များကို ဖယ်ထုတ်ထားပါသည်။ `partial` ဟု ဖော်ပြထားသော မူလ WMI လုပ်ငန်း၏ အတန်းများကိုလည်း အချိန်မပါသော မှတ်တမ်းအရေအတွက်တွင် ထည့်တွက်သည်။ |
 | `-f FILE` | Native JSON/JSONL သည် ၎င်းအတွင်း ပါရှိသော `Artifact` နှင့် `Comp` field များကို အသုံးပြုပါသည်။ Tag မပါသော export များအတွက် `--input-artifact` လိုအပ်ပြီး standalone CSV အတွက်မူ ၎င်းကို အမြဲ လိုအပ်ပါသည်။ |
 | `--computer NAME` | Input record တွင် ကွန်ပျူတာအမည် မပါသည့်အခါ အစားထိုး အသုံးပြုမည့် တန်ဖိုး ဖြစ်ပါသည်။ ၎င်းကို မပေးထားလျှင် မသိသော ကွန်ပျူတာကို `Unknown` ဟု ရှင်းလင်းစွာ ဖော်ပြပါသည်။ |
 | `--hayabusa FILE` | Hayabusa timestamp များ၊ rule metadata၊ ကွန်ပျူတာနှင့် ပါရှိပါက `EvtxFile` ပါဝင်သော JSONL။ |
@@ -155,6 +155,7 @@ Timestamp သည် မှတ်တမ်းတင်ထားသော object �
 | RecentDocs၊ MRU၊ Open/Save MRU၊ ShellBags၊ Office | မှတ်တမ်းတင်ထားသော အသုံးပြုချိန်/trust အချိန်/shell-item အချိန်များနှင့် key context။ စာရင်းတစ်ခု၏ key အချိန်သည် ထိုစာရင်းထဲရှိ item တစ်ခုချင်းစီ၏ နောက်ဆုံး အသုံးပြုချိန် မဟုတ်ပါ။ |
 | SAM နှင့် LSA secret များ | မှတ်တမ်းတင်ထားသော account logon/password/expiration သို့မဟုတ် secret သတ်မှတ်ချိန် metadata နှင့် ဆက်စပ်သော key အချိန်များ။ ၎င်းတို့သည် authentication event log များကို အစားမထိုးနိုင်ပါ။ |
 | [DPAPI](../artifacts/dpapi.md#timeline-behavior) | Credential Manager credential တစ်ခု၏ နောက်ဆုံးရေးသားချိန် (ဖွင့်ပြီးမှသာ- ၎င်း၏ အချိန်ကို encrypt လုပ်ထားသည်)၊ vault credential တစ်ခု၏ နောက်ဆုံးရေးသားချိန်နှင့် preferred master key ၏ သက်တမ်းကုန်ချိန်။ ပစ်မှတ် သို့မဟုတ် ဖိုင်ကို path အဖြစ် ထားသည်။ `--reveal` ဖြင့် ပြုလုပ်ထားသော output မှပင်ဖြစ်စေ မည်သည့် event တွင်မျှ secret မပါပါ။ Master key များနှင့် CREDHIST entry များတွင် ၎င်းတို့ကိုယ်ပိုင် အချိန် မရှိပါ။ |
+| [WMI သိုလှောင်ရုံ](../artifacts/wmi-repository.md#timeline-behavior) | အချိန်ဇယားတွင် မထည့်ပါ။ သိုလှောင်ရုံခေါင်းစီးအချိန်များသည် WMI service က သိုလှောင်ရုံကို ဖွင့်ခဲ့သည့်အချိန်ဖြစ်ပြီး object ကို ဖန်တီးချိန် သို့မဟုတ် ပြောင်းလဲချိန် မဟုတ်ပါ။ အတန်းများကို အချိန်မဲ့ဟု ရေတွက်သည်။ |
 | Service များ၊ TaskCache၊ registry persistence၊ BCD | Key/configuration metadata နှင့် တိကျစွာ မှတ်တမ်းတင်ထားသော task အချိန်များ။ Service key ကို ရေးသားခဲ့ခြင်း တစ်ခုတည်းဖြင့် service run ခဲ့ကြောင်း သက်သေမပြနိုင်ပါ။ |
 | ကွန်ရက်များနှင့် USB | Network profile/lease နှင့် device install/ချိတ်ဆက်ချိန်/ဖြုတ်ချိန် field များ ဖြစ်ပြီး registry key context ပါဝင်ပါသည်။ Native USB output ရှိ အသုံးပြုသူ MountPoints2 အချိန်များသည် သက်ဆိုင်ရာ user hive ရင်းမြစ်ကို ထိန်းထားပါသည်။ |
 | System Info၊ ထည့်သွင်းထားသော ပရိုဂရမ်များ၊ AppCompat၊ အပလီကေးရှင်း မှတ်တမ်း | တိကျစွာ မှတ်တမ်းတင်ထားသော install၊ shutdown၊ inventory/လှုပ်ရှားမှုနှင့် key metadata field များ။ Native System Info ၏ profile/version array များသည် ၎င်းတို့အတွင်းရှိ nested အချိန်များကို ထိန်းထားပါသည်။ |

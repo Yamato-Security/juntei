@@ -29,6 +29,7 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
 
 ## Alat referensi dan validasi independen { #reference-tools-and-independent-validation }
 
+- [Repositori WMI](artifacts/wmi-repository.md) — Deskripsi format dan hasil pembanding independen digunakan dalam pengembangan dan pengujian pengurai luring. [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
 - [**PyrsistenceSniper**](https://github.com/hexastrike/PyrsistenceSniper), karya Hexastrike,
   menyediakan katalog pemeriksaan persistensi, allowlist bawaan, snapshot LOLBAS, dan perilaku
   referensi untuk perintah Rust native `persistence-hunter`. Lisensi MIT dan pemberitahuan hak ciptanya

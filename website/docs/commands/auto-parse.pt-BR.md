@@ -162,7 +162,7 @@ A configuração de fuso horário dos sistemas coletados está disponível nos r
 
 ## Analisadores que ele executa { #parsers-it-runs }
 
-[**294 artefatos individuais em 71 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**295 artefatos individuais em 72 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 A falha de um analisador não interrompe os outros. O `auto-parse` executa estas tarefas para cada computador
 descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise manual, como
@@ -232,6 +232,7 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
   computador abre (nenhuma senha é recebida e nenhum segredo é revelado)
 - [Logs do Assistente de Compatibilidade de Programas](../artifacts/pca.md)
 - [Logs de uso do CLR do .NET](../artifacts/clr-usage-logs.md)
+- [Repositório WMI](../artifacts/wmi-repository.md)
 - [Histórico do PowerShell](../artifacts/powershell-history.md), [Transcrições do PowerShell](../artifacts/powershell-transcripts.md), [Histórico de shells Unix e REPLs](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Logs do Firewall do Windows](../artifacts/firewall.md)
@@ -404,7 +405,9 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   │   ├── Registry-TaskCache.csv
 │   │   ├── Registry-TaskCache-logs.txt
 │   │   ├── ScheduledTasks.csv
-│   │   └── ScheduledTasks-logs.txt
+│   │   ├── ScheduledTasks-logs.txt
+│   │   ├── WMIRepository.csv
+│   │   └── WMIRepository-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -481,7 +484,7 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Diário USN |
 | `NetworkActivity` | Trabalhos do BITS (downloads e uploads na fila); cache de URLs da CryptoAPI (downloads do `certutil -urlcache`, CRLs e respostas OCSP); logs do Firewall do Windows (conexões permitidas e pacotes descartados); solicitações do IIS e, com `--sigma`, seus alertas Sigma; perfis de rede, interfaces, compartilhamentos, proxies de porta e rotas; conexões, tráfego e notificações push do SRUM; logs de acesso do Apache, do Nginx e do Tomcat com seus alertas Sigma |
 | `LateralMovement` | Conexões de saída dos usuários por Área de Trabalho Remota, PuTTY e WinSCP, unidades mapeadas e compartilhamentos; logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect; caches de bitmaps do RDP (os blocos das telas remotas); Registro de acesso do usuário (os clientes das funções de um servidor); Política de Grupo do `ntds.dit` e do SYSVOL de um controlador de domínio; contas, computadores e grupos do Active Directory do `ntds.dit` |
-| `Persistence` | Constatações do Persistence Hunter, configuração de inicialização (BCD), inicializações automáticas do Registro, serviços, TaskCache, arquivos de tarefas agendadas (`Windows\System32\Tasks` e `Windows\Tasks\*.job`) |
+| `Persistence` | Constatações do Persistence Hunter, configuração de inicialização (BCD), inicializações automáticas do Registro, serviços, TaskCache, arquivos de tarefas agendadas (`Windows\System32\Tasks` e `Windows\Tasks\*.job`), Repositório WMI |
 | `ProcessExecution` | Compatibilidade de aplicativos, BAM e DAM, Capability Access Manager (usos da câmera, do microfone e da localização), logs de uso do CLR do .NET, FeatureUsage e itens fixados, MuiCache, Prefetch, linha do tempo do Prefetch, atividade de aplicativos/CPU do SRUM, UserAssist, Linha do tempo do Windows (`ActivitiesCache.db`) |
 | `Registry` | Chaves e valores gerais dos hives, incluindo registros recuperados |
 | `SecurityProducts` | Histórico de detecções do Defender; metadados da quarentena do Defender e conteúdo extraído opcional; configurações de segurança (Defender, UAC, proteção de credenciais, RDP, firewall, registro em log) |
@@ -512,7 +515,7 @@ Os nomes de arquivo CSV padrão são `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
 `ShellHistory.csv`,
-`ScheduledTasks.csv`,
+`ScheduledTasks.csv`, `WMIRepository.csv`,
 `Registry-LsaSecrets.csv`,
 `DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
@@ -568,7 +571,7 @@ O `manifest.json` registra o `Hostname` original descoberto, a identidade `Comp`
 a procedência do nome do host, os caminhos das evidências, a `Category` do artefato, as linhas de comando, a duração, o código
 de saída, o caminho do resultado, o caminho do log, a linha do tempo JSONL solicitada e qualquer erro de exportação, se a extração do Defender foi solicitada,
 e se cada tarefa
-foi concluída com sucesso, ignorada ou falhou. Uma tarefa que leu bancos de dados ESE sujos os lista em
+foi concluída com sucesso, concluída parcialmente, ignorada ou falhou. Uma tarefa que leu bancos de dados ESE sujos os lista em
 `EseLogReplay`, com os logs de transação reproduzidos ou o motivo pelo qual não foram reproduzidos.
 
 O auto-parse não grava nenhum caminho absoluto, de modo que os resultados podem ser compartilhados sem mostrar onde estão as evidências,
@@ -610,6 +613,8 @@ Os arquivos são categorizados individualmente; `OutputFiles` também aparece no
 
 Filtre `Status` por `skipped` ou `failed` para encontrar as tarefas que exigem análise; o `Error` de uma tarefa ignorada
 pode estar vazio, com a explicação em seu arquivo `Log`.
+
+Verifique também as tarefas WMI marcadas como `partial`. Se a decodificação deixar lacunas ou exigir uma geração anterior, o `auto-parse` mantém as linhas legíveis, inclui essas linhas na exportação JSONL combinada quando solicitada e termina com o código 1. Uma recuperação completa a partir de outra cópia da mesma geração gera apenas um aviso.
 
 O resumo do terminal inclui o número total e o tamanho dos arquivos regulares existentes no momento sob o
 diretório de saída, incluindo os dois manifestos, os logs dos analisadores e os arquivos extraídos. Links simbólicos

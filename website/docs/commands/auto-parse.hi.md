@@ -161,7 +161,7 @@ terminal के default text color का उपयोग करती है।
 
 ## यह कौन-से parsers चलाता है { #parsers-it-runs }
 
-[**71 समूहों में 294 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**72 समूहों में 295 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 एक parser का विफल होना अन्य को नहीं रोकता। `auto-parse` हर खोजे गए
 computer के लिए ये jobs चलाता है। Jobs manual parsing जैसे ही source-grouped commands का उपयोग करते हैं, जैसे
@@ -231,6 +231,7 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
   (कोई password नहीं लिया जाता और कोई secret reveal नहीं किया जाता)
 - [प्रोग्राम संगतता सहायक लॉग](../artifacts/pca.md)
 - [.NET CLR उपयोग लॉग](../artifacts/clr-usage-logs.md)
+- [WMI रिपॉज़िटरी](../artifacts/wmi-repository.md)
 - [PowerShell इतिहास](../artifacts/powershell-history.md), [PowerShell ट्रांसक्रिप्ट](../artifacts/powershell-transcripts.md), [Unix शेल और REPL इतिहास](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Windows फ़ायरवॉल लॉग](../artifacts/firewall.md)
@@ -403,7 +404,9 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── Registry-TaskCache.csv
 │   │   ├── Registry-TaskCache-logs.txt
 │   │   ├── ScheduledTasks.csv
-│   │   └── ScheduledTasks-logs.txt
+│   │   ├── ScheduledTasks-logs.txt
+│   │   ├── WMIRepository.csv
+│   │   └── WMIRepository-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -480,7 +483,7 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | BITS jobs (queued downloads और uploads); CryptoAPI का URL cache (`certutil -urlcache` downloads, CRLs और OCSP responses); Windows Firewall logs (allowed connections और dropped packets); IIS requests और, `--sigma` के साथ, उनके Sigma alerts; network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications; Apache, Nginx और Tomcat के access logs, उनके Sigma alerts के साथ |
 | `LateralMovement` | उपयोगकर्ताओं के outbound Remote Desktop, PuTTY और WinSCP connections, mapped drives और shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect logs; RDP bitmap caches (remote screens के tiles); User Access Logging (किसी server के roles के clients); किसी domain controller के `ntds.dit` और SYSVOL से समूह नीति; `ntds.dit` से Active Directory accounts, computers और groups |
-| `Persistence` | Persistence Hunter के findings, boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` और `Windows\Tasks\*.job`) |
+| `Persistence` | Persistence Hunter के findings, boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` और `Windows\Tasks\*.job`), WMI रिपॉज़िटरी |
 | `ProcessExecution` | Application compatibility, BAM और DAM, Capability Access Manager (camera, microphone और location के उपयोग), .NET CLR usage logs, FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist, Windows टाइमलाइन (`ActivitiesCache.db`) |
 | `Registry` | सामान्य hive keys और values, recover किए गए records सहित |
 | `SecurityProducts` | Defender detection history; Defender quarantine metadata और वैकल्पिक रूप से extract किया गया content; security settings (Defender, UAC, credential protection, RDP, firewall, logging) |
@@ -511,7 +514,7 @@ Default CSV filenames `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
 `ShellHistory.csv`,
-`ScheduledTasks.csv`,
+`ScheduledTasks.csv`, `WMIRepository.csv`,
 `Registry-LsaSecrets.csv`,
 `DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
@@ -567,7 +570,7 @@ record का `Artifact` identifier `mft` है। Multi-table outputs की t
 पहचान, hostname का स्रोत, evidence paths, आर्टिफ़ैक्ट `Category`, command lines, अवधि, exit
 code, result path, log path, अनुरोधित JSONL timeline और कोई भी export error, क्या Defender extraction का अनुरोध किया गया था,
 और क्या प्रत्येक task
-सफल हुआ, skip हुआ या विफल हुआ, यह दर्ज करता है। जिस task ने dirty ESE databases पढ़े, वह उन्हें
+सफल हुआ, आंशिक परिणाम मिले, skip हुआ या विफल हुआ, यह दर्ज करता है। जिस task ने dirty ESE databases पढ़े, वह उन्हें
 `EseLogReplay` में सूचीबद्ध करता है, साथ में replay किए गए transaction logs या उन्हें replay न करने का कारण।
 
 Auto-parse कोई absolute path नहीं लिखता, इसलिए परिणामों को यह दिखाए बिना साझा किया जा सकता है कि विश्लेषण system पर साक्ष्य,
@@ -609,6 +612,8 @@ Files को अलग-अलग वर्गीकृत किया जात
 
 समीक्षा की आवश्यकता वाले tasks खोजने के लिए `Status` को `skipped` या `failed` पर filter करें; skip हुए task का `Error`
 खाली हो सकता है, और उसकी व्याख्या उसकी `Log` file में होती है।
+
+`partial` वाले WMI टास्क भी जाँचें। कुछ डेटा डिकोड न होने या पुरानी पीढ़ी की ज़रूरत पड़ने पर `auto-parse` पढ़ी जा सकने वाली पंक्तियाँ रखता है, अनुरोध करने पर उन्हें संयुक्त JSONL निर्यात में भी शामिल करता है और कोड 1 के साथ बंद होता है। उसी पीढ़ी की दूसरी प्रति से सभी रिकॉर्ड मिल जाने पर केवल चेतावनी मिलती है।
 
 Terminal summary में output directory के नीचे वर्तमान में मौजूद regular files की कुल संख्या और आकार शामिल होता है,
 जिसमें दोनों manifests, parser logs और extract की गई files शामिल हैं। Symbolic links को

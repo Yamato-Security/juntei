@@ -55,7 +55,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | Eingabe | Erkennung |
 |---|---|
-| `-d DIR` | `manifest.json` liefert erfolgreiche primäre Aufgaben, Artefakt-IDs, Rechner und genaue Ausgabedateien. Sekundäre `auto-parse -j`-Aufgaben werden gegen Doppelimporte ausgeschlossen. |
+| `-d DIR` | `manifest.json` liefert erfolgreiche primäre Aufgaben, Artefakt-IDs, Rechner und genaue Ausgabedateien. Sekundäre `auto-parse -j`-Aufgaben werden gegen Doppelimporte ausgeschlossen. Die Zeilen primärer WMI-Aufgaben mit Status `partial` zählen ebenfalls zu den Datensätzen ohne Zeitangabe. |
 | `-f FILE` | Natives JSON/JSONL nutzt eingebettete Felder `Artifact` und `Comp`. Unmarkierte Exporte benötigen `--input-artifact`; einzelne CSV-Dateien benötigen es immer. |
 | `--computer NAME` | Ersatz bei fehlendem Rechnernamen im Datensatz; unbekannte Rechner heißen ausdrücklich `Unknown`. |
 | `--hayabusa FILE` | JSONL mit Hayabusa-Zeiten, Regelmetadaten, Rechner und gegebenenfalls `EvtxFile`. |
@@ -155,6 +155,7 @@ Ein Zeitstempel beschreibt ein gespeichertes Objekt und beweist allein weder Aus
 | RecentDocs, MRU, Öffnen/Speichern-MRU, ShellBags, Office | Gespeicherte Nutzungs-/Vertrauens-/Shell-Item-Zeiten und Schlüsselkontext. Die Schlüsselzeit einer Liste ist nicht die letzte Nutzung jedes einzelnen Elements. |
 | SAM und LSA-Geheimnisse | Kontoanmeldung, Kennwort-/Ablauf-/Geheimnisänderungsmetadaten und Schlüsselzeiten ersetzen keine Authentifizierungsereignisprotokolle. |
 | [DPAPI](../artifacts/dpapi.md#timeline-behavior) | Letzter Schreibzugriff einer Anmeldeinformation der Anmeldeinformationsverwaltung (erst nach dem Öffnen, da ihre Zeit verschlüsselt ist), letzter Schreibzugriff einer Tresor-Anmeldeinformation und Ablaufdatum des bevorzugten Masterschlüssels, mit dem Ziel oder der Datei als Pfad. Kein Ereignis enthält ein Geheimnis, auch nicht aus einer mit `--reveal` erzeugten Ausgabe. Masterschlüssel und CREDHIST-Einträge enthalten keine eigenen Zeiten. |
+| [WMI-Repository](../artifacts/wmi-repository.md#timeline-behavior) | Nicht in der Zeitleiste. Die Kopfzeiten des Repositorys geben an, wann der WMI-Dienst das Repository öffnete, nicht wann ein Objekt erstellt oder geändert wurde. Die Zeilen zählen als Datensätze ohne Zeit. |
 | Dienste, TaskCache, Registrierungspersistenz, BCD | Schlüssel-/Konfigurationsmetadaten und ausdrücklich gespeicherte Aufgabenzeiten. Dienstschlüssel-Schreibvorgänge beweisen keine Dienstausführung. |
 | Netzwerke und USB | Netzwerkprofile/-Leases, Geräteinstallation/-ankunft/-entfernung und Schlüsselkontext. Native USB-Benutzer-MountPoints2-Zeiten behalten ihre Benutzer-Hive-Quelle. |
 | Systeminformationen, installierte Programme, AppCompat, Anwendungsverlauf | Explizite Installations-, Herunterfahr-, Inventar-/Aktivitäts- und Schlüsselmetadaten. Native Systeminformations-Arrays behalten verschachtelte Profil-/Versionszeiten. |

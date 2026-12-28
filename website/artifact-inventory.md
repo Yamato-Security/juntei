@@ -30,6 +30,7 @@
 | [`parse-file shell-history`](../artifacts/shell-history.md) | 6 | `.bash_history`, `.sh_history`, `.zsh_history / .zhistory`, `fish_history`, `.python_history`, `.node_repl_history` |
 | [`parse-file thumbcache`](../artifacts/thumbcache.md) | 2 | `thumbcache_*.db`, `thumbcache_idx.db` |
 | [`parse-file web-access-logs`](../artifacts/web-access-logs.md) | 3 | `Apache httpd access log`, `Nginx access log`, `Tomcat AccessLogValve log` |
+| [`parse-file wmi-repository`](../artifacts/wmi-repository.md) | 1 | `OBJECTS.DATA + INDEX.BTR + MAPPING*.MAP` |
 | [`parse-ntfs boot`](../artifacts/boot.md) | 1 | `$Boot` |
 | [`parse-ntfs i30`](../artifacts/i30.md) | 1 | `$I30` |
 | [`parse-ntfs logfile`](../artifacts/logfile.md) | 1 | `$LogFile` |
