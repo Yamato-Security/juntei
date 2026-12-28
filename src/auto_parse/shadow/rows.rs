@@ -120,6 +120,8 @@ impl Parsed {
         let path_prefix = match (self.artifact, field) {
             (_, "SourceFile" | "SourcePath")
             | ("amcache" | "gpo-analysis", "Source")
+            | ("usb" | "system-info", "SoftwarePath")
+            | ("system-info", "SamPath" | "SecurityPath")
             | ("logfile", "MFT-Source")
             | ("recycle-bin", "RecycledFile")
             | ("cryptnet-url-cache", "ContentFile")
@@ -139,6 +141,34 @@ impl Parsed {
                     normalize_path(file, output_folder());
                 }
                 return Ok(serde_json::to_vec(&content)?);
+            }
+            // The users who mounted a device or volume, each with their hive.
+            ("usb", "User") if value.is_array() => {
+                let mut users = value.clone();
+                for user in users.as_array_mut().into_iter().flatten() {
+                    if let Some(hive) = user.get_mut("SourcePath") {
+                        normalize_path(hive, prefix);
+                    }
+                }
+                return Ok(serde_json::to_vec(&users)?);
+            }
+            // A user's key also names its hive: `NTUSER.DAT (./C/Users/…/NTUSER.DAT) Software\…`.
+            // CSV joins the keys into one cell. Only the hashed copy changes.
+            ("usb", "SourceKeys") => {
+                let hive = if prefix.is_empty() {
+                    "(./".to_owned()
+                } else {
+                    format!("(./{prefix}/")
+                };
+                let strip = |key: &Value| match key {
+                    Value::String(text) => Value::from(text.replace('\\', "/").replace(&hive, "(")),
+                    other => other.clone(),
+                };
+                let keys = match value {
+                    Value::Array(keys) => keys.iter().map(strip).collect(),
+                    other => strip(other),
+                };
+                return Ok(serde_json::to_vec(&keys)?);
             }
             _ => return Ok(serde_json::to_vec(value)?),
         };

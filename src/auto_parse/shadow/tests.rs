@@ -196,6 +196,8 @@ fn normalize_secondary_evidence_and_extraction_paths_but_not_observed_values() {
         "recycle-bin",
         "defender-quarantine",
         "rdp-cache",
+        "usb",
+        "system-info",
         "scheduled-tasks",
     ] {
         let mut files = Vec::new();
@@ -219,6 +221,23 @@ fn normalize_secondary_evidence_and_extraction_paths_but_not_observed_values() {
                     "Content":{"File":source, "ExtractedFile":out, "SHA256":"same"}
                 }),
                 "rdp-cache" => json!({"TileImage":out,"Collage":out}),
+                // Rows from SYSTEM or NTUSER.DAT also name the other hives they read.
+                "usb" => json!({
+                    "SourcePath":source, "SoftwarePath":format!("./{prefix}/SOFTWARE"),
+                    "User":[{"User":"bob","SourcePath":format!("./{prefix}/Users/bob/NTUSER.DAT")}],
+                    "SourceKeys":[
+                        r"SYSTEM ControlSet001\Enum\USBSTOR\Disk",
+                        format!(r"NTUSER.DAT (./{prefix}/Users/bob/NTUSER.DAT) Software\MountPoints2"),
+                        format!(
+                            r"NTUSER.DAT (.\{}\Users\bob\NTUSER.DAT) Software\MountPoints2",
+                            prefix.replace('/', r"\")
+                        ),
+                    ],
+                }),
+                "system-info" => json!({
+                    "SourcePath":source, "SoftwarePath":format!("./{prefix}/SOFTWARE"),
+                    "SamPath":format!("./{prefix}/SAM"), "SecurityPath":format!("./{prefix}/SECURITY"),
+                }),
                 _ => json!({"Source":source}), // A task author's text is not a parser path.
             };
             fs::write(&path, data.to_string()).unwrap();
@@ -238,6 +257,14 @@ fn normalize_secondary_evidence_and_extraction_paths_but_not_observed_values() {
             artifact != "scheduled-tasks",
             "{artifact}"
         );
+        if artifact == "usb" {
+            // Only the comparison ignores the folder. The table keeps its own paths.
+            assert_eq!(
+                linked["User"][0]["SourcePath"],
+                format!("./export/{COPY}/Users/bob/NTUSER.DAT")
+            );
+            assert!(linked["SourceKeys"][1].as_str().unwrap().contains(COPY));
+        }
         if artifact == "defender-quarantine" {
             assert_eq!(linked["Content"]["File"], format!("./export/{COPY}/input"));
             assert_eq!(
