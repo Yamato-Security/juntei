@@ -115,6 +115,10 @@ CSV에서 `Details`는 따옴표로 묶인 JSON 셀이고, JSONL에서는 개체
 셀 안의 물리적 줄이 아니라 머리글 다음의 CSV 레코드를 셉니다. JSONL에서는 줄 번호이고, JSON에서는 최상위 문서
 번호와 중첩 위치입니다.
 
+`-j` 통합 출력과 `super-timeline -d`는 한 수집 내 같은 볼륨과 경로의 동일한 레코드를 묶습니다. 현재 레코드를 우선하고 없으면 가장 최근 과거 복사본을
+남깁니다. `AlsoInShadowCopies`는 다른 원본 ID를, 개별 표의 `DuplicateOf`는 남긴 원본을 가리킵니다. 개별 표에 `-f`를 사용하면 모든 행을 볼 수
+있습니다. `--include-collection-times`는 동일한 바로 가기와 점프 목록도 파일 자체의 시각을 원본별로 보존합니다.
+
 ### `Details`에서 생략되는 값 { #values-left-out-of-details }
 
 타임라인을 작게 유지하기 위해 `Details`는 기본값 그대로이거나 다른 열과 중복되는 값을 생략합니다. 키가 없으면

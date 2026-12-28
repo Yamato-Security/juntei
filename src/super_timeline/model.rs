@@ -186,6 +186,49 @@ pub struct Event {
     #[serde(rename = "RecordID")]
     pub record_id: String,
     pub details: Map<String, Value>,
+    #[serde(flatten)]
+    pub shadow: Option<Box<Shadow>>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "PascalCase")]
+pub struct Shadow {
+    pub source_volume: String,
+    #[serde(rename = "KumadeSourceID")]
+    pub source_id: String,
+    pub source_kind: String,
+    #[serde(rename = "ShadowCopyID")]
+    pub copy_id: Option<String>,
+    #[serde(rename = "ShadowCopyCreatedUTC")]
+    pub created: Option<String>,
+    pub also_in_shadow_copies: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duplicate_of: Option<String>,
+}
+
+impl Shadow {
+    pub fn read(row: &Value) -> Option<Box<Self>> {
+        let source_id = row.get("KumadeSourceID")?.as_str()?.to_string();
+        let optional = |key: &str| {
+            row[key]
+                .as_str()
+                .filter(|s| !s.is_empty())
+                .map(String::from)
+        };
+        let copies = &row["AlsoInShadowCopies"];
+        Some(Box::new(Self {
+            source_id,
+            source_volume: optional("SourceVolume")?,
+            source_kind: optional("SourceKind")?,
+            copy_id: optional("ShadowCopyID"),
+            created: optional("ShadowCopyCreatedUTC"),
+            duplicate_of: optional("DuplicateOf"),
+            also_in_shadow_copies: match copies.as_str() {
+                Some(s) => serde_json::from_str(s).unwrap_or_default(),
+                None => serde_json::from_value(copies.clone()).unwrap_or_default(),
+            },
+        }))
+    }
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -262,6 +305,7 @@ pub struct Counts {
     /// given.
     pub web_requests_omitted: u64,
     pub duplicate_events: u64,
+    pub shadow_copy_duplicates: u64,
     /// 8.3 short-name FN events that repeated their long name's times.
     pub short_name_duplicates: u64,
     /// Events written in another event's row by `--merge-times`.
@@ -281,6 +325,7 @@ impl Counts {
         self.iis_requests_omitted += other.iis_requests_omitted;
         self.web_requests_omitted += other.web_requests_omitted;
         self.duplicate_events += other.duplicate_events;
+        self.shadow_copy_duplicates += other.shadow_copy_duplicates;
         self.short_name_duplicates += other.short_name_duplicates;
         self.merged_events += other.merged_events;
     }

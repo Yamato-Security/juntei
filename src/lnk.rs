@@ -37,7 +37,7 @@ use std::time::SystemTime;
 /// Parse errors printed; the rest are only counted.
 const MAX_PRINTED_ERRORS: usize = 20;
 /// Larger files are not shortcuts (a link's sections are limited to 64 KiB each).
-const MAX_LNK_SIZE: u64 = 16 * 1024 * 1024;
+pub(crate) const MAX_LNK_SIZE: u64 = 16 * 1024 * 1024;
 /// Attribute names (`FILE_ATTRIBUTE_*`), by bit.
 const ATTRIBUTES: [(u32, &str); 17] = [
     (0x1, "READONLY"),

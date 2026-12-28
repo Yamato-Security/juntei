@@ -44,7 +44,7 @@ const MAX_PRINTED_ERRORS: usize = 20;
 /// Applications listed in the summary.
 const MAX_PRINTED_APPS: usize = 5;
 /// Larger files are not jump lists (Windows keeps a few hundred entries per application).
-const MAX_JUMP_LIST_SIZE: u64 = 256 * 1024 * 1024;
+pub(crate) const MAX_JUMP_LIST_SIZE: u64 = 256 * 1024 * 1024;
 const AUTOMATIC_SUFFIX: &str = ".automaticdestinations-ms";
 const CUSTOM_SUFFIX: &str = ".customdestinations-ms";
 /// The note on a link stream no `DestList` entry names.

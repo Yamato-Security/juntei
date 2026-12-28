@@ -639,6 +639,24 @@ tout en préservant les fichiers de catégorie sans rapport. Une collecte normal
 `FileSystem/MFT.csv` et `FileSystem/UsnJournal.csv`. Les volumes collectés supplémentaires utilisent des fichiers voisins
 numérotés tels que `FileSystem/MFT-2.csv` et `FileSystem/MFT-2-logs.txt`.
 
+## Clichés instantanés de Kumade { #kumade-shadow-copies }
+
+Passez l’export complet de Kumade à `-d`. Conservez `Plan.json` ou `Manifest.jsonl` avec les
+dossiers des volumes. Aucun cliché n’est créé ni monté. L’ancienne arborescence `C/VSS1_…` nécessite
+de l’espace temporaire dans le répertoire de sortie pour isoler une copie des fichiers actuels.
+
+Chaque source a son inventaire. `SourceVolume` et `KumadeSourceID` désignent le volume et le dossier
+source. `SourceKind` distingue la collecte directe (`Live`), le cliché pris pendant la collecte
+(`CollectorSnapshot`) et les clichés antérieurs (`Historical`). `ShadowCopyID` et
+`ShadowCopyCreatedUTC` indiquent l’identifiant et la date de création du cliché lorsqu’ils sont
+connus.
+
+Dans le dossier historique, ouvrez `SystemInformation/ShadowCopyFindings.csv` pour trouver les
+événements EVTX et clés de registre présents uniquement dans l’ancien cliché, ainsi que les valeurs
+absentes ou modifiées. `ComparisonUnavailable` signale une comparaison impossible. La conservation,
+la rotation et le périmètre de collecte expliquent aussi des écarts. L’heure de l’événement ou de la
+dernière écriture de la clé ne date pas une disparition.
+
 ## Ingestion JSON et SIEM { #json-and-siem-ingestion }
 
 Chaque enregistrement JSON ou JSONL reçoit deux champs de premier niveau :

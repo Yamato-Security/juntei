@@ -218,6 +218,7 @@ mod tests {
             identity: identity.into(),
             origin: origin.into(),
             event: Event {
+                shadow: None,
                 timestamp: second.to_string(),
                 computer: "host".into(),
                 artifact: "test".into(),

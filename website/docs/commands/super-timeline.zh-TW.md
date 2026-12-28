@@ -92,6 +92,8 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 `Details` 刻意只包含經過挑選的脈絡，而不是完整的二進位資料或原生記錄的每個欄位。過長的字串、陣列與物件會受到大小限制，並標記為 `ProjectionOmitted`。若要檢視完整的原生記錄，請查閱 `Details.ParsedFile`、`InputRecord`，以及（若有的話）`Location`。對 CSV 而言，記錄編號計算的是標題列之後的 CSV 記錄，而不是加上引號的儲存格內的實體行。對 JSONL 而言，它是行號；對 JSON 而言，它是頂層文件的編號再加上巢狀位置。
 
+`-j` 彙整輸出與 `super-timeline -d` 會合併同一次收集中相同磁碟區及路徑的相同記錄。優先保留現有記錄，其次為最新歷史副本。`AlsoInShadowCopies` 列出其他來源識別碼，個別表中的 `DuplicateOf` 指向保留的來源。以 `-f` 讀取單一表格可查看所有列。`--include-collection-times` 會分別保留內容相同的捷徑與跳躍清單檔案本身的時間。
+
 ### `Details` 中省略的值 { #values-left-out-of-details }
 
 為了讓時間軸保持精簡，`Details` 會省略維持預設值或與其他欄位重複的值。缺少某個鍵時，其意義如下：

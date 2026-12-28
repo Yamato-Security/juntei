@@ -92,6 +92,13 @@ Dalam CSV, `Details` adalah sel JSON berpetik; dalam JSONL berupa objek. Profil 
 
 `Details` menyimpan konteks terpilih, bukan seluruh data biner atau bidang asli. Struktur panjang dibatasi dan ditandai `ProjectionOmitted`. Cari `Details.ParsedFile`, `InputRecord` dan, jika ada, `Location` untuk rekaman lengkap. Nomor CSV menghitung rekaman CSV setelah header, bukan baris fisik di sel. Untuk JSONL berupa nomor baris; JSON berupa nomor dokumen dan lokasi bertingkat.
 
+Keluaran gabungan `-j` dan `super-timeline -d` mengelompokkan rekaman identik dari jalur dan volume
+yang sama dalam satu akuisisi. Rekaman terkini diutamakan, lalu salinan terdahulu terbaru.
+`AlsoInShadowCopies` mencantumkan ID sumber lain dan `DuplicateOf` pada tabel individual menunjuk
+sumber yang dipertahankan. Gunakan `-f` pada satu tabel untuk melihat semua baris.
+`--include-collection-times` mempertahankan waktu setiap berkas pintasan dan Jump List yang isinya
+sama.
+
 ### Nilai yang dihilangkan dari `Details` { #values-left-out-of-details }
 
 Agar linimasa tetap kecil, `Details` menghilangkan nilai yang sama dengan default-nya atau mengulang kolom lain. Kunci yang tidak ada berarti:

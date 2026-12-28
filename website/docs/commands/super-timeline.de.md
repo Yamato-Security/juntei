@@ -92,6 +92,13 @@ In CSV ist `Details` eine JSON-Zelle in Anführungszeichen, in JSONL ein Objekt.
 
 `Details` enthält ausgewählten Kontext statt vollständiger Binärdaten oder sämtlicher nativer Felder. Lange Zeichenfolgen, Arrays und Objekte werden begrenzt und mit `ProjectionOmitted` markiert. `Details.ParsedFile`, `InputRecord` und, falls vorhanden, `Location` führen zum vollständigen nativen Datensatz. Bei CSV zählt die Datensatznummer die CSV-Datensätze nach der Kopfzeile, nicht die physischen Zeilen innerhalb von Zellen in Anführungszeichen. Bei JSONL ist sie die Zeilennummer, bei JSON die Nummer des Dokuments auf oberster Ebene plus eine verschachtelte Position.
 
+Die gemeinsame Ausgabe von `-j` und `super-timeline -d` fasst identische Datensätze unter demselben
+Pfad auf demselben Volume einer Erfassung zusammen. Der aktuelle Datensatz hat Vorrang, danach die
+jüngste historische Kopie. `AlsoInShadowCopies` nennt die übrigen Quellen. `DuplicateOf` verweist in
+den Einzeltabellen auf die beibehaltene Quelle. Mit `-f` bleiben alle Zeilen einer Tabelle sichtbar.
+`--include-collection-times` erhält die jeweiligen Dateizeiten inhaltsgleicher Verknüpfungen und
+Sprunglisten.
+
 ### In `Details` weggelassene Werte { #values-left-out-of-details }
 
 Damit die Timeline klein bleibt, lässt `Details` einen Wert weg, der seinem Standardwert entspricht oder eine andere Spalte wiederholt. Ein fehlender Schlüssel bedeutet:

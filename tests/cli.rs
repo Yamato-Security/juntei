@@ -20,6 +20,9 @@ use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "auto_parse/shadow.rs"]
+mod shadow;
+
 const WIN10: &str = "test_files/amcache/amcache_win10.hve";
 const LEGACY: &str = "test_files/amcache/amcache_2012r2_old.hve";
 

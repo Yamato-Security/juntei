@@ -647,6 +647,23 @@ koleksiyon, `$MFT` ve USN Journal kayıtlarını doğrudan
 `FileSystem/MFT.csv` ve `FileSystem/UsnJournal.csv` dosyalarına yazar. Toplanan ek birimler,
 `FileSystem/MFT-2.csv` ve `FileSystem/MFT-2-logs.txt` gibi numaralandırılmış kardeş dosyalar kullanır.
 
+## Kumade gölge kopyaları { #kumade-shadow-copies }
+
+Kumade dışa aktarımının tamamını `-d` ile belirtin. `Plan.json` veya `Manifest.jsonl` dosyasını
+birim klasörleriyle birlikte tutun. Anlık görüntü oluşturmak veya bağlamak gerekmez. Eski `C/VSS1_…`
+düzeninde güncel dosyaları ayırmak için çıktı dizininde geçici kopya alanı gerekir.
+
+Her kaynağın envanteri ayrıdır. `SourceVolume` ve `KumadeSourceID` birimi ve kaynak klasörünü
+belirtir. `SourceKind` doğrudan toplamayı (`Live`), toplama sırasında oluşturulan anlık görüntüyü
+(`CollectorSnapshot`) ve önceki görüntüleri (`Historical`) ayırt eder. Biliniyorsa kimlik ve
+oluşturulma zamanı `ShadowCopyID` ve `ShadowCopyCreatedUTC` alanlarında yer alır.
+
+Yalnızca eski kopyada bulunan EVTX kayıtları ile kayıt defteri anahtarlarını, eksik veya değişmiş
+değerleri görmek için geçmiş kaynak klasöründeki `SystemInformation/ShadowCopyFindings.csv`
+dosyasını açın. `ComparisonUnavailable` karşılaştırılamayan öğeleri gösterir. Saklama süresi, günlük
+dönüşümü ve toplama kapsamı da fark yaratabilir. Olay veya son anahtar yazma zamanı, verinin ne
+zaman kaybolduğunu kanıtlamaz.
+
 ## JSON ve SIEM içe aktarımı { #json-and-siem-ingestion }
 
 Her JSON veya JSONL kaydı iki üst düzey alan alır:

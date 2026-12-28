@@ -637,6 +637,23 @@ dengan tetap mempertahankan berkas kategori yang tidak terkait. Koleksi volume t
 `FileSystem/MFT.csv` dan `FileSystem/UsnJournal.csv`. Volume tambahan yang dikumpulkan menggunakan berkas
 saudara bernomor seperti `FileSystem/MFT-2.csv` dan `FileSystem/MFT-2-logs.txt`.
 
+## Salinan bayangan Kumade { #kumade-shadow-copies }
+
+Berikan seluruh hasil ekspor Kumade ke `-d`. Simpan `Plan.json` atau `Manifest.jsonl` bersama folder
+volume. Juntei membacanya tanpa membuat atau memasang snapshot. Tata letak lama `C/VSS1_…`
+membutuhkan ruang sementara di direktori keluaran untuk memisahkan salinan berkas terkini.
+
+Setiap sumber memiliki inventaris sendiri. `SourceVolume` dan `KumadeSourceID` menunjukkan volume
+dan folder sumber. `SourceKind` membedakan akuisisi langsung (`Live`), snapshot yang dibuat saat
+akuisisi (`CollectorSnapshot`), dan snapshot terdahulu (`Historical`). `ShadowCopyID` dan
+`ShadowCopyCreatedUTC` menunjukkan ID dan waktu pembuatan jika diketahui.
+
+Buka `SystemInformation/ShadowCopyFindings.csv` di folder sumber terdahulu untuk melihat rekaman
+EVTX dan kunci registri yang hanya ada di salinan lama, serta nilai yang hilang atau berubah.
+`ComparisonUnavailable` menandai bagian yang tidak dapat dibandingkan. Retensi, rotasi log, dan
+cakupan akuisisi juga bisa menyebabkan perbedaan. Waktu peristiwa atau penulisan terakhir kunci
+tidak memastikan kapan data hilang.
+
 ## Ingesti JSON dan SIEM { #json-and-siem-ingestion }
 
 Setiap record JSON atau JSONL menerima dua field tingkat teratas:

@@ -663,6 +663,22 @@ while preserving unrelated category files. A normal single-volume collection wri
 `FileSystem/MFT.csv` and `FileSystem/UsnJournal.csv`. Additional collected volumes use numbered
 sibling files such as `FileSystem/MFT-2.csv` and `FileSystem/MFT-2-logs.txt`.
 
+## Kumade shadow copies { #kumade-shadow-copies }
+
+Pass the whole Kumade export to `-d`. Keep `Plan.json` or `Manifest.jsonl` with the volume folders.
+Juntei reads exported files without creating or mounting snapshots. The older `C/VSS1_…` layout
+needs temporary space under the output directory for an isolated copy of the current files.
+
+Each source has a separate inventory. `SourceVolume` and `KumadeSourceID` identify the volume and
+export folder. `SourceKind` distinguishes direct collection (`Live`), a new snapshot taken during
+collection (`CollectorSnapshot`) and an earlier snapshot (`Historical`). `ShadowCopyID` and
+`ShadowCopyCreatedUTC` identify the snapshot when known.
+
+Open `SystemInformation/ShadowCopyFindings.csv` in a historical source’s folder to find older EVTX
+records, registry keys and missing or changed values. `ComparisonUnavailable` marks a gap in the
+comparison. Retention, rotation and acquisition scope can also explain a difference. A key’s last
+write or an event time cannot establish when something disappeared.
+
 ## JSON and SIEM ingestion
 
 Every JSON or JSONL record receives two top-level fields:

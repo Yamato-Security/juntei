@@ -636,6 +636,22 @@ preservando os arquivos de categoria não relacionados. Uma coleta normal de um 
 `FileSystem/MFT.csv` e `FileSystem/UsnJournal.csv`. Volumes coletados adicionais usam arquivos irmãos
 numerados, como `FileSystem/MFT-2.csv` e `FileSystem/MFT-2-logs.txt`.
 
+## Cópias de sombra do Kumade { #kumade-shadow-copies }
+
+Passe a exportação completa do Kumade para `-d`. Mantenha `Plan.json` ou `Manifest.jsonl` junto às
+pastas dos volumes. Não é preciso criar nem montar instantâneos. O formato antigo `C/VSS1_…` requer
+espaço temporário no diretório de saída para isolar uma cópia dos arquivos atuais.
+
+Cada origem tem seu inventário. `SourceVolume` e `KumadeSourceID` identificam o volume e a pasta de
+origem. `SourceKind` distingue a coleta direta (`Live`), a cópia criada durante a coleta
+(`CollectorSnapshot`) e as cópias anteriores (`Historical`). `ShadowCopyID` e `ShadowCopyCreatedUTC`
+indicam o ID e o horário de criação quando conhecidos.
+
+Abra `SystemInformation/ShadowCopyFindings.csv` na pasta histórica para localizar eventos EVTX e
+chaves do Registro presentes apenas na cópia anterior, além de valores ausentes ou alterados.
+`ComparisonUnavailable` sinaliza uma lacuna. Retenção, rotação e escopo da coleta também explicam
+diferenças. A hora do evento ou da última gravação da chave não indica quando um dado desapareceu.
+
 ## Ingestão de JSON e em SIEM { #json-and-siem-ingestion }
 
 Todo registro JSON ou JSONL recebe dois campos de nível superior:

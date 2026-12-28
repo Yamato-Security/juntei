@@ -82,6 +82,7 @@ pub(super) fn clear_previous(root: &Path, tasks: &[Task]) -> io::Result<()> {
             let Some(host) = hosts.iter().find(|h| {
                 crate::output_schema::field(h, "Computer")
                     == crate::output_schema::field(task, "Computer")
+                    && super::shadow::same_source(h, task)
             }) else {
                 continue;
             };
@@ -328,6 +329,7 @@ mod tests {
         let output = root.join("SystemInformation/SRUM");
         fs::create_dir(&output).unwrap();
         let task = Task {
+            shadow: None,
             computer: "HOST1".into(),
             artifact: "srum",
             output_type: format,

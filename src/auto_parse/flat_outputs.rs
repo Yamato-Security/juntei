@@ -192,8 +192,10 @@ pub(super) fn clear_previous(root: &Path, tasks: &[Task]) -> io::Result<()> {
         let Some(folder) = hosts
             .iter()
             .find(|h| {
-                crate::output_schema::field(h, "Computer").and_then(Value::as_str)
-                    == Some(task.computer.as_str())
+                h.get("KumadeSourceID").and_then(Value::as_str)
+                    == task.shadow.as_ref().map(|s| s.id.as_str())
+                    && crate::output_schema::field(h, "Computer").and_then(Value::as_str)
+                        == Some(task.computer.as_str())
             })
             .and_then(|h| h.get("OutputDirectory"))
             .and_then(Value::as_str)
@@ -219,8 +221,10 @@ pub(super) fn clear_previous(root: &Path, tasks: &[Task]) -> io::Result<()> {
             stem.strip_prefix("Registry-").unwrap_or(stem)
         };
         for previous in previous.iter().filter(|p| {
-            crate::output_schema::field(p, "Computer").and_then(Value::as_str)
-                == Some(task.computer.as_str())
+            p.get("KumadeSourceID").and_then(Value::as_str)
+                == task.shadow.as_ref().map(|s| s.id.as_str())
+                && crate::output_schema::field(p, "Computer").and_then(Value::as_str)
+                    == Some(task.computer.as_str())
                 && p.get("Artifact").and_then(Value::as_str) == Some(task.artifact)
         }) {
             if previous.get("Purpose").and_then(Value::as_str) != Some("json_timeline") {
@@ -346,6 +350,7 @@ mod tests {
         let output = category.join(artifact_filename(artifact));
         fs::create_dir(&output).unwrap();
         let task = Task {
+            shadow: None,
             computer: "HOST1".into(),
             artifact,
             output_type: AutoOutputType::Csv,

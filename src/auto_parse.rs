@@ -35,6 +35,7 @@ use std::time::Instant;
 
 mod disk_images;
 mod flat_outputs;
+pub(crate) mod shadow;
 mod srum_outputs;
 mod timeline;
 mod timestamps;
@@ -350,6 +351,7 @@ fn rdp_cache_image_directory(output: &Path, computer_folder: &str) -> PathBuf {
 
 #[derive(Clone)]
 struct Host {
+    shadow: Option<shadow::Source>,
     hostname: String,
     computer: String,
     fqdn: Option<String>,
@@ -368,6 +370,7 @@ enum OutputShape {
 
 #[derive(Clone)]
 struct Task {
+    shadow: Option<shadow::Source>,
     computer: String,
     artifact: &'static str,
     output_type: AutoOutputType,
@@ -423,6 +426,8 @@ impl TaskStatus {
 
 #[derive(Clone, Serialize)]
 struct TaskResult {
+    #[serde(flatten)]
+    shadow: Option<shadow::Source>,
     #[serde(rename = "Comp")]
     computer: String,
     #[serde(rename = "Artifact")]
@@ -476,6 +481,8 @@ impl TaskResult {
 
 #[derive(Serialize)]
 struct ManifestHost {
+    #[serde(flatten)]
+    shadow: Option<shadow::Source>,
     #[serde(rename = "Comp")]
     computer: String,
     #[serde(rename = "Hostname")]
@@ -538,6 +545,7 @@ struct Manifest<'a> {
 }
 
 struct DataFile {
+    linked: bool,
     path: PathBuf,
     output_type: AutoOutputType,
     artifact: &'static str,
@@ -662,6 +670,14 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
         return 1;
     }
 
+    // Read a Kumade plan or event log from an image only when comparison needs it.
+    if images.is_some()
+        && let Some(path) = opts.image_files.as_deref()
+        && let Err(e) = crate::image_files::install(path)
+    {
+        error_msg(no_color, &e);
+        return 1;
+    }
     let mut hosts = match discover_hosts(&evidence, opts.max_depth) {
         Ok(hosts) if !hosts.is_empty() => hosts,
         Ok(_) => {
@@ -727,15 +743,26 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
     if let Some(parent) = opts.image_source_metadata.as_deref().and_then(Path::parent) {
         source_roots.push(parent);
     }
+    let views = match shadow::isolate(&mut hosts, &evidence, &output_root) {
+        Ok(v) => v,
+        Err(e) => {
+            error_msg(
+                no_color,
+                &format!("Could not isolate nested shadow copies: {e}"),
+            );
+            return 1;
+        }
+    };
+    source_roots.extend(views.iter().map(|v| v.path()));
     let task_paths = TaskPaths::new(parser_directory.clone(), &source_roots, &output_root);
     let inventories: Vec<InputInventory> = hosts
         .iter()
         .map(|host| {
-            let mut inventory = InputInventory::for_host(
-                &host.root,
-                &evidence,
-                images.map(|images| &images.placeholders),
-            );
+            let placeholders = images.map(|images| &images.placeholders);
+            let mut inventory = match &host.shadow {
+                Some(source) => source.inventory(&evidence, placeholders),
+                None => InputInventory::for_host(&host.root, &evidence, placeholders),
+            };
             if let Some(images) = images {
                 for index in images
                     .indexes
@@ -863,7 +890,16 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
         .max(1)
         .min(tasks.len().max(1));
 
-    p_label(no_color, "Windows systems: ", &fmt_num(hosts.len()));
+    let computers: HashSet<_> = hosts.iter().map(|host| &host.computer).collect();
+    p_label(no_color, "Windows systems: ", &fmt_num(computers.len()));
+    let snapshots = hosts
+        .iter()
+        .filter_map(|h| h.shadow.as_ref())
+        .filter(|s| s.kind == shadow::Kind::Historical)
+        .count();
+    if snapshots > 0 {
+        p_label(no_color, "Historical shadow copies: ", &fmt_num(snapshots));
+    }
     for host in &hosts {
         let fqdn = host
             .fqdn
@@ -928,6 +964,7 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
         return 130;
     }
     bar.finish_with_message(progress::finished_message(no_color));
+    drop(views);
     for (task, result) in tasks.iter().zip(&mut results) {
         if matches!(
             task.artifact,
@@ -1021,6 +1058,7 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
                     break;
                 }
                 annotated.push(DataFile {
+                    linked: task.shadow.is_some(),
                     path,
                     output_type: task.output_type,
                     artifact: task.artifact,
@@ -1040,6 +1078,28 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
         }
     }
 
+    let comparisons = if hosts.iter().any(|h| h.shadow.is_some()) {
+        p(None, "Comparing shadow copies…", true);
+        let comparison = shadow::Comparison {
+            evidence: &evidence,
+            output: &output_root,
+            timeline_work: timeline_work.as_deref(),
+            options: opts,
+        };
+        match comparison.run(&hosts, &tasks, &mut results, &mut data_files) {
+            Ok(counts) => Some(counts),
+            Err(e) => {
+                error_msg(no_color, &format!("Could not compare shadow copies: {e:#}"));
+                return if crate::interrupt::requested() {
+                    130
+                } else {
+                    1
+                };
+            }
+        }
+    } else {
+        None
+    };
     let mut combined = None;
     let mut json_timeline_error = None;
     if let Some(path) = &json_timeline {
@@ -1100,7 +1160,12 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
         .collect();
     let mut image_errors = images.map_or_else(Vec::new, |i| i.problems.clone());
     let staged_errors = image_errors.len();
-    for problem in results.iter().flat_map(|result| &result.image_errors) {
+    let comparison_errors = crate::image_files::problems();
+    for problem in results
+        .iter()
+        .flat_map(|result| &result.image_errors)
+        .chain(&comparison_errors)
+    {
         if !image_errors.contains(problem) {
             image_errors.push(problem.clone());
         }
@@ -1178,6 +1243,20 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
     }
     p_label(no_color, "Not collected / skipped: ", &fmt_num(skipped));
     p_label(no_color, "Failed: ", &fmt_num(failed));
+    if let Some(counts) = comparisons
+        && snapshots > 0
+    {
+        p_label(
+            no_color,
+            "Older records or versions across copies: ",
+            &fmt_num(counts.older),
+        );
+        p_label(
+            no_color,
+            "Shadow-copy comparison gaps: ",
+            &fmt_num(counts.gaps),
+        );
+    }
     p_label(
         no_color,
         "Results saved: ",
@@ -1226,7 +1305,13 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
 }
 
 fn discovered_roots(input: &Path, max_depth: usize) -> io::Result<BTreeMap<PathBuf, Vec<PathBuf>>> {
-    let windows = windows_directories(input, max_depth)?;
+    Ok(roots_from_windows(
+        input,
+        windows_directories(input, max_depth)?,
+    ))
+}
+
+fn roots_from_windows(input: &Path, windows: Vec<PathBuf>) -> BTreeMap<PathBuf, Vec<PathBuf>> {
     let mut roots: BTreeMap<PathBuf, Vec<PathBuf>> = BTreeMap::new();
     for windows_dir in windows {
         let root = if windows_dir == input {
@@ -1238,7 +1323,7 @@ fn discovered_roots(input: &Path, max_depth: usize) -> io::Result<BTreeMap<PathB
         };
         roots.entry(root).or_default().push(windows_dir);
     }
-    Ok(merge_nested_roots(roots))
+    merge_nested_roots(roots)
 }
 
 /// Discover collection boundaries without loading registry hives or client metadata.
@@ -1248,8 +1333,10 @@ pub(crate) fn evidence_roots(input: &Path, max_depth: usize) -> io::Result<Vec<P
 }
 
 fn discover_hosts(input: &Path, max_depth: usize) -> io::Result<Vec<Host>> {
-    let roots = discovered_roots(input, max_depth)?;
-    let mut hosts = Vec::new();
+    let mut candidates = shadow::Candidates::default();
+    let mut directories = locate_windows(input, max_depth, Some(&mut candidates))?;
+    let mut hosts = candidates.discover(input, max_depth, &mut directories)?;
+    let roots = roots_from_windows(input, directories);
     for (root, mut windows) in roots {
         windows.sort();
         windows.dedup();
@@ -1262,6 +1349,7 @@ fn discover_hosts(input: &Path, max_depth: usize) -> io::Result<Vec<Host>> {
             (fallback_computer(&root), None, "directory name")
         };
         hosts.push(Host {
+            shadow: None,
             folder: safe_component(&computer),
             hostname: computer.clone(),
             computer,
@@ -1275,7 +1363,15 @@ fn discover_hosts(input: &Path, max_depth: usize) -> io::Result<Vec<Host>> {
         a.computer
             .to_ascii_lowercase()
             .cmp(&b.computer.to_ascii_lowercase())
-            .then_with(|| a.root.cmp(&b.root))
+            .then_with(|| match (&a.shadow, &b.shadow) {
+                (Some(x), Some(y)) => x
+                    .collection
+                    .cmp(&y.collection)
+                    .then_with(|| x.order().cmp(&y.order())),
+                (None, Some(_)) => std::cmp::Ordering::Less,
+                (Some(_), None) => std::cmp::Ordering::Greater,
+                _ => a.root.cmp(&b.root),
+            })
     });
     Ok(hosts)
 }
@@ -1312,6 +1408,14 @@ fn merge_nested_roots(roots: BTreeMap<PathBuf, Vec<PathBuf>>) -> BTreeMap<PathBu
 }
 
 fn windows_directories(root: &Path, max_depth: usize) -> io::Result<Vec<PathBuf>> {
+    locate_windows(root, max_depth, None)
+}
+
+fn locate_windows(
+    root: &Path,
+    max_depth: usize,
+    mut candidates: Option<&mut shadow::Candidates>,
+) -> io::Result<Vec<PathBuf>> {
     if is_windows_system_directory(root) {
         return Ok(vec![root.to_path_buf()]);
     }
@@ -1328,10 +1432,15 @@ fn windows_directories(root: &Path, max_depth: usize) -> io::Result<Vec<PathBuf>
             let Ok(kind) = entry.file_type() else {
                 continue;
             };
+            let path = entry.path();
+            if (kind.is_file() || kind.is_dir())
+                && let Some(candidates) = candidates.as_mut()
+            {
+                candidates.observe(&path, kind.is_dir());
+            }
             if !kind.is_dir() {
                 continue;
             }
-            let path = entry.path();
             let child_depth = depth + 1;
             if is_windows_system_directory(&path) {
                 if child_depth <= max_depth {
@@ -1515,23 +1624,7 @@ fn safe_component(name: &str) -> String {
 }
 
 fn assign_output_folders(hosts: &mut [Host]) {
-    let mut used = HashSet::new();
-    for host in hosts {
-        let base = host.folder.clone();
-        let mut candidate = base.clone();
-        let mut number = 2usize;
-        while !used.insert(candidate.to_ascii_lowercase()) {
-            candidate = format!("{base}_{number}");
-            number += 1;
-        }
-        if candidate != base {
-            // Keep SIEM records from separate collections distinguishable as well as their output
-            // directories. Otherwise duplicate fallback names would remain identical in the JSON
-            // `Computer` field even though their folders were suffixed.
-            host.computer.clone_from(&candidate);
-        }
-        host.folder = candidate;
-    }
+    shadow::unique_folders(hosts);
 }
 
 /// The parser tasks for `hosts`. The parsers run in `evidence` (see [`dot_relative`]), so
@@ -1702,6 +1795,7 @@ fn build_tasks(
                 args.push("-K".into());
                 args.push("-q".into());
                 tasks.push(Task {
+                    shadow: host.shadow.clone(),
                     computer: host.computer.clone(),
                     artifact,
                     output_type: opts.output_type,
@@ -2485,6 +2579,7 @@ fn add_file_artifact_tasks(
         args.push("-K".into());
         args.push("-q".into());
         tasks.push(Task {
+            shadow: host.shadow.clone(),
             computer: host.computer.clone(),
             artifact,
             output_type: opts.output_type,
@@ -2654,7 +2749,12 @@ fn run_task(
     .collect();
     let output = crate::interrupt::output(
         Command::new(executable)
-            .current_dir(&paths.directory)
+            .current_dir(
+                task.shadow
+                    .as_ref()
+                    .and_then(|s| s.view.as_ref())
+                    .unwrap_or(&paths.directory),
+            )
             .env(crate::ese_replay::REPORT_ENV, "1")
             .args(&task.args),
     );
@@ -2723,6 +2823,7 @@ fn run_task(
         error = Some(format!("could not write {}: {e}", shown(&task.log)));
     }
     TaskResult {
+        shadow: task.shadow.clone(),
         computer: task.computer.clone(),
         artifact: task.artifact.to_string(),
         category: artifact_category(task.artifact),
@@ -3046,6 +3147,7 @@ fn replace_generated_file(path: &Path, replacement: &Path) -> io::Result<()> {
 /// `host` in the manifests, its directories relative to `evidence`.
 fn manifest_host(host: &Host, evidence: &Path, images: Option<&Images>) -> ManifestHost {
     ManifestHost {
+        shadow: host.shadow.clone(),
         image: images.and_then(|i| i.of(&host.root)).map(str::to_string),
         computer: host.computer.clone(),
         hostname: host.hostname.clone(),
@@ -3073,7 +3175,8 @@ fn write_pretty_json(path: &Path, value: &impl Serialize) -> io::Result<()> {
 /// A spreadsheet-friendly task index; the full run metadata remains in manifest.json.
 fn write_manifest_csv(path: &Path, manifest: &Manifest<'_>) -> io::Result<()> {
     let mut writer = csv::Writer::from_path(path)?;
-    writer.write_record([
+    let has_sources = manifest.hosts.iter().any(|h| h.shadow.is_some());
+    let mut header = vec![
         "Comp",
         "Hostname",
         "FQDN",
@@ -3092,13 +3195,17 @@ fn write_manifest_csv(path: &Path, manifest: &Manifest<'_>) -> io::Result<()> {
         "Log",
         "Error",
         "Command",
-    ])?;
+    ];
+    if has_sources {
+        header.extend(shadow::FIELDS);
+    }
+    writer.write_record(&header)?;
     for task in manifest.tasks {
-        let host = manifest
-            .hosts
-            .iter()
-            .find(|host| host.computer == task.computer);
-        writer.write_record([
+        let host = manifest.hosts.iter().find(|host| {
+            host.computer == task.computer
+                && host.shadow.as_ref().map(|s| &s.id) == task.shadow.as_ref().map(|s| &s.id)
+        });
+        let mut row = vec![
             task.computer.clone(),
             host.map_or_else(String::new, |host| host.hostname.clone()),
             host.and_then(|host| host.fqdn.clone()).unwrap_or_default(),
@@ -3118,10 +3225,15 @@ fn write_manifest_csv(path: &Path, manifest: &Manifest<'_>) -> io::Result<()> {
             task.log.clone(),
             task.error.clone().unwrap_or_default(),
             serde_json::to_string(&task.command).map_err(io::Error::other)?,
-        ])?;
+        ];
+        if has_sources {
+            let source = serde_json::to_value(&task.shadow)?;
+            row.extend(shadow::FIELDS.map(|f| source[f].as_str().unwrap_or_default().to_owned()));
+        }
+        writer.write_record(row)?;
     }
     for problem in manifest.image_errors {
-        let mut row = vec![String::new(); 18];
+        let mut row = vec![String::new(); header.len()];
         row[4] = format!("{}!/{}", problem.image, problem.path);
         row[5] = "disk-image".into();
         row[10] = "failed".into();
@@ -3715,11 +3827,13 @@ mod tests {
         timeline::write(
             &[
                 DataFile {
+                    linked: false,
                     path: one,
                     output_type: AutoOutputType::Jsonl,
                     artifact: "mft",
                 },
                 DataFile {
+                    linked: false,
                     path: two,
                     output_type: AutoOutputType::Jsonl,
                     artifact: "usn-journal",
@@ -3753,6 +3867,7 @@ mod tests {
         let combined = dir.path().join("all.jsonl");
         timeline::write(
             &[DataFile {
+                linked: false,
                 path: source,
                 output_type: AutoOutputType::Json,
                 artifact: "registry",
@@ -3877,6 +3992,7 @@ mod tests {
     #[test]
     fn progress_identifies_the_computer_and_artifact() {
         let task = Task {
+            shadow: None,
             computer: "HOST1".into(),
             artifact: "prefetch",
             output_type: AutoOutputType::Csv,
@@ -3979,6 +4095,7 @@ mod tests {
     #[test]
     fn long_tasks_are_queued_across_hosts_before_short_tasks() {
         let task = |computer: &str, artifact| Task {
+            shadow: None,
             computer: computer.into(),
             artifact,
             output_type: AutoOutputType::Csv,
@@ -4021,6 +4138,7 @@ mod tests {
         assert_eq!(safe_component("lpt9"), "_lpt9");
 
         let host = |computer: &str| Host {
+            shadow: None,
             hostname: computer.to_string(),
             computer: computer.to_string(),
             fqdn: None,

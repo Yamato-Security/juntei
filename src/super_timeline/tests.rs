@@ -33,6 +33,7 @@ fn policy() -> Policy {
         assumed: None,
         window: Default::default(),
         fold_short_names: false,
+        combine_sources: false,
         collection: false,
         interpreted: false,
         iis_requests: false,

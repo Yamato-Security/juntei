@@ -92,6 +92,12 @@ CSV içinde `Details`, tırnaklı JSON hücresidir; JSONL içinde nesnedir. Time
 
 `Details` tüm ikili veriyi ve yerel alanları değil, seçilen bağlamı içerir. Uzun metin ve yapılar sınırlandırılıp `ProjectionOmitted` ile işaretlenir. Tam kayıt için `Details.ParsedFile`, `InputRecord` ve varsa `Location` kullanılır. CSV numarası başlıktan sonraki CSV kayıtlarını sayar, hücre içindeki fiziksel satırları değil. JSONL için satır; JSON için üst belge numarası ve iç konumdur.
 
+Birleşik `-j` çıktısı ve `super-timeline -d` aynı toplama içindeki aynı birim ve yoldan gelen özdeş
+kayıtları gruplar. Önce güncel kayıt, yoksa en yeni geçmiş kopya seçilir. `AlsoInShadowCopies` diğer
+kaynakları listeler. Ayrı tablolardaki `DuplicateOf` seçilen kaynağı gösterir. Tüm satırları görmek
+için tabloyu `-f` ile açın. `--include-collection-times` özdeş kısayol ve atlama listesi
+dosyalarının kendi zamanlarını ayrı tutar.
+
 ### `Details` içinde yazılmayan değerler { #values-left-out-of-details }
 
 Zaman çizelgesini küçük tutmak için `Details`, varsayılan değerindeki veya başka bir sütunu tekrarlayan değerleri yazmaz. Bulunmayan bir anahtarın anlamı:
