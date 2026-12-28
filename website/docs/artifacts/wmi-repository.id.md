@@ -70,7 +70,7 @@ Bandingkan tindakan dengan inventaris perangkat lunak yang diharapkan. Periksa p
 | `ScriptingEngine`, `ScriptFileName`, `ScriptText` | Mesin skrip, berkas skrip yang dirujuk, dan konten sebaris. Nama berkas saja tidak memuat isinya. |
 | `Filter`, `Consumer`, `MaintainSecurityContext` | Jalur asli filter dan konsumen serta pilihan untuk mempertahankan konteks keamanan. |
 | `FilterStatus`, `FilterRecordID`, `ConsumerStatus`, `ConsumerRecordID` | Status resolusi setiap ujung dan ID rekaman lokal jika hanya ada satu kecocokan. |
-| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Waktu header kelas dan dua waktu header instans yang berbeda dalam UTC. |
+| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Waktu header dalam UTC. Ini bukan waktu pembuatan. Lihat [Perilaku lini masa](#timeline-behavior). |
 | `Properties` | Jenis properti yang dideklarasikan untuk kelas atau nilai bertipe untuk instans. CSV menyimpan objek yang sama sebagai JSON dalam satu sel. `CIMObjectOffset` menunjuk ke wilayah data. Objek tertanam tidak diurai secara rekursif. |
 | `SourceFile`, `IndexFile`, `MappingFile`, `MappingGeneration` | Jalur sumber relatif dan nama berkas pendamping di folder yang sama. Generasi pemetaan terbaru yang bisa digunakan dipilih. |
 | `IndexKey`, `IndexPage`, `RecordID` | Jalur indeks, halaman indeks logis, dan identitas objek (halaman objek logis dan ID entri). Sertakan berkas sumber dalam identitas. |
@@ -79,11 +79,9 @@ Bandingkan tindakan dengan inventaris perangkat lunak yang diharapkan. Periksa p
 
 ## Perilaku lini masa { #timeline-behavior }
 
-Nilai FILETIME UTC berasal dari header repositori. Arti tepatnya dalam siklus hidup objek tidak didokumentasikan. Juntei tidak menetapkan waktu pembuatan atau eksekusi. Baris tanpa waktu yang bisa digunakan tetap dalam inventaris dan dihitung sebagai rekaman tanpa waktu oleh `super-timeline`.
+Waktu header tidak menunjukkan kapan objek dibuat atau diubah. Dalam pengujian di Windows 11, setiap kelas dan instans yang ditulis saat layanan WMI berjalan menerima waktu ketika layanan membuka repositori, ditambah 100 nanodetik untuk setiap penulisan. Objek yang dibuat beberapa hari setelah layanan dimulai menunjukkan waktu mulai tersebut. `InstanceTime2UTC` mengulang `ClassTimeUTC` dari kelas instans.
 
-```bash
-juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv --no-compression
-```
+`ClassTimeUTC` dan `InstanceTime1UTC` hanya menunjukkan bahwa Windows terakhir menulis objek pada atau setelah waktu itu. Karena itu `super-timeline` tidak menempatkan baris WMI di lini masa dan menghitungnya sebagai rekaman tanpa waktu. Untuk mengetahui waktu pendaftaran, periksa log aktivitas WMI atau peristiwa Sysmon 19–21.
 
 ## Cakupan dan batasan { #limits }
 
@@ -91,9 +89,9 @@ juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv -
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) secara terpisah mencari teks tertentu dalam data mentah yang mungkin tertinggal setelah penghapusan. Pembangunan ulang repositori atau penggunaan ulang halaman dapat menghilangkan bukti lama. Kedua metode tidak mendata penyedia WMI yang sedang berjalan.
 
-Pembaca mendukung format 2.2 sejak Vista dengan pengenal 64 karakter. Format XP lama tidak didukung. Batas penelusuran indeks, data yang diurai, dan kedalaman pewarisan dilaporkan dalam keluaran bila tercapai.
+Pembaca mendukung format 2.2 sejak Vista dengan pengenal 64 karakter. Format XP lama tidak didukung. Batas penelusuran indeks dan data yang diurai bertambah sesuai ukuran berkas repositori, sehingga repositori server yang besar dibaca sepenuhnya. Kedalaman pewarisan juga dibatasi. Setiap batas yang tercapai dilaporkan dalam keluaran.
 
-Diuji dengan Windows 7, Windows 10 22H2, serta Windows Server 2016 dan 2019.
+Diuji dengan Windows 7, Windows 10 22H2, Windows 11, serta Windows Server 2016 dan 2019.
 
 ## Bacaan lanjutan { #further-details }
 

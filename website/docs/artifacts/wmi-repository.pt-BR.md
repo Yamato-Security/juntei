@@ -70,7 +70,7 @@ Compare a ação ao inventário de software esperado. Procure o registro da assi
 | `ScriptingEngine`, `ScriptFileName`, `ScriptText` | Mecanismo de script, arquivo referenciado e conteúdo embutido. Apenas o nome do arquivo não fornece o conteúdo. |
 | `Filter`, `Consumer`, `MaintainSecurityContext` | Caminhos originais do filtro e do consumidor e indicação de preservação do contexto de segurança. |
 | `FilterStatus`, `FilterRecordID`, `ConsumerStatus`, `ConsumerRecordID` | Estado de resolução de cada referência e ID local se houver correspondência única. |
-| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Hora do cabeçalho de classe e duas horas distintas do cabeçalho de instância em UTC. |
+| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Horas de cabeçalho em UTC. Não são horários de criação. Consulte [Comportamento na linha do tempo](#timeline-behavior). |
 | `Properties` | Tipos declarados das propriedades ou valores tipados das instâncias. O CSV armazena o mesmo objeto como JSON em uma célula. `CIMObjectOffset` indica uma posição na região de dados. Objetos embutidos não são decodificados de forma recursiva. |
 | `SourceFile`, `IndexFile`, `MappingFile`, `MappingGeneration` | Caminho relativo da origem e arquivos associados na mesma pasta. Usa a geração de mapeamento legível mais recente. |
 | `IndexKey`, `IndexPage`, `RecordID` | Caminho no índice, página lógica do índice e identidade do objeto (página lógica e ID da entrada). Inclua o arquivo de origem na identificação. |
@@ -79,11 +79,9 @@ Compare a ação ao inventário de software esperado. Procure o registro da assi
 
 ## Comportamento na linha do tempo { #timeline-behavior }
 
-Os cabeçalhos contêm valores FILETIME em UTC. Seu significado exato no ciclo de vida não é documentado. O Juntei não os interpreta como horários de criação ou execução. Linhas sem horário válido são preservadas e contadas como registros sem horário em `super-timeline`.
+As horas de cabeçalho não indicam quando um objeto foi criado ou alterado. Em testes no Windows 11, cada classe e instância gravada enquanto o serviço WMI estava em execução recebeu o horário em que o serviço abriu o repositório, mais 100 nanossegundos por gravação. Um objeto criado dias depois do início do serviço mostrava o horário de início. `InstanceTime2UTC` repete o `ClassTimeUTC` da classe da instância.
 
-```bash
-juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv --no-compression
-```
+`ClassTimeUTC` e `InstanceTime1UTC` mostram apenas que o Windows gravou o objeto pela última vez nesse horário ou depois. Por isso, `super-timeline` não coloca as linhas do WMI na linha do tempo e as conta como registros sem horário. Para datar o registro de uma assinatura, use o log WMI Activity ou os eventos 19–21 do Sysmon.
 
 ## Cobertura e limites { #limits }
 
@@ -91,9 +89,9 @@ juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv -
 
 O [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) pesquisa separadamente cadeias nos dados brutos que podem resistir à exclusão. Reconstruir o repositório ou reutilizar páginas pode eliminar vestígios. Nenhum dos métodos lista provedores WMI ao vivo.
 
-Há suporte para o formato 2.2 da época do Vista, com identificadores de 64 caracteres. O formato anterior do XP não tem suporte. Os limites de leitura do índice, volume de dados decodificados e profundidade de herança são informados quando atingidos.
+Há suporte para o formato 2.2 da época do Vista, com identificadores de 64 caracteres. O formato anterior do XP não tem suporte. Os limites de leitura do índice e de volume de dados decodificados crescem com o tamanho dos arquivos do repositório, então um repositório grande de servidor é lido por completo. A profundidade de herança também é limitada. Qualquer limite atingido é informado na saída.
 
-Testado com dados do Windows 7, Windows 10 22H2 e Windows Server 2016 e 2019.
+Testado com dados do Windows 7, Windows 10 22H2, Windows 11 e Windows Server 2016 e 2019.
 
 ## Saiba mais { #further-details }
 

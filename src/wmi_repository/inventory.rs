@@ -55,9 +55,23 @@ pub(super) struct Record {
     pub parent: String,
     pub data: Option<Instance>,
     pub error: Option<String>,
+    /// An ordinary instance, decoded only when its row is written ([`Inventory::expand`]).
+    pub deferred: bool,
 }
 
 impl Record {
+    fn new(key: Key) -> Self {
+        Self {
+            key,
+            kind: Kind::Problem,
+            class: String::new(),
+            parent: String::new(),
+            data: None,
+            error: None,
+            deferred: false,
+        }
+    }
+
     pub fn field(&self, name: &str) -> Option<&Value> {
         let fields = &self.data.as_ref()?.properties;
         fields.get(name).or_else(|| {
@@ -87,6 +101,7 @@ pub(super) struct Inventory {
     pub names: HashMap<String, String>,
     pub localized: HashSet<String>,
     remaining: usize,
+    system: String,
 }
 
 impl Inventory {
@@ -98,39 +113,54 @@ impl Inventory {
         Ok(())
     }
 
-    fn decode(
-        &mut self,
-        record: &mut Record,
-        store: &mut Store,
-        system: &str,
-    ) -> Result<(), String> {
+    fn class(&mut self, record: &mut Record, store: &mut Store) -> Result<(), String> {
         let raw = store.read(&mut record.key)?;
         let key = &record.key;
-        if key.definition() {
-            let definition = Definition::parse(&raw)?;
-            if hash(&definition.name) != key.class() {
-                return Err("class name hash disagrees with the index".into());
-            }
-            let id = (key.ns().to_owned(), key.class().to_owned());
-            if self.classes.contains_key(&id) {
-                return Err("duplicate class definition".into());
-            }
-            self.store_bytes(definition.footprint())?;
-            record.class.clone_from(&definition.name);
-            record.parent.clone_from(&definition.parent);
-            self.classes.insert(id, definition);
-            record.kind = Kind::Class;
-        } else {
-            let layout = Layout::new(&self.classes, key.ns(), key.class(), system)?;
-            record.class.clone_from(&layout.leaf().name);
-            record.parent.clone_from(&layout.leaf().parent);
-            let instance = layout.instance(&raw, key.class())?;
-            let kind = Kind::for_layout(&layout);
-            self.store_bytes(instance.footprint)?;
-            record.kind = kind;
-            record.data = Some(instance);
+        let definition = Definition::parse(&raw)?;
+        if hash(&definition.name) != key.class() {
+            return Err("class name hash disagrees with the index".into());
         }
+        let id = (key.ns().to_owned(), key.class().to_owned());
+        if self.classes.contains_key(&id) {
+            return Err("duplicate class definition".into());
+        }
+        self.store_bytes(definition.footprint())?;
+        record.class.clone_from(&definition.name);
+        record.parent.clone_from(&definition.parent);
+        self.classes.insert(id, definition);
+        record.kind = Kind::Class;
         Ok(())
+    }
+
+    /// Decode an instance and return its decoded size. The caller decides whether to keep it.
+    fn instance(&self, record: &mut Record, store: &mut Store) -> Result<usize, String> {
+        let raw = store.read(&mut record.key)?;
+        let key = &record.key;
+        let layout = Layout::new(&self.classes, key.ns(), key.class(), &self.system)?;
+        record.class.clone_from(&layout.leaf().name);
+        record.parent.clone_from(&layout.leaf().parent);
+        let instance = layout.instance(&raw, key.class())?;
+        record.kind = Kind::for_layout(&layout);
+        let footprint = instance.footprint;
+        record.data = Some(instance);
+        Ok(footprint)
+    }
+
+    /// Namespace paths and subscription links need only namespace, filter, consumer and
+    /// binding instances, which are few. Every other instance waits until its row is written,
+    /// so a large repository can't exhaust the decoded budget before subscriptions are read.
+    fn ordinary(&self, key: &Key) -> bool {
+        Layout::new(&self.classes, key.ns(), key.class(), &self.system)
+            .is_ok_and(|layout| Kind::for_layout(&layout) == Kind::Instance)
+    }
+
+    /// Decode a deferred instance for its row. Nothing is kept afterwards.
+    pub fn expand(&self, record: &Record, store: &mut Store) -> Record {
+        let mut expanded = Record::new(record.key.clone());
+        if let Err(e) = self.instance(&mut expanded, store) {
+            expanded.error = Some(e);
+        }
+        expanded
     }
 
     pub fn read(store: &mut Store, keys: Vec<Key>, issues: &mut Issues) -> Self {
@@ -142,21 +172,30 @@ impl Inventory {
                 (system.clone(), "__SystemClass".into()),
                 (hash("root"), "root".into()),
             ]),
-            remaining: 192 << 20,
+            remaining: store.limits.retained,
             localized: HashSet::new(),
+            system,
         };
         // Store::open sorts class definitions ahead of instances, including the
         // built-in classes shared by all namespaces.
         for key in keys {
-            let mut record = Record {
-                key,
-                kind: Kind::Problem,
-                class: String::new(),
-                parent: String::new(),
-                data: None,
-                error: None,
+            let mut record = Record::new(key);
+            let result = if record.key.definition() {
+                inventory.class(&mut record, store)
+            } else if inventory.ordinary(&record.key) {
+                record.kind = Kind::Instance;
+                record.deferred = true;
+                Ok(())
+            } else {
+                match inventory.instance(&mut record, store) {
+                    Ok(footprint) => inventory.store_bytes(footprint).inspect_err(|_| {
+                        record.kind = Kind::Problem;
+                        record.data = None;
+                    }),
+                    Err(e) => Err(e),
+                }
             };
-            if let Err(e) = inventory.decode(&mut record, store, &system) {
+            if let Err(e) = result {
                 record.error = Some(e);
             }
             let bytes = record.class.len()

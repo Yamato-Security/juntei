@@ -578,7 +578,7 @@ tam listesi için [Teşekkürler](../acknowledgements.md) sayfasına bakın.
 
 ## WMI Deposu { #wmi-repository }
 
-Windows 7, Windows 10 22H2 ve Windows Server 2016 ve 2019 verileriyle test edildi.
+Windows 7, Windows 10 22H2, Windows 11 ve Windows Server 2016 ve 2019 verileriyle test edildi.
 
 Üç genel Windows 7 deposundaki 5.936 dizinli örneğin tamamı düzeltilmiş python-cim sonuçlarıyla eşleşti. Ad alanı, sınıf, 24.356 özellik değeri ve iki başlık saati mikrosaniye hassasiyetinde karşılaştırıldı. Gömülü nesneler konumlarına göre karşılaştırıldı.
 

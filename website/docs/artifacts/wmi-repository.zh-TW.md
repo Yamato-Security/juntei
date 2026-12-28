@@ -70,7 +70,7 @@ jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID,
 | `ScriptingEngine`, `ScriptFileName`, `ScriptText` | 指令碼引擎、參照檔案和內嵌內容。只有檔名時並不包含檔案內容。 |
 | `Filter`, `Consumer`, `MaintainSecurityContext` | 篩選器與取用者的原始路徑，以及是否保留安全性內容。 |
 | `FilterStatus`, `FilterRecordID`, `ConsumerStatus`, `ConsumerRecordID` | 各端點的解析結果，以及唯一符合的本機紀錄 ID。 |
-| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | 類別標頭的時間及執行個體標頭的兩個時間，均為 UTC。 |
+| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | UTC 標頭時間，並非建立時間。請參閱[時間軸行為](#timeline-behavior)。 |
 | `Properties` | 類別顯示宣告的屬性型別，執行個體顯示帶有型別的值。CSV 在一個儲存格內以 JSON 儲存相同物件。`CIMObjectOffset` 指向資料區域內的位移，不會遞迴解碼內嵌物件。 |
 | `SourceFile`, `IndexFile`, `MappingFile`, `MappingGeneration` | 來源相對路徑與同資料夾內的相關檔名。選用可讀的最新一代對應檔。 |
 | `IndexKey`, `IndexPage`, `RecordID` | 索引路徑、邏輯索引頁及物件識別碼（邏輯物件頁加項目 ID）。識別時請一併使用來源檔案。 |
@@ -79,11 +79,9 @@ jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID,
 
 ## 時間軸行為 { #timeline-behavior }
 
-存放庫標頭記錄的是 UTC FILETIME，未明確記載其代表的生命週期階段。Juntei 不會將其視為建立或執行時間。沒有可用時間的紀錄仍保留於清冊中，`super-timeline` 會將其計入無時間紀錄。
+標頭時間並非物件建立或變更的時間。在 Windows 11 上測試時，WMI 服務執行期間寫入的類別與執行個體，記錄的是服務開啟存放庫的時間，每次寫入再加上 100 奈秒。服務啟動數天後建立的物件，記錄的仍是啟動時間。`InstanceTime2UTC` 與該執行個體所屬類別的 `ClassTimeUTC` 相同。
 
-```bash
-juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv --no-compression
-```
+`ClassTimeUTC` 與 `InstanceTime1UTC` 只能說明 Windows 在該時間或之後最後一次寫入物件。因此 `super-timeline` 不會將 WMI 紀錄放入時間軸，而是計入無時間紀錄。若要確認註冊時間，請查看 WMI Activity 記錄或 Sysmon 事件 19–21。
 
 ## 範圍與限制 { #limits }
 
@@ -91,9 +89,9 @@ juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv -
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) 另行搜尋原始資料中刪除後可能殘留的字串。重建存放庫或重複使用頁面可能清除舊證據。兩種方法都不會列舉即時 WMI 提供者。
 
-支援 Vista 世代使用 64 字元識別碼的 2.2 格式，不支援舊版 XP 格式。索引走訪、解碼資料量和繼承深度均有限制，達到上限時會在輸出中說明。
+支援 Vista 世代使用 64 字元識別碼的 2.2 格式，不支援舊版 XP 格式。索引走訪與解碼資料量的上限會隨存放庫檔案大小增加，因此大型伺服器的存放庫也能完整讀取。繼承深度同樣有限制。達到任何上限時都會在輸出中說明。
 
-已使用 Windows 7、Windows 10 22H2、Windows Server 2016 和 2019 的資料測試。
+已使用 Windows 7、Windows 10 22H2、Windows 11、Windows Server 2016 和 2019 的資料測試。
 
 ## 延伸閱讀 { #further-details }
 

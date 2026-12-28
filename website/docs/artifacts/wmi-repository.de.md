@@ -70,7 +70,7 @@ Vergleichen Sie die Aktion mit dem erwarteten Softwarebestand. Prüfen Sie die R
 | `ScriptingEngine`, `ScriptFileName`, `ScriptText` | Skriptmodul, referenzierte Datei und eingebetteter Text. Der Dateiname allein enthält keinen Dateiinhalt. |
 | `Filter`, `Consumer`, `MaintainSecurityContext` | Ursprüngliche Pfade von Filter und Consumer sowie Angabe zur Beibehaltung des Sicherheitskontexts. |
 | `FilterStatus`, `FilterRecordID`, `ConsumerStatus`, `ConsumerRecordID` | Auflösungsstatus beider Ziele und bei eindeutiger Zuordnung die lokale Datensatz-ID. |
-| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Zeit im Klassenkopf und zwei getrennte Zeiten im Instanzkopf, jeweils in UTC. |
+| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Kopfzeiten in UTC. Es sind keine Erstellungszeiten. Siehe [Verhalten in der Zeitleiste](#timeline-behavior). |
 | `Properties` | Deklarierte Eigenschaftstypen der Klasse oder typisierte Instanzwerte. CSV enthält das Objekt als JSON in einer Zelle. `CIMObjectOffset` verweist in einen Datenbereich. Eingebettete Objekte werden nicht rekursiv dekodiert. |
 | `SourceFile`, `IndexFile`, `MappingFile`, `MappingGeneration` | Relativer Quellpfad und begleitende Dateien im selben Ordner. Verwendet wird die neueste lesbare Zuordnungsgeneration. |
 | `IndexKey`, `IndexPage`, `RecordID` | Indexpfad, logische Indexseite und Objektkennung aus logischer Objektseite und Eintrags-ID. Beziehen Sie die Quelldatei in die Identifizierung ein. |
@@ -79,11 +79,9 @@ Vergleichen Sie die Aktion mit dem erwarteten Softwarebestand. Prüfen Sie die R
 
 ## Verhalten in der Zeitleiste { #timeline-behavior }
 
-Die Kopfzeilen enthalten FILETIME-Werte in UTC. Welchen Vorgang sie zeitlich abbilden, ist nicht dokumentiert. Juntei weist ihnen keine Erstellung oder Ausführung zu. Zeilen ohne verwertbare Zeit bleiben im Inventar und zählen in `super-timeline` als Datensätze ohne Zeit.
+Die Kopfzeiten geben nicht an, wann ein Objekt erstellt oder geändert wurde. In Tests unter Windows 11 erhielt jede Klasse und Instanz, die während der Laufzeit des WMI-Dienstes geschrieben wurde, die Zeit, zu der der Dienst das Repository öffnete, plus 100 Nanosekunden pro Schreibvorgang. Ein Objekt, das Tage nach dem Dienststart erstellt wurde, zeigte die Startzeit. `InstanceTime2UTC` wiederholt `ClassTimeUTC` der Klasse der Instanz.
 
-```bash
-juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv --no-compression
-```
+`ClassTimeUTC` und `InstanceTime1UTC` zeigen nur, dass Windows das Objekt zu dieser Zeit oder später zuletzt geschrieben hat. Daher nimmt `super-timeline` WMI-Zeilen nicht in die Zeitleiste auf und zählt sie als Datensätze ohne Zeit. Den Zeitpunkt einer Registrierung zeigen das WMI-Activity-Protokoll oder die Sysmon-Ereignisse 19–21.
 
 ## Umfang und Grenzen { #limits }
 
@@ -91,9 +89,9 @@ juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv -
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) sucht separat in den Rohdaten nach Zeichenfolgen, die nach einer Löschung erhalten sein können. Neuaufbau und Wiederverwendung von Seiten können Spuren beseitigen. Beide Verfahren arbeiten ohne Abfrage laufender WMI-Anbieter.
 
-Unterstützt wird das Format 2.2 seit Vista mit 64-stelligen Kennungen. Das ältere XP-Format wird nicht unterstützt. Grenzwerte für Indexsuche, dekodierte Datenmenge und Vererbungstiefe werden beim Erreichen gemeldet.
+Unterstützt wird das Format 2.2 seit Vista mit 64-stelligen Kennungen. Das ältere XP-Format wird nicht unterstützt. Die Grenzwerte für Indexsuche und dekodierte Datenmenge wachsen mit der Größe der Repository-Dateien, sodass auch ein großes Server-Repository vollständig gelesen wird. Auch die Vererbungstiefe ist begrenzt. Jeder erreichte Grenzwert wird in der Ausgabe gemeldet.
 
-Getestet mit Daten von Windows 7, Windows 10 22H2 sowie Windows Server 2016 und 2019.
+Getestet mit Daten von Windows 7, Windows 10 22H2, Windows 11 sowie Windows Server 2016 und 2019.
 
 ## Weiterführende Informationen { #further-details }
 

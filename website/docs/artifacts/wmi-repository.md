@@ -70,7 +70,7 @@ Compare the action with the expected software inventory. Look for registration i
 | `ScriptingEngine`, `ScriptFileName`, `ScriptText` | Script engine, referenced script file and inline content. A filename alone does not include that file’s contents. |
 | `Filter`, `Consumer`, `MaintainSecurityContext` | Original filter and consumer paths and whether to preserve the security context. |
 | `FilterStatus`, `FilterRecordID`, `ConsumerStatus`, `ConsumerRecordID` | Resolution of each endpoint and the matching local record ID when unique. |
-| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | The class header time and two separate instance header times in UTC. |
+| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Header times in UTC. They are not creation times. See [Timeline behavior](#timeline-behavior). |
 | `Properties` | Declared property types for classes or typed values for instances. CSV stores the same object as JSON in a cell. `CIMObjectOffset` points into a data region. Embedded objects are not recursively decoded. |
 | `SourceFile`, `IndexFile`, `MappingFile`, `MappingGeneration` | Relative source path and the companion filenames in the same folder. The newest usable mapping generation is selected. |
 | `IndexKey`, `IndexPage`, `RecordID` | Index path, logical index page and object identity (logical object page plus entry ID). Use the source file as part of the identity. |
@@ -79,11 +79,9 @@ Compare the action with the expected software inventory. Look for registration i
 
 ## Timeline behavior { #timeline-behavior }
 
-These are UTC FILETIME values in the repository headers. Their precise lifecycle meaning is undocumented. Juntei does not assign creation or execution times. Rows without usable times remain in the inventory and count as untimed in `super-timeline`.
+The header times are not the times an object was created or changed. In tests on Windows 11, each class and instance written while the WMI service was running received the time the service opened the repository, plus 100 nanoseconds per write. An object created days after the service started showed the start time. `InstanceTime2UTC` repeats `ClassTimeUTC` of the instance’s class.
 
-```bash
-juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv --no-compression
-```
+`ClassTimeUTC` and `InstanceTime1UTC` show only that Windows last wrote the object at or after that time. `super-timeline` therefore leaves WMI rows off the timeline and counts them as untimed. To date a registration, use the WMI Activity log or Sysmon events 19–21.
 
 ## Coverage and limits { #limits }
 
@@ -91,9 +89,9 @@ juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv -
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) separately searches raw data for selected strings that may survive deletion. A repository rebuild or page reuse may remove old evidence. Neither approach enumerates live WMI providers.
 
-The reader supports the Vista-era 2.2 layout with 64-character identifiers. It does not support the older XP layout. It limits index traversal, decoded data and inheritance depth, and reports limits in the output.
+The reader supports the Vista-era 2.2 layout with 64-character identifiers. It does not support the older XP layout. Limits on index traversal and decoded data grow with the size of the repository files, so a large server repository is read in full. Inheritance depth is also limited. Any limit that is reached is reported in the output.
 
-Tested on Windows 7, Windows 10 22H2 and Windows Server 2016 and 2019.
+Tested on Windows 7, Windows 10 22H2, Windows 11 and Windows Server 2016 and 2019.
 
 ## Further Details { #further-details }
 

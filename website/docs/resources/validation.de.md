@@ -635,7 +635,7 @@ Die vollständige Liste der Referenzwerkzeuge, Formatforschung, Spezifikationen 
 
 ## WMI-Repository { #wmi-repository }
 
-Getestet mit Daten von Windows 7, Windows 10 22H2 sowie Windows Server 2016 und 2019.
+Getestet mit Daten von Windows 7, Windows 10 22H2, Windows 11 sowie Windows Server 2016 und 2019.
 
 Bei den drei öffentlichen Windows-7-Repositorys stimmten alle 5.936 indizierten Instanzen mit der korrigierten python-cim-Referenz überein. Verglichen wurden Namespace, Klasse, 24.356 Eigenschaftswerte und beide Kopfzeiten auf die Mikrosekunde genau. Eingebettete Objekte wurden anhand ihrer Offsets verglichen.
 

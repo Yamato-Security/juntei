@@ -70,7 +70,7 @@ Compare la acción con el inventario de software esperado. Busque el registro de
 | `ScriptingEngine`, `ScriptFileName`, `ScriptText` | Motor de scripts, archivo de referencia y contenido en línea. El nombre de archivo por sí solo no aporta su contenido. |
 | `Filter`, `Consumer`, `MaintainSecurityContext` | Rutas originales del filtro y del consumidor e indicación de si se mantiene el contexto de seguridad. |
 | `FilterStatus`, `FilterRecordID`, `ConsumerStatus`, `ConsumerRecordID` | Estado de cada referencia e identificador local si hay una única coincidencia. |
-| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Hora del encabezado de clase y dos horas diferentes del encabezado de instancia, en UTC. |
+| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Horas de encabezado en UTC. No son horas de creación. Consulte [Comportamiento en la cronología](#timeline-behavior). |
 | `Properties` | Tipos de propiedades declaradas o valores tipados de la instancia. CSV guarda el mismo objeto como JSON en una celda. `CIMObjectOffset` apunta a un desplazamiento en la región de datos. No se decodifican objetos anidados de forma recursiva. |
 | `SourceFile`, `IndexFile`, `MappingFile`, `MappingGeneration` | Ruta relativa del origen y nombres de archivos asociados de la misma carpeta. Se elige la generación legible más reciente. |
 | `IndexKey`, `IndexPage`, `RecordID` | Ruta del índice, página lógica del índice e identidad del objeto (página lógica e ID de entrada). Incluya el archivo de origen en la identificación. |
@@ -79,11 +79,9 @@ Compare la acción con el inventario de software esperado. Busque el registro de
 
 ## Comportamiento en la cronología { #timeline-behavior }
 
-Los encabezados contienen valores FILETIME en UTC. No se documenta su significado exacto en el ciclo de vida. Juntei no los interpreta como horas de creación ni de ejecución. Las filas sin hora válida se conservan en el inventario y cuentan como registros sin fecha en `super-timeline`.
+Las horas de encabezado no indican cuándo se creó o modificó un objeto. En pruebas con Windows 11, cada clase e instancia escrita mientras el servicio WMI estaba en ejecución recibió la hora en que el servicio abrió el repositorio, más 100 nanosegundos por escritura. Un objeto creado días después del inicio del servicio mostraba la hora de inicio. `InstanceTime2UTC` repite el `ClassTimeUTC` de la clase de la instancia.
 
-```bash
-juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv --no-compression
-```
+`ClassTimeUTC` e `InstanceTime1UTC` solo indican que Windows escribió el objeto por última vez en esa hora o después. Por eso `super-timeline` no coloca las filas de WMI en la cronología y las cuenta como registros sin fecha. Para fechar la creación de una suscripción, use WMI Activity o los eventos 19–21 de Sysmon.
 
 ## Alcance y límites { #limits }
 
@@ -91,9 +89,9 @@ juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv -
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) busca por separado cadenas que pueden persistir en los datos tras un borrado. Reconstruir el repositorio o reutilizar páginas puede eliminar rastros. Ninguno de los métodos enumera proveedores WMI en vivo.
 
-Se admite el formato 2.2 de la época de Vista con identificadores de 64 caracteres. El formato antiguo de XP no es compatible. La salida informa si se alcanzan los límites de recorrido del índice, datos decodificados o profundidad de herencia.
+Se admite el formato 2.2 de la época de Vista con identificadores de 64 caracteres. El formato antiguo de XP no es compatible. Los límites de recorrido del índice y de datos decodificados crecen con el tamaño de los archivos del repositorio, por lo que un repositorio de servidor grande se lee completo. La profundidad de herencia también está limitada. La salida informa de cualquier límite alcanzado.
 
-Probado con datos de Windows 7, Windows 10 22H2 y Windows Server 2016 y 2019.
+Probado con datos de Windows 7, Windows 10 22H2, Windows 11 y Windows Server 2016 y 2019.
 
 ## Más información { #further-details }
 

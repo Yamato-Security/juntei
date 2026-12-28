@@ -70,7 +70,7 @@ jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID,
 | `ScriptingEngine`, `ScriptFileName`, `ScriptText` | Script engine၊ ရည်ညွှန်းထားသည့် ဖိုင်နှင့် တိုက်ရိုက်ရေးထားသည့် စာသား။ ဖိုင်အမည်သာရှိလျှင် ဖိုင်ထဲမှ စာသား မပါပါ။ |
 | `Filter`, `Consumer`, `MaintainSecurityContext` | မူလ filter နှင့် consumer လမ်းကြောင်းများ၊ security context ကို ဆက်ထိန်းရန် သတ်မှတ်ချက်။ |
 | `FilterStatus`, `FilterRecordID`, `ConsumerStatus`, `ConsumerRecordID` | အစွန်းနှစ်ဖက်ကို ဖြေရှင်းသည့် ရလဒ်နှင့် တစ်ခုတည်းသေချာမှ တွဲပေးသည့် စက်တွင်းမှတ်တမ်း ID။ |
-| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Class ခေါင်းစီးအချိန်နှင့် instance ခေါင်းစီးအချိန်နှစ်ခုကို UTC ဖြင့်ပြသည်။ |
+| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | UTC ဖြင့် ခေါင်းစီးအချိန်များဖြစ်သည်။ ဖန်တီးချိန် မဟုတ်ပါ။ [အချိန်ဇယား](#timeline-behavior) ကိုကြည့်ပါ။ |
 | `Properties` | Class ၏ property အမျိုးအစားများ သို့မဟုတ် instance ၏ အမျိုးအစားပါ တန်ဖိုးများ။ CSV တွင် တူညီသည့် JSON ကို ကွက်တစ်ကွက်၌ ထားသည်။ `CIMObjectOffset` သည် ဒေတာအတွင်း တည်နေရာကို ညွှန်သည်။ ထည့်သွင်းထားသည့် object များကို အဆင့်ဆင့် မဖြည်ပါ။ |
 | `SourceFile`, `IndexFile`, `MappingFile`, `MappingGeneration` | နှိုင်းရမူရင်းလမ်းကြောင်းနှင့် ဖိုင်တွဲတူ အဖော်ဖိုင်အမည်များ။ အသုံးပြုနိုင်သည့် နောက်ဆုံး mapping မျိုးဆက်ကို ရွေးသည်။ |
 | `IndexKey`, `IndexPage`, `RecordID` | အညွှန်းလမ်းကြောင်း၊ အညွှန်းစာမျက်နှာနှင့် object အမှတ် (logical page နှင့် entry ID)။ မူရင်းဖိုင်ကိုပါ ထည့်စဉ်းစားပါ။ |
@@ -79,11 +79,9 @@ jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID,
 
 ## အချိန်ဇယား { #timeline-behavior }
 
-သိုလှောင်ရုံခေါင်းစီးမှ UTC FILETIME များဖြစ်သည်။ သက်တမ်းစက်ဝန်းအရ အဓိပ္ပာယ်အတိအကျကို မှတ်တမ်းမတင်ထားပါ။ Juntei က ဖန်တီးချိန် သို့မဟုတ် လုပ်ဆောင်ချိန်ဟု မသတ်မှတ်ပါ။ အချိန်မရသည့်အတန်းများကို စာရင်းတွင်သိမ်းပြီး `super-timeline` တွင် အချိန်မဲ့ဟု ရေတွက်သည်။
+ခေါင်းစီးအချိန်များသည် object ကို ဖန်တီးချိန် သို့မဟုတ် ပြောင်းလဲချိန် မဟုတ်ပါ။ Windows 11 တွင် စမ်းသပ်ရာ WMI service လည်ပတ်နေစဉ် ရေးသားသည့် class နှင့် instance တိုင်းသည် service က သိုလှောင်ရုံကို ဖွင့်ခဲ့သည့်အချိန်ကို ရရှိပြီး ရေးသားမှုတစ်ကြိမ်လျှင် 100 နာနိုစက္ကန့် တိုးသည်။ Service စတင်ပြီး ရက်အတန်ကြာမှ ဖန်တီးသည့် object တွင်လည်း စတင်ချိန်ကိုသာ ပြသည်။ `InstanceTime2UTC` သည် instance ၏ class ၏ `ClassTimeUTC` နှင့် တူညီသည်။
 
-```bash
-juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv --no-compression
-```
+`ClassTimeUTC` နှင့် `InstanceTime1UTC` က Windows သည် object ကို ထိုအချိန် သို့မဟုတ် ၎င်းနောက်ပိုင်းတွင် နောက်ဆုံးရေးခဲ့ကြောင်းကိုသာ ပြသည်။ ထို့ကြောင့် `super-timeline` သည် WMI အတန်းများကို အချိန်ဇယားတွင် မထည့်ဘဲ အချိန်မဲ့ဟု ရေတွက်သည်။ မှတ်ပုံတင်ချိန်ကို သိရန် WMI Activity မှတ်တမ်း သို့မဟုတ် Sysmon 19–21 ကို ကြည့်ပါ။
 
 ## အကျုံးဝင်မှုနှင့် ကန့်သတ်ချက်များ { #limits }
 
@@ -91,9 +89,9 @@ juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv -
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) က ဖျက်ပြီးနောက် ကျန်ရစ်နိုင်သည့် စာသားများကို ဒေတာအကြမ်းမှ သီးခြားရှာသည်။ သိုလှောင်ရုံပြန်တည်ခြင်း သို့မဟုတ် စာမျက်နှာပြန်သုံးခြင်းက သက်သေအဟောင်းကို ဖျက်နိုင်သည်။ နည်းနှစ်မျိုးလုံးသည် လက်ရှိ WMI provider များကို မစာရင်းပြုပါ။
 
-Vista ခေတ် 2.2 ပုံစံနှင့် စာလုံး 64 လုံးပါ ID များကို ဖတ်နိုင်သည်။ XP ပုံစံဟောင်းကို မပံ့ပိုးပါ။ အညွှန်းလိုက်ရှာမှု၊ ဖြည်သည့်ဒေတာနှင့် ဆက်ခံမှုအနက်ကို ကန့်သတ်ပြီး ရောက်သည့်အခါ အထွက်တွင် အသိပေးသည်။
+Vista ခေတ် 2.2 ပုံစံနှင့် စာလုံး 64 လုံးပါ ID များကို ဖတ်နိုင်သည်။ XP ပုံစံဟောင်းကို မပံ့ပိုးပါ။ အညွှန်းလိုက်ရှာမှုနှင့် ဖြည်သည့်ဒေတာ ကန့်သတ်ချက်များသည် သိုလှောင်ရုံဖိုင်အရွယ်အစားနှင့်အတူ တိုးလာသဖြင့် ဆာဗာ၏ သိုလှောင်ရုံကြီးကိုလည်း အပြည့်ဖတ်သည်။ ဆက်ခံမှုအနက်ကိုလည်း ကန့်သတ်ထားသည်။ ကန့်သတ်ချက်တစ်ခုခုသို့ ရောက်သည့်အခါ အထွက်တွင် အသိပေးသည်။
 
-Windows 7၊ Windows 10 22H2 နှင့် Windows Server 2016၊ 2019 တွင် စမ်းသပ်ထားသည်။
+Windows 7၊ Windows 10 22H2၊ Windows 11 နှင့် Windows Server 2016၊ 2019 တွင် စမ်းသပ်ထားသည်။
 
 ## အသေးစိတ် { #further-details }
 

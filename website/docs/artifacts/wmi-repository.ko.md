@@ -70,7 +70,7 @@ jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID,
 | `ScriptingEngine`, `ScriptFileName`, `ScriptText` | 스크립트 엔진, 참조 파일과 인라인 내용입니다. 파일 이름만 있으면 그 내용은 포함되지 않습니다. |
 | `Filter`, `Consumer`, `MaintainSecurityContext` | 필터 및 소비자의 원래 참조 경로와 보안 컨텍스트 유지 여부입니다. |
 | `FilterStatus`, `FilterRecordID`, `ConsumerStatus`, `ConsumerRecordID` | 각 참조의 확인 상태와 대상이 하나일 때 해당 로컬 레코드 ID입니다. |
-| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | 클래스 헤더 시각과 인스턴스 헤더의 두 시각이며 모두 UTC입니다. |
+| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | UTC 헤더 시각입니다. 생성 시각이 아닙니다. [타임라인 처리](#timeline-behavior)를 참조하세요. |
 | `Properties` | 클래스에 선언된 속성 형식 또는 인스턴스의 형식별 값입니다. CSV에서는 같은 객체를 셀 하나에 JSON으로 저장합니다. `CIMObjectOffset`은 데이터 영역 안의 위치입니다. 내장 객체는 재귀 디코딩하지 않습니다. |
 | `SourceFile`, `IndexFile`, `MappingFile`, `MappingGeneration` | 상대 원본 경로와 같은 폴더의 관련 파일 이름입니다. 읽을 수 있는 최신 매핑 세대를 선택합니다. |
 | `IndexKey`, `IndexPage`, `RecordID` | 인덱스 경로, 논리 인덱스 페이지와 객체 식별자(논리 객체 페이지와 항목 ID)입니다. 원본 파일도 함께 식별에 사용하세요. |
@@ -79,11 +79,9 @@ jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID,
 
 ## 타임라인 처리 { #timeline-behavior }
 
-헤더의 값은 UTC FILETIME입니다. 수명 주기상 정확히 어떤 시점인지는 문서화되어 있지 않습니다. Juntei는 이를 생성 또는 실행 시각으로 간주하지 않습니다. 유효한 시각이 없는 행도 목록에 남고 `super-timeline`에서 시각 없는 레코드로 집계합니다.
+헤더 시각은 개체를 만들거나 변경한 시각이 아닙니다. Windows 11에서 테스트한 결과, WMI 서비스가 실행되는 동안 기록된 클래스와 인스턴스에는 서비스가 리포지토리를 연 시각에 쓰기마다 100나노초를 더한 값이 기록되었습니다. 서비스 시작 며칠 후에 만든 개체에도 시작 시각이 기록되었습니다. `InstanceTime2UTC`는 인스턴스 클래스의 `ClassTimeUTC`와 같은 값입니다.
 
-```bash
-juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv --no-compression
-```
+`ClassTimeUTC`와 `InstanceTime1UTC`로 알 수 있는 것은 Windows가 그 시각 이후에 개체를 마지막으로 기록했다는 사실뿐입니다. 따라서 `super-timeline`은 WMI 행을 타임라인에 넣지 않고 시각 없는 레코드로 집계합니다. 등록 시점은 WMI Activity 로그나 Sysmon 이벤트 19~21에서 확인하세요.
 
 ## 범위와 제한 { #limits }
 
@@ -91,9 +89,9 @@ juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv -
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription)는 삭제 후 남을 수 있는 문자열을 별도로 검색합니다. 리포지토리를 다시 빌드하거나 페이지를 재사용하면 이전 증거가 사라질 수 있습니다. 두 방법 모두 실행 중인 WMI 공급자를 열거하지 않습니다.
 
-64자 식별자를 사용하는 Vista 세대의 2.2 형식을 지원합니다. 이전 XP 형식은 지원하지 않습니다. 인덱스 탐색량, 디코딩 양과 상속 깊이를 제한하고 한도에 도달하면 출력에 기록합니다.
+64자 식별자를 사용하는 Vista 세대의 2.2 형식을 지원합니다. 이전 XP 형식은 지원하지 않습니다. 인덱스 탐색량과 디코딩 양의 한도는 리포지토리 파일 크기에 따라 늘어나므로 큰 서버 리포지토리도 끝까지 읽습니다. 상속 깊이에도 한도가 있습니다. 한도에 도달하면 출력에 기록합니다.
 
-Windows 7, Windows 10 22H2, Windows Server 2016 및 2019에서 수집한 데이터로 테스트했습니다.
+Windows 7, Windows 10 22H2, Windows 11, Windows Server 2016 및 2019에서 수집한 데이터로 테스트했습니다.
 
 ## 추가 자료 { #further-details }
 

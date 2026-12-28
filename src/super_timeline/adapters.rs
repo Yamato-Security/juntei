@@ -1751,7 +1751,9 @@ fn build(
         "cryptnet-url-cache" => activity::cryptnet_url_cache(&mut b),
         "dpapi" => activity::dpapi(&mut b),
         "certlog" => activity::certlog(&mut b),
-        "wmi-repository" => activity::wmi_repository(&mut b),
+        // A WMI header time is when the service opened the repository in the session that last
+        // wrote the object, not when the object was made. Records stay in the parsed input only.
+        "wmi-repository" => {}
         "scheduled-tasks" => activity::scheduled_tasks(&mut b),
         "firewall" => activity::firewall(&mut b),
         "notepad-tabs" => activity::notepad_tabs(&mut b),

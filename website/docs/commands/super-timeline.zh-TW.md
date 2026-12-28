@@ -155,7 +155,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 | RecentDocs、MRU、開啟／另存新檔 MRU、ShellBags、Office | 所記錄的使用／信任／殼層項目時間及機碼脈絡。清單的機碼時間並不是清單中每個項目各自的最後使用時間。 |
 | SAM 與 LSA 機密資訊 | 所記錄的帳戶登入／密碼／到期或機密資訊設定中繼資料，以及相關的機碼時間。這些並不能取代驗證事件記錄。 |
 | [DPAPI](../artifacts/dpapi.md#timeline-behavior) | 認證管理員認證資訊的最後寫入時間（僅限已開啟者，因為這個時間經過加密）、保存庫認證資訊的最後寫入時間，以及慣用主金鑰的到期時間，並以目標或檔案作為路徑。即使來源是以 `--reveal` 產生的輸出，任何事件也不會包含機密資訊。主金鑰與 CREDHIST 項目本身不含任何時間。 |
-| [WMI 存放庫](../artifacts/wmi-repository.md#timeline-behavior) | 存放庫標頭記錄的是 UTC FILETIME，未明確記載其代表的生命週期階段。Juntei 不會將其視為建立或執行時間。沒有可用時間的紀錄仍保留於清冊中，`super-timeline` 會將其計入無時間紀錄。 |
+| [WMI 存放庫](../artifacts/wmi-repository.md#timeline-behavior) | 不放入時間軸。存放庫標頭時間是 WMI 服務開啟存放庫的時間，而非物件建立或變更的時間。這些紀錄計入無時間紀錄。 |
 | 服務、TaskCache、登錄自動啟動項目、BCD | 機碼／設定中繼資料，以及明確記錄的排程工作時間。單憑服務機碼的寫入，並不能證明服務曾經執行。 |
 | 網路與 USB | 網路設定檔／租約，以及裝置安裝／連接／移除欄位，並附上登錄機碼脈絡。原生 USB 輸出中，使用者 MountPoints2 的時間會保留其對應的使用者登錄區來源。 |
 | 系統資訊、已安裝程式、AppCompat、應用程式歷程 | 明確的安裝、關機、清冊／活動以及機碼中繼資料欄位。原生系統資訊的設定檔／版本陣列會保留其巢狀時間。 |

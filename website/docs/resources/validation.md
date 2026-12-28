@@ -628,7 +628,7 @@ research, specifications, and public evidence sources.
 
 ## WMI Repository { #wmi-repository }
 
-Tested on Windows 7, Windows 10 22H2 and Windows Server 2016 and 2019.
+Tested on Windows 7, Windows 10 22H2, Windows 11 and Windows Server 2016 and 2019.
 
 Across the three public Windows 7 repositories, all 5,936 indexed instances matched the corrected python-cim reference, including namespace, class, 24,356 property values and both header times to the microsecond. Embedded objects were compared by offset.
 

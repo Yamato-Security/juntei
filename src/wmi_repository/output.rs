@@ -356,6 +356,13 @@ pub(super) fn export(
                 "Indexed"
             };
             for record in &inventory.records {
+                let expanded;
+                let record = if record.deferred {
+                    expanded = inventory.expand(record, &mut store);
+                    &expanded
+                } else {
+                    record
+                };
                 stats.count(record.kind);
                 let mut row = common.clone();
                 let mut problems = Vec::new();

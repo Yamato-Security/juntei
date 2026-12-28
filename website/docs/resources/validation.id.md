@@ -619,7 +619,7 @@ format, spesifikasi, dan sumber bukti publik.
 
 ## Repositori WMI { #wmi-repository }
 
-Diuji dengan Windows 7, Windows 10 22H2, serta Windows Server 2016 dan 2019.
+Diuji dengan Windows 7, Windows 10 22H2, Windows 11, serta Windows Server 2016 dan 2019.
 
 Pada tiga repositori publik Windows 7, seluruh 5.936 instans terindeks cocok dengan hasil acuan python-cim yang telah dikoreksi, termasuk ruang nama, kelas, 24.356 nilai properti, dan kedua waktu header hingga mikrodetik. Objek tertanam dibandingkan melalui offset.
 

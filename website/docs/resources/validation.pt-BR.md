@@ -629,7 +629,7 @@ formatos, especificações e fontes de evidências públicas.
 
 ## Repositório WMI { #wmi-repository }
 
-Testado com dados do Windows 7, Windows 10 22H2 e Windows Server 2016 e 2019.
+Testado com dados do Windows 7, Windows 10 22H2, Windows 11 e Windows Server 2016 e 2019.
 
 Todas as 5.936 instâncias indexadas nos três repositórios públicos do Windows 7 coincidiram com a referência corrigida do python-cim. A comparação incluiu namespace, classe, 24.356 valores de propriedades e os dois horários do cabeçalho com precisão de microssegundo. Os objetos embutidos foram comparados pelo deslocamento.
 

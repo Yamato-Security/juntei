@@ -70,7 +70,7 @@ jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID,
 | `ScriptingEngine`, `ScriptFileName`, `ScriptText` | محرك النصوص البرمجية وملف النص المشار إليه والمحتوى المضمن. لا يتضمن اسم الملف وحده محتوياته. |
 | `Filter`, `Consumer`, `MaintainSecurityContext` | مسارا المرشح والمستهلك الأصليان وما إذا كان يجب الاحتفاظ بسياق الأمان. |
 | `FilterStatus`, `FilterRecordID`, `ConsumerStatus`, `ConsumerRecordID` | نتيجة تحديد كل طرف ومعرّف السجل المحلي عند وجود تطابق وحيد. |
-| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | وقت ترويسة الفئة ووقتان منفصلان لترويسة المثيل بالتوقيت العالمي المنسق. |
+| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | أوقات الترويسة بالتوقيت العالمي المنسق. ليست أوقات إنشاء. راجع [التعامل مع الخط الزمني](#timeline-behavior). |
 | `Properties` | أنواع الخصائص المعلنة للفئات أو القيم ذات الأنواع المحددة للمثيلات. يخزن CSV الكائن نفسه بتنسيق JSON في خلية واحدة. يشير `CIMObjectOffset` إلى موضع في منطقة البيانات. لا يفك المحلل ترميز الكائنات المضمنة بشكل متكرر. |
 | `SourceFile`, `IndexFile`, `MappingFile`, `MappingGeneration` | مسار المصدر النسبي وأسماء الملفات المرافقة في المجلد نفسه. يُختار أحدث جيل صالح من ملفات التعيين. |
 | `IndexKey`, `IndexPage`, `RecordID` | مسار الفهرس وصفحة الفهرس المنطقية وهوية الكائن (صفحة الكائن المنطقية ومعرّف الإدخال). ضمّن ملف المصدر في الهوية. |
@@ -79,11 +79,9 @@ jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID,
 
 ## التعامل مع الخط الزمني { #timeline-behavior }
 
-هذه قيم FILETIME بالتوقيت العالمي المنسق في ترويسات المستودع. لا توجد وثائق تحدد معناها الدقيق ضمن دورة حياة الكائن. لا ينسب Juntei إليها وقت إنشاء أو تنفيذ. تظل الصفوف بلا وقت صالح في الجرد ويحسبها `super-timeline` ضمن السجلات غير المؤقتة.
+لا تدل أوقات الترويسة على وقت إنشاء الكائن أو تغييره. في اختبارات على Windows 11، حصلت كل فئة ومثيل كُتبا أثناء تشغيل خدمة WMI على الوقت الذي فتحت فيه الخدمة المستودع، مضافاً إليه 100 نانوثانية لكل عملية كتابة. وأظهر كائن أُنشئ بعد بدء الخدمة بأيام وقت البدء. يكرر `InstanceTime2UTC` قيمة `ClassTimeUTC` لفئة المثيل.
 
-```bash
-juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv --no-compression
-```
+لا يدل `ClassTimeUTC` و`InstanceTime1UTC` إلا على أن Windows كتب الكائن آخر مرة في ذلك الوقت أو بعده. لذلك لا يضع `super-timeline` صفوف WMI على الخط الزمني ويحسبها ضمن السجلات غير المؤقتة. لتحديد وقت التسجيل، ابحث في سجل نشاط WMI أو أحداث Sysmon من 19 إلى 21.
 
 ## التغطية والحدود { #limits }
 
@@ -91,9 +89,9 @@ juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv -
 
 يبحث [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) بشكل منفصل في البيانات الخام عن سلاسل معينة قد تبقى بعد الحذف. قد تضيع الأدلة القديمة عند إعادة بناء المستودع أو إعادة استخدام الصفحات. لا تسرد أي من الطريقتين موفري WMI العاملين حالياً.
 
-يدعم القارئ تنسيق 2.2 منذ Vista بمعرّفات من 64 حرفاً. لا يدعم تنسيق XP القديم. يحد من اجتياز الفهرس وحجم البيانات المفكوكة وعمق الوراثة ويذكر في المخرجات عند بلوغ الحدود.
+يدعم القارئ تنسيق 2.2 منذ Vista بمعرّفات من 64 حرفاً. لا يدعم تنسيق XP القديم. تزداد حدود اجتياز الفهرس وحجم البيانات المفكوكة مع حجم ملفات المستودع، لذا يُقرأ مستودع الخادم الكبير بالكامل. عمق الوراثة محدود أيضاً. ويُذكر في المخرجات أي حد يتم بلوغه.
 
-اختُبر على Windows 7 وWindows 10 22H2 وWindows Server 2016 و2019.
+اختُبر على Windows 7 وWindows 10 22H2 وWindows 11 وWindows Server 2016 و2019.
 
 ## مزيد من التفاصيل { #further-details }
 

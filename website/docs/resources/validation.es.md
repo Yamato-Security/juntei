@@ -647,7 +647,7 @@ referencia, investigaciones sobre formatos, especificaciones y fuentes de eviden
 
 ## Repositorio WMI { #wmi-repository }
 
-Probado con datos de Windows 7, Windows 10 22H2 y Windows Server 2016 y 2019.
+Probado con datos de Windows 7, Windows 10 22H2, Windows 11 y Windows Server 2016 y 2019.
 
 Las 5936 instancias indexadas de tres repositorios públicos de Windows 7 coincidieron con la referencia corregida de python-cim. Se compararon espacios de nombres, clases, 24 356 valores de propiedades y las dos horas del encabezado al microsegundo. Los objetos incrustados se compararon por desplazamiento.
 

@@ -70,7 +70,7 @@ Comparez l’action à l’inventaire logiciel attendu. Recherchez l’enregistr
 | `ScriptingEngine`, `ScriptFileName`, `ScriptText` | Moteur de script, fichier référencé et contenu intégré. Le nom d’un fichier seul ne donne pas son contenu. |
 | `Filter`, `Consumer`, `MaintainSecurityContext` | Chemins d’origine du filtre et du consommateur et maintien éventuel du contexte de sécurité. |
 | `FilterStatus`, `FilterRecordID`, `ConsumerStatus`, `ConsumerRecordID` | Résolution de chaque référence et identifiant local en cas de correspondance unique. |
-| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Heure de l’en-tête de classe et deux heures distinctes de l’en-tête d’instance, en UTC. |
+| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Heures d’en-tête en UTC. Ce ne sont pas des heures de création. Voir [Chronologie](#timeline-behavior). |
 | `Properties` | Types des propriétés déclarées ou valeurs typées de l’instance. En CSV, le même objet est écrit en JSON dans une cellule. `CIMObjectOffset` désigne une position dans la zone de données. Les objets imbriqués ne sont pas décodés récursivement. |
 | `SourceFile`, `IndexFile`, `MappingFile`, `MappingGeneration` | Chemin relatif de la source et fichiers associés du même dossier. La génération de correspondance exploitable la plus récente est sélectionnée. |
 | `IndexKey`, `IndexPage`, `RecordID` | Chemin dans l’index, page logique d’index et identifiant d’objet (page logique et identifiant d’entrée). Incluez le fichier source dans l’identification. |
@@ -79,11 +79,9 @@ Comparez l’action à l’inventaire logiciel attendu. Recherchez l’enregistr
 
 ## Chronologie { #timeline-behavior }
 
-Les en-têtes contiennent des valeurs FILETIME en UTC. Leur rôle précis dans le cycle de vie est inconnu. Juntei ne leur attribue aucune création ou exécution. Les lignes sans heure exploitable restent dans l’inventaire et sont comptabilisées comme non datées dans `super-timeline`.
+Les heures d’en-tête n’indiquent pas quand un objet a été créé ou modifié. Lors de tests sous Windows 11, chaque classe et instance écrite pendant l’exécution du service WMI a reçu l’heure à laquelle le service a ouvert le référentiel, plus 100 nanosecondes par écriture. Un objet créé plusieurs jours après le démarrage du service affichait l’heure de démarrage. `InstanceTime2UTC` reprend le `ClassTimeUTC` de la classe de l’instance.
 
-```bash
-juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv --no-compression
-```
+`ClassTimeUTC` et `InstanceTime1UTC` indiquent seulement que Windows a écrit l’objet pour la dernière fois à cette heure ou après. `super-timeline` ne place donc pas les lignes WMI dans la chronologie et les comptabilise comme non datées. Pour dater un enregistrement, consultez le journal WMI Activity ou les événements Sysmon 19 à 21.
 
 ## Périmètre et limites { #limits }
 
@@ -91,9 +89,9 @@ juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv -
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) cherche séparément dans les données brutes des chaînes pouvant subsister après suppression. Une reconstruction ou la réutilisation des pages peut effacer ces traces. Aucune des méthodes n’énumère les fournisseurs WMI en direct.
 
-Le lecteur prend en charge le format 2.2 introduit avec Vista et ses identifiants de 64 caractères. Le format XP est exclu. Les limites de parcours de l’index, de données décodées et de profondeur d’héritage sont signalées lorsqu’elles sont atteintes.
+Le lecteur prend en charge le format 2.2 introduit avec Vista et ses identifiants de 64 caractères. Le format XP est exclu. Les limites de parcours de l’index et de données décodées augmentent avec la taille des fichiers du référentiel, si bien qu’un grand référentiel de serveur est lu en entier. La profondeur d’héritage est également limitée. Toute limite atteinte est signalée dans la sortie.
 
-Tests réalisés sur des données de Windows 7, Windows 10 22H2 et Windows Server 2016 et 2019.
+Tests réalisés sur des données de Windows 7, Windows 10 22H2, Windows 11 et Windows Server 2016 et 2019.
 
 ## Pour aller plus loin { #further-details }
 

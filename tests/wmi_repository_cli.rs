@@ -34,6 +34,8 @@ const CLASSES: [&str; 5] = [
     "ActiveScriptEventConsumer",
     "__FilterToConsumerBinding",
 ];
+/// An ordinary class: its instances are neither namespaces nor subscription records.
+const SETTING: &str = "Lab_Setting";
 
 fn sha(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
@@ -197,10 +199,17 @@ fn node(keys: &[String]) -> Vec<u8> {
 }
 
 fn fixture(path: &Path, consumer: &str) {
-    repository(path, consumer, "Lab", false)
+    repository(path, consumer, "Lab", false, &[])
 }
 
-fn repository(path: &Path, consumer: &str, child: &str, duplicate_filter: bool) {
+/// `settings`: name and value of each ordinary instance to add after the standard objects.
+fn repository(
+    path: &Path,
+    consumer: &str,
+    child: &str,
+    duplicate_filter: bool,
+    settings: &[[&str; 2]],
+) {
     fs::create_dir_all(path).unwrap();
     let [namespace, filter, base, script, binding] = CLASSES;
     let mut objects = vec![
@@ -285,6 +294,14 @@ fn repository(path: &Path, consumer: &str, child: &str, duplicate_filter: bool) 
     if duplicate_filter {
         objects.push(objects[6].clone());
     }
+    let mut extra_classes = Vec::new();
+    if !settings.is_empty() {
+        extra_classes.push(objects.len());
+        objects.push((NS, SETTING, definition(SETTING, "", 0, &["Name", "Value"])));
+        for pair in settings {
+            objects.push((NS, SETTING, instance(SETTING, pair, true)));
+        }
+    }
     let mut keys = Vec::new();
     let mut pages = Vec::new();
     for (i, (ns, class, raw)) in objects.into_iter().enumerate() {
@@ -305,7 +322,7 @@ fn repository(path: &Path, consumer: &str, child: &str, duplicate_filter: bool) 
             continuation[..raw.len() - n].copy_from_slice(&raw[n..]);
             pages.push(continuation);
         }
-        let suffix = if i < CLASSES.len() {
+        let suffix = if i < CLASSES.len() || extra_classes.contains(&i) {
             format!("CD_{}", id(class))
         } else {
             format!("CI_{}/IL_{}", id(class), id(&i.to_string()))
@@ -444,6 +461,59 @@ fn resolves_inherited_keys_preserves_exact_values_and_agrees_across_formats() {
 }
 
 #[test]
+fn ordinary_instances_are_decoded_in_index_order_when_their_rows_are_written() {
+    let t = tempfile::tempdir().unwrap();
+    let settings = [["Retention", "30 days"], ["Owner", "Fixture team"]];
+    repository(t.path(), CONSUMER, "Lab", false, &settings);
+    let data = rows(&good(parse(t.path(), "jsonl")));
+    assert_eq!(data.len(), 12);
+    assert_eq!(data, rows(&good(parse(t.path(), "json"))));
+    let ordinary: Vec<_> = data
+        .iter()
+        .filter(|r| r["RecordType"] == "Instance")
+        .collect();
+    assert_eq!(ordinary.len(), 2);
+    for (row, [name, value]) in ordinary.iter().zip(settings) {
+        assert_eq!(row["Class"], SETTING);
+        assert_eq!(row["Namespace"], NS);
+        assert_eq!(row["State"], "Indexed");
+        assert_eq!(row["Name"], name);
+        assert_eq!(row["Properties"]["Value"], value);
+        assert!(row["Offset"].is_u64());
+    }
+    // Classes first, then every instance in object page order, as before deferral.
+    let pages: Vec<_> = data
+        .iter()
+        .skip_while(|r| r["RecordType"] == "Class")
+        .map(|r| r["LogicalPage"].as_u64().unwrap())
+        .collect();
+    assert_eq!(pages.len(), 6);
+    assert!(pages.is_sorted());
+    assert_eq!(kind(&data, "Binding")["ConsumerStatus"], "Resolved");
+
+    // A damaged ordinary instance keeps its locator, class and reason.
+    let offset = ordinary[1]["Offset"].as_u64().unwrap() as usize;
+    let record = ordinary[1]["RecordID"].clone();
+    let f = t.path().join("ObJeCtS.DaTa");
+    let mut bytes = fs::read(&f).unwrap();
+    put(&mut bytes, offset + 144, 1);
+    fs::write(&f, bytes).unwrap();
+    let data = rows(&good(parse(t.path(), "jsonl")));
+    let damaged = data.iter().find(|r| r["RecordID"] == record).unwrap();
+    assert_eq!(damaged["RecordType"], "Problem");
+    assert_eq!(damaged["State"], "Undecoded");
+    assert_eq!(damaged["Class"], SETTING);
+    assert_eq!(damaged["Offset"], offset);
+    assert!(
+        damaged["Problems"]
+            .as_str()
+            .unwrap()
+            .contains("inconsistent instance length")
+    );
+    assert_eq!(kind(&data, "Instance")["Name"], "Retention");
+}
+
+#[test]
 fn isolated_repositories_keep_broken_references_and_unsupported_inputs_visible() {
     let t = tempfile::tempdir().unwrap();
     let other = t.path().join("other");
@@ -538,7 +608,7 @@ fn refuses_to_overwrite_evidence_even_through_hard_links() {
 }
 
 #[test]
-fn auto_parse_manifest_combined_export_and_repository_header_times() {
+fn auto_parse_manifest_combined_export_and_untimed_header_times() {
     let t = tempfile::tempdir().unwrap();
     let evidence = t.path().join("evidence");
     let repo = evidence.join("HOST1/C/Windows/System32/wbem/Repository");
@@ -606,18 +676,12 @@ fn auto_parse_manifest_combined_export_and_repository_header_times() {
         "jsonl",
         "-C",
     ]));
+    // Header times are not creation times: every row stays in the parsed input only.
     assert!(
-        msg.contains("Timeline events: 11") && msg.contains("Untimed records: 1"),
+        msg.contains("Timeline events: 0") && msg.contains("Untimed records: 9"),
         "{msg}"
     );
-    let events = rows(&fs::read_to_string(super_out).unwrap());
-    assert_eq!(events.len(), 11);
-    assert!(
-        events
-            .iter()
-            .all(|e| e["TimestampType"].as_str().unwrap().contains("WMI")
-                && e["SourceFile"] == c["SourceFile"])
-    );
+    assert!(rows(&fs::read_to_string(super_out).unwrap_or_default()).is_empty());
     assert_eq!(files(&evidence), before);
 }
 
@@ -738,7 +802,7 @@ fn all_truncated_input_structures_fail_without_panicking() {
 fn ambiguous_filter_and_remote_consumer_are_never_guessed() {
     let dir = tempfile::tempdir().unwrap();
     let remote = r#"\\server\root\Lab:ActiveScriptEventConsumer.Name="Viewer""#;
-    repository(dir.path(), remote, "Lab", true);
+    repository(dir.path(), remote, "Lab", true, &[]);
     let data = rows(&good(parse(dir.path(), "jsonl")));
     let binding = kind(&data, "Binding");
     assert_eq!(binding["FilterStatus"], "Ambiguous");
@@ -751,7 +815,7 @@ fn ambiguous_filter_and_remote_consumer_are_never_guessed() {
 #[test]
 fn a_broken_namespace_name_is_retained_but_cannot_supply_a_path() {
     let dir = tempfile::tempdir().unwrap();
-    repository(dir.path(), CONSUMER, r"Bad\Name", false);
+    repository(dir.path(), CONSUMER, r"Bad\Name", false, &[]);
     let data = rows(&good(parse(dir.path(), "jsonl")));
     let namespace = kind(&data, "Namespace");
     assert_eq!(namespace["Name"], r"Bad\Name");

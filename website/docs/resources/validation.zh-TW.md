@@ -452,7 +452,7 @@ TeamViewer 15.50.5，其連線清單產生了與 plaso 相同的值，其記錄�
 
 ## WMI 存放庫 { #wmi-repository }
 
-已使用 Windows 7、Windows 10 22H2、Windows Server 2016 和 2019 的資料測試。
+已使用 Windows 7、Windows 10 22H2、Windows 11、Windows Server 2016 和 2019 的資料測試。
 
 在三個公開的 Windows 7 存放庫中，全部 5,936 個索引執行個體都與修正後的 python-cim 參考結果相符，包括命名空間、類別、24,356 個屬性值及精確至微秒的兩個標頭時間。內嵌物件依位移比對。
 

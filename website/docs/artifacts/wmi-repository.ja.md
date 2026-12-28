@@ -70,7 +70,7 @@ jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID,
 | `ScriptingEngine`, `ScriptFileName`, `ScriptText` | スクリプト エンジン、参照先のファイル、埋め込みスクリプト。ファイル名だけでは内容は分かりません。 |
 | `Filter`, `Consumer`, `MaintainSecurityContext` | フィルターとコンシューマーの元の参照パス、およびセキュリティ コンテキストを維持するかどうか。 |
 | `FilterStatus`, `FilterRecordID`, `ConsumerStatus`, `ConsumerRecordID` | 各参照の解決結果と、一意に特定できた場合のローカル レコード ID。 |
-| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | クラス ヘッダーの時刻とインスタンス ヘッダーの 2 つの時刻。いずれも UTC です。 |
+| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | UTC のヘッダー時刻です。作成時刻ではありません。[タイムラインでの扱い](#timeline-behavior)を参照してください。 |
 | `Properties` | クラスの場合は宣言されたプロパティの型、インスタンスの場合は型を保持した値です。CSV では 1 セル内に JSON 形式で格納します。`CIMObjectOffset` はデータ領域内の位置です。埋め込みオブジェクトは再帰的にはデコードしません。 |
 | `SourceFile`, `IndexFile`, `MappingFile`, `MappingGeneration` | ソースの相対パスと同じフォルダーにある関連ファイルの名前。読み取り可能な最新世代のマッピングを選択します。 |
 | `IndexKey`, `IndexPage`, `RecordID` | インデックス パス、論理インデックス ページ、オブジェクトの識別子（論理ページ番号とエントリ ID）。識別にはソース ファイルも含めます。 |
@@ -79,11 +79,9 @@ jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID,
 
 ## タイムラインでの扱い { #timeline-behavior }
 
-ヘッダーには UTC の FILETIME が記録されています。どの操作の時刻かは明文化されていません。作成時刻や実行時刻とは扱いません。有効な時刻がないレコードも解析結果に残り、`super-timeline` では時刻なしとして集計します。
+ヘッダー時刻は、オブジェクトを作成または変更した時刻ではありません。Windows 11 での検証では、WMI サービスの実行中に書き込まれたクラスとインスタンスに、サービスがリポジトリを開いた時刻へ書き込みごとに 100 ナノ秒を加えた値が記録されました。サービスの開始から数日後に作成したオブジェクトにも開始時刻が記録されました。`InstanceTime2UTC` はインスタンスのクラスの `ClassTimeUTC` と同じ値です。
 
-```bash
-juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv --no-compression
-```
+`ClassTimeUTC` と `InstanceTime1UTC` からわかるのは、Windows がその時刻以降にオブジェクトを最後に書き込んだことだけです。そのため `super-timeline` は WMI の行をタイムラインに載せず、時刻なしとして集計します。登録の日時は WMI Activity ログや Sysmon イベント 19～21 で確認してください。
 
 ## 対応範囲と制限 { #limits }
 
@@ -91,9 +89,9 @@ juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv -
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) は削除後も残り得る文字列を別途検索します。リポジトリの再構築やページの再利用で古い記録が失われることがあります。いずれも稼働中の WMI プロバイダーに問い合わせません。
 
-64 文字の識別子を使う Vista 世代の 2.2 形式に対応し、旧 XP 形式には対応していません。インデックスの走査量、デコード量、継承の深さに上限があり、上限に達した場合は結果に記録します。
+64 文字の識別子を使う Vista 世代の 2.2 形式に対応し、旧 XP 形式には対応していません。インデックスの走査量とデコード量の上限はリポジトリ ファイルのサイズに応じて増えるため、大きなサーバーのリポジトリも最後まで読み取ります。継承の深さにも上限があります。上限に達した場合は結果に記録します。
 
-Windows 7、Windows 10 22H2、Windows Server 2016 および 2019 で取得したデータで検証しました。
+Windows 7、Windows 10 22H2、Windows 11、Windows Server 2016 および 2019 で取得したデータで検証しました。
 
 ## 詳細資料 { #further-details }
 

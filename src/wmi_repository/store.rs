@@ -24,12 +24,36 @@ use std::path::Path;
 
 const PAGE: usize = 8192;
 const MAX_MAP_PAGES: usize = 524_288;
-const MAX_INDEX_PAGES: usize = 32_768;
-const MAX_KEYS: usize = 200_000;
 const MAX_OBJECT: usize = 8 << 20;
-const MAX_OBJECT_BYTES: usize = 512 << 20;
 
 type Result<T> = std::result::Result<T, String>;
+
+/// Budgets for one repository. The minimums bound damaged or hostile input. A healthy server
+/// repository can exceed a gigabyte, so each budget also grows with the file it applies to.
+/// Input of a given size can then never use more than a fixed multiple of that size.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Limits {
+    /// Index pages to visit.
+    pub index_pages: usize,
+    /// Object locators to keep. Real indexes hold one per few hundred bytes.
+    pub keys: usize,
+    /// Object bytes to read, including repeated continuation pages.
+    pub object_bytes: usize,
+    /// Decoded classes and subscription-related instances kept until output.
+    pub retained: usize,
+}
+
+impl Limits {
+    pub fn new(objects_len: u64, index_len: u64) -> Self {
+        let size = |n: u64| usize::try_from(n).unwrap_or(usize::MAX);
+        Self {
+            index_pages: size(index_len / PAGE as u64 + 1).max(32_768),
+            keys: size(index_len / 64).max(200_000),
+            object_bytes: size(objects_len.saturating_mul(2)).max(512 << 20),
+            retained: size(objects_len.saturating_mul(2)).max(192 << 20),
+        }
+    }
+}
 
 /// A bounded cursor over a page, record or subregion. Offsets in one region must
 /// never be able to read through into the next one.
@@ -165,6 +189,10 @@ impl Pages {
         })
     }
 
+    fn len(&self) -> u64 {
+        self.file.metadata().map_or(0, |m| m.len())
+    }
+
     fn page(&mut self, physical: u32) -> Result<&[u8]> {
         if self.last != Some(physical) {
             self.last = None;
@@ -180,7 +208,7 @@ impl Pages {
 
 /// An object-bearing CD (class) or IL (instance) index path. The final three
 /// decimal components identify the first page, the ID in its directory and size.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub(super) struct Key {
     pub path: String,
     pub index_page: u32,
@@ -326,7 +354,7 @@ impl<'a> Node<'a> {
     }
 }
 
-fn index(file: &mut Pages, map: &Map, issues: &mut Issues) -> Result<Vec<Key>> {
+fn index(file: &mut Pages, map: &Map, limits: Limits, issues: &mut Issues) -> Result<Vec<Key>> {
     let mut todo = vec![map.root];
     let mut visited = HashSet::from([map.root]);
     let mut keys = Vec::new();
@@ -346,7 +374,7 @@ fn index(file: &mut Pages, map: &Map, issues: &mut Issues) -> Result<Vec<Key>> {
             }
         };
         for child in words(node.children).filter(|&c| c != 0 && c != u32::MAX) {
-            if visited.len() >= MAX_INDEX_PAGES {
+            if visited.len() >= limits.index_pages {
                 issues.add("index traversal limit reached");
                 break;
             }
@@ -358,7 +386,7 @@ fn index(file: &mut Pages, map: &Map, issues: &mut Issues) -> Result<Vec<Key>> {
         }
         for &start in &node.starts {
             total += 1;
-            if total > MAX_KEYS * 3 || keys.len() == MAX_KEYS {
+            if total > limits.keys.saturating_mul(3) || keys.len() == limits.keys {
                 issues.add("index key limit reached");
                 return Ok(keys);
             }
@@ -382,6 +410,7 @@ pub(super) struct Store {
     objects: Pages,
     data: Map,
     left: usize,
+    pub limits: Limits,
     pub mapping: String,
     pub generation: u32,
 }
@@ -390,6 +419,7 @@ impl Store {
     pub fn open(input: &Input, issues: &mut Issues) -> Result<(Self, Vec<Key>)> {
         let objects = Pages::open(input.path.as_deref().ok_or("missing OBJECTS.DATA")?)?;
         let mut tree = Pages::open(input.index.as_deref().ok_or("missing INDEX.BTR")?)?;
+        let limits = Limits::new(objects.len(), tree.len());
         if input.mappings.is_empty() {
             return Err("missing MAPPING1.MAP to MAPPING3.MAP".into());
         }
@@ -405,7 +435,7 @@ impl Store {
         }
         candidates.sort_by_key(|(map, _, _)| std::cmp::Reverse(map.generation));
         for (data, tree_map, mapping) in candidates {
-            match index(&mut tree, &tree_map, issues) {
+            match index(&mut tree, &tree_map, limits, issues) {
                 Ok(mut keys) if !keys.is_empty() => {
                     keys.sort_by_key(|k| (!k.definition(), k.logical, k.id));
                     return Ok((
@@ -414,7 +444,8 @@ impl Store {
                             generation: data.generation,
                             data,
                             mapping,
-                            left: MAX_OBJECT_BYTES,
+                            left: limits.object_bytes,
+                            limits,
                         },
                         keys,
                     ));
@@ -499,4 +530,32 @@ fn object_offset(page: &[u8], id: u32, size: u32) -> Result<usize> {
         }
     }
     Ok(offset)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn budgets_grow_with_the_repository_files() {
+        let workstation = Limits::new(36 << 20, 6 << 20);
+        assert_eq!(
+            workstation,
+            Limits {
+                index_pages: 32_768,
+                keys: 200_000,
+                object_bytes: 512 << 20,
+                retained: 192 << 20,
+            }
+        );
+        // Microsoft describes server repositories of up to 1.5 GB as healthy. Real files
+        // decode to under one byte per byte of OBJECTS.DATA.
+        let (objects, index) = (1536u64 << 20, 400u64 << 20);
+        let server = Limits::new(objects, index);
+        assert!(server.object_bytes as u64 >= 2 * objects);
+        assert!(server.retained as u64 >= 2 * objects);
+        assert!(server.index_pages as u64 > index / PAGE as u64);
+        assert!(server.keys as u64 >= index / 64);
+        assert_eq!(Limits::new(u64::MAX, u64::MAX).object_bytes, usize::MAX);
+    }
 }

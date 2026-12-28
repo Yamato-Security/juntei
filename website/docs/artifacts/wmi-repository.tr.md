@@ -70,7 +70,7 @@ Eylemi beklenen yazılım listesiyle karşılaştırın. Kayıt işlemini WMI Ac
 | `ScriptingEngine`, `ScriptFileName`, `ScriptText` | Betik motoru, başvurulan dosya ve satır içi içerik. Dosya adı tek başına dosyanın içeriğini vermez. |
 | `Filter`, `Consumer`, `MaintainSecurityContext` | Filtre ve tüketicinin özgün yolları ile güvenlik bağlamının korunup korunmayacağı. |
 | `FilterStatus`, `FilterRecordID`, `ConsumerStatus`, `ConsumerRecordID` | Her hedefin eşleşme durumu ve tek eşleşme varsa yerel kayıt kimliği. |
-| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Sınıf başlığındaki saat ve örnek başlığındaki iki ayrı saat, UTC olarak. |
+| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | UTC başlık saatleri. Oluşturma saati değildir. Bkz. [Zaman çizelgesi](#timeline-behavior). |
 | `Properties` | Sınıfın bildirdiği özellik türleri veya örneğin türleriyle birlikte değerleri. CSV aynı nesneyi bir hücrede JSON olarak saklar. `CIMObjectOffset` veri alanı içindeki konumdur. İç içe nesneler özyinelemeli olarak çözümlenmez. |
 | `SourceFile`, `IndexFile`, `MappingFile`, `MappingGeneration` | Göreli kaynak yolu ve aynı klasördeki yardımcı dosya adları. Kullanılabilir en yeni eşleme nesli seçilir. |
 | `IndexKey`, `IndexPage`, `RecordID` | Dizin yolu, mantıksal dizin sayfası ve nesne kimliği (mantıksal nesne sayfası ve giriş kimliği). Kimliği belirlerken kaynak dosyayı da kullanın. |
@@ -79,11 +79,9 @@ Eylemi beklenen yazılım listesiyle karşılaştırın. Kayıt işlemini WMI Ac
 
 ## Zaman çizelgesi { #timeline-behavior }
 
-Başlıklarda UTC FILETIME değerleri yer alır. Hangi işlemi gösterdikleri kesin olarak belgelenmemiştir. Juntei bu değerleri oluşturma veya çalıştırma saati saymaz. Kullanılabilir saati olmayan kayıtlar envanterde kalır ve `super-timeline` içinde zamansız olarak sayılır.
+Başlık saatleri bir nesnenin ne zaman oluşturulduğunu veya değiştirildiğini göstermez. Windows 11 üzerindeki testlerde, WMI hizmeti çalışırken yazılan her sınıf ve örnek, hizmetin depoyu açtığı saate her yazma için 100 nanosaniye eklenmiş değeri aldı. Hizmetin başlamasından günler sonra oluşturulan bir nesne de başlangıç saatini gösterdi. `InstanceTime2UTC`, örneğin sınıfına ait `ClassTimeUTC` değerini tekrarlar.
 
-```bash
-juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv --no-compression
-```
+`ClassTimeUTC` ve `InstanceTime1UTC` yalnızca Windows'un nesneyi en son bu saatte veya sonrasında yazdığını gösterir. Bu nedenle `super-timeline`, WMI satırlarını zaman çizelgesine koymaz ve zamansız olarak sayar. Kaydın ne zaman yapıldığını belirlemek için WMI Activity günlüğüne veya Sysmon 19–21 olaylarına bakın.
 
 ## Kapsam ve sınırlar { #limits }
 
@@ -91,9 +89,9 @@ juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv -
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) silme sonrasında kalmış olabilecek dizeleri ham veride ayrıca arar. Yeniden yapılandırma veya sayfaların tekrar kullanılması eski kanıtları silebilir. Bu yöntemler canlı WMI sağlayıcılarını listelemez.
 
-Vista ile gelen 64 karakterli kimliklere sahip 2.2 biçimi desteklenir. Eski XP biçimi desteklenmez. Dizin taraması, çözümlenen veri ve kalıtım derinliği sınırlıdır. Sınırlara ulaşıldığında çıktıda belirtilir.
+Vista ile gelen 64 karakterli kimliklere sahip 2.2 biçimi desteklenir. Eski XP biçimi desteklenmez. Dizin taraması ve çözümlenen veri sınırları depo dosyalarının boyutuyla birlikte büyür, böylece büyük bir sunucu deposu da tamamen okunur. Kalıtım derinliği de sınırlıdır. Ulaşılan her sınır çıktıda belirtilir.
 
-Windows 7, Windows 10 22H2 ve Windows Server 2016 ve 2019 verileriyle test edildi.
+Windows 7, Windows 10 22H2, Windows 11 ve Windows Server 2016 ve 2019 verileriyle test edildi.
 
 ## Ayrıntılı bilgi { #further-details }
 
