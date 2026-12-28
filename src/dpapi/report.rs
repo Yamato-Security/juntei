@@ -122,17 +122,21 @@ impl Partial<'_> {
     }
 
     fn finish(mut self) -> io::Result<()> {
-        // The bytes were flushed. If the name now leads elsewhere or nowhere, report the
-        // error and leave both the completed file and whatever took its name alone. If the
-        // check can't run, as in a folder where files can be created but not read back,
-        // trust the name that create_new claimed.
+        // The bytes were flushed. Leave the completed file and any replacement alone.
         self.cleanup = false;
         match self.still_ours() {
-            Ok(true) | Err(_) => Ok(()),
+            Ok(true) => Ok(()),
+            // A write-only drop folder may allow creation but deny reopening the file.
+            // Only accept this after a successful flush, never during cleanup.
+            Err(e) if e.kind() == io::ErrorKind::PermissionDenied => Ok(()),
             Ok(false) => Err(io::Error::other(format!(
                 "Output file was moved or replaced: {}",
                 self.path.display()
             ))),
+            Err(e) => Err(io::Error::new(
+                e.kind(),
+                format!("Could not verify output file {}: {e}", self.path.display()),
+            )),
         }
     }
 }
@@ -427,8 +431,44 @@ mod tests {
     }
 
     #[cfg(unix)]
+    fn check_replaced_parent(replace: impl FnOnce(&Path)) {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("drop");
+        let moved = dir.path().join("archive");
+        let out = folder.join("out.csv");
+        let opts = DpapiOptions {
+            output: Some(out.clone()),
+            ..Default::default()
+        };
+        let report = Report::start(&opts, &[], &HashSet::new(), &[])
+            .unwrap()
+            .unwrap();
+        fs::rename(&folder, &moved).unwrap();
+        replace(&folder);
+        let lookup_error = out.symlink_metadata().unwrap_err();
+        let error = report.finish().unwrap_err();
+        assert_eq!(error.kind(), lookup_error.kind());
+        assert!(error.to_string().contains("out.csv"));
+        assert!(folder.symlink_metadata().is_ok());
+        let saved = fs::read_to_string(moved.join("out.csv")).unwrap();
+        assert!(saved.starts_with("RecordType,"));
+    }
+
+    #[cfg(unix)]
     #[test]
-    fn a_report_that_cannot_be_checked_is_still_saved() {
+    fn a_file_in_place_of_the_report_folder_is_an_error() {
+        check_replaced_parent(|path| fs::write(path, b"unrelated").unwrap());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_symlink_loop_in_place_of_the_report_folder_is_an_error() {
+        check_replaced_parent(|path| std::os::unix::fs::symlink(path, path).unwrap());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_report_in_a_write_only_folder_is_still_saved() {
         use std::os::unix::fs::PermissionsExt;
         let dir = tempfile::tempdir().unwrap();
         let folder = dir.path().join("drop");
