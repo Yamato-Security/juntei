@@ -446,7 +446,13 @@ impl Compactor {
         let entry = (events[0].event.artifact == "mft")
             .then(|| mft_entry(&events[0].event.record_id))
             .flatten();
-        if entry.is_some() && entry == self.entry {
+        if entry.is_some()
+            && entry == self.entry
+            && self
+                .pending
+                .first()
+                .is_none_or(|e| e.event.shadow == events[0].event.shadow)
+        {
             self.pending.extend(events);
             return Ok(());
         }
@@ -519,6 +525,7 @@ mod tests {
             identity: format!("{id}{label}"),
             origin: String::new(),
             event: Event {
+                shadow: None,
                 timestamp: TIME.into(),
                 computer: "HOST".into(),
                 artifact: "mft".into(),

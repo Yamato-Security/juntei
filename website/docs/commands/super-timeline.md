@@ -121,6 +121,12 @@ For CSV, the record number counts CSV records after the header, not physical lin
 cells. For JSONL it is the line number; for JSON it is the top-level document number plus a nested
 location.
 
+The combined `-j` output and `super-timeline -d` link identical records from the same path and
+volume within one collection. The current record wins, then the most recent historical copy.
+`AlsoInShadowCopies` lists other source IDs. `DuplicateOf` points back to the retained source in the
+individual tables. Use `-f` on one such table to keep every row. `--include-collection-times`
+preserves the separate container times of identical shortcuts and Jump Lists.
+
 ### Values left out of `Details` { #values-left-out-of-details }
 
 To keep the timeline small, `Details` leaves out a value that is at its default or repeats another

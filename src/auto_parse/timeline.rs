@@ -13,13 +13,13 @@
 
 //! Additional SIEM export. Retain native types and provenance, and commit only complete JSONL.
 
-use super::unused_sibling;
 use super::{DataFile, Host, WORK_DIR_PREFIX, absolute_candidate, output_separate_from_evidence};
+use super::{shadow::duplicate, unused_sibling};
 use crate::cli::AutoOutputType;
 use crate::util;
 use serde_json::Value;
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, BufReader, BufWriter, Read, Write};
+use std::io::{self, BufRead, BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
 
 /// Validate before creating output directories, clearing previous outputs, or starting a parser.
@@ -124,14 +124,31 @@ pub(super) fn write(files: &[DataFile], output: &Path, clobber: bool) -> io::Res
             let mut input = BufReader::new(File::open(&data.path)?);
             if data.output_type == AutoOutputType::Jsonl {
                 // These inputs have already been validated and annotated one record per line.
-                let mut buffer = [0; 256 * 1024];
+                if !data.linked {
+                    let mut buffer = [0; 256 * 1024];
+                    loop {
+                        crate::interrupt::check()?;
+                        let count = std::io::Read::read(&mut input, &mut buffer)?;
+                        if count == 0 {
+                            break;
+                        }
+                        writer.write_all(&buffer[..count])?;
+                    }
+                    continue;
+                }
+                let mut buffer = Vec::new();
                 loop {
                     crate::interrupt::check()?;
-                    let count = input.read(&mut buffer)?;
-                    if count == 0 {
+                    buffer.clear();
+                    if input.read_until(b'\n', &mut buffer)? == 0 {
                         break;
                     }
-                    writer.write_all(&buffer[..count])?;
+                    if memchr::memmem::find(&buffer, b"\"DuplicateOf\":\"").is_some()
+                        && duplicate(&serde_json::from_slice(&buffer)?)
+                    {
+                        continue;
+                    }
+                    writer.write_all(&buffer)?;
                 }
             } else {
                 for value in serde_json::Deserializer::from_reader(input).into_iter::<Value>() {
@@ -168,6 +185,9 @@ fn check_destination(output: &Path, clobber: bool) -> Result<(), String> {
 }
 
 fn line(value: &Value, writer: &mut impl Write) -> io::Result<()> {
+    if duplicate(value) {
+        return Ok(());
+    }
     serde_json::to_writer(&mut *writer, value).map_err(io::Error::other)?;
     writer.write_all(b"\n")
 }
@@ -231,6 +251,7 @@ mod tests {
         fs::write(&source, "{\"value\":1}\nbroken").unwrap();
         fs::write(&output, b"previous results\n").unwrap();
         let files = [DataFile {
+            linked: false,
             path: source.clone(),
             output_type: AutoOutputType::Json,
             artifact: "registry",
@@ -311,6 +332,7 @@ mod tests {
         fs::hard_link(&source, &output).unwrap();
         write(
             &[DataFile {
+                linked: false,
                 path: source.clone(),
                 output_type: AutoOutputType::Json,
                 artifact: "registry",

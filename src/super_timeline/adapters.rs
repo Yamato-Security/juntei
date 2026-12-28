@@ -24,6 +24,7 @@ pub struct Policy {
     pub assumed: Option<chrono::FixedOffset>,
     pub window: TimeWindow,
     pub fold_short_names: bool,
+    pub combine_sources: bool,
     pub collection: bool,
     pub interpreted: bool,
     pub iis_requests: bool,
@@ -59,6 +60,7 @@ impl Policy {
             assumed: offset(opts.assume_offset.as_deref()),
             window: TimeWindow { start, end },
             fold_short_names: !opts.full,
+            combine_sources: opts.directory.is_some(),
             collection: opts.include_collection_times,
             interpreted: opts.include_interpreted_times,
             iis_requests: opts.include_iis_requests,
@@ -138,6 +140,7 @@ pub const ARTIFACTS: &[&str] = &[
     "remote-access-logs",
     "sam",
     "scheduled-tasks",
+    "shadow-copy-findings",
     "secure-sds",
     "security-settings",
     "services",
@@ -583,6 +586,12 @@ impl<'a, 'b> Builder<'a, 'b> {
             &state,
             &recovery_record,
         ]);
+        let shadow = super::model::Shadow::read(self.value);
+        let identity = if let Some(s) = &shadow {
+            fingerprint(&[&identity, &s.source_id])
+        } else {
+            identity
+        };
         let title = if self.artifact == "hayabusa" {
             let rule = text(self.value, &["RuleTitle"]);
             if rule.is_empty() {
@@ -602,6 +611,7 @@ impl<'a, 'b> Builder<'a, 'b> {
                 self.ctx.input_index, self.ctx.record, self.ctx.location
             ),
             event: Event {
+                shadow,
                 timestamp: time.text,
                 computer: self.computer.clone(),
                 artifact: self.artifact.clone(),
@@ -1200,6 +1210,10 @@ fn links(b: &mut Builder<'_, '_>) {
         }
         link_times(b, b.value, "", &path, &id, family);
     }
+    link_collection_times(b, family);
+}
+
+fn link_collection_times(b: &mut Builder<'_, '_>, family: &str) {
     if b.policy.collection {
         let path = b.source.clone();
         for key in ["SourceCreated", "SourceModified", "SourceAccessed"] {
@@ -1649,6 +1663,39 @@ fn build(
     policy: &Policy,
     sink: Option<&mut dyn FnMut(Item) -> io::Result<()>>,
 ) -> (Projection, Option<io::Error>) {
+    // Only the manifest guarantees that the preferred row is also an input.
+    // An analyst opening one historical table directly still sees every row.
+    if policy.combine_sources
+        && ctx.artifact != "hayabusa"
+        && crate::auto_parse::shadow::duplicate(value)
+    {
+        let counts = Counts {
+            input_records: 1,
+            shadow_copy_duplicates: 1,
+            ..Default::default()
+        };
+        if policy.collection && matches!(ctx.artifact.as_str(), "lnk" | "jump-lists") {
+            let mut b = Builder::new(value, ctx, policy, sink);
+            b.projection.counts = counts;
+            link_collection_times(
+                &mut b,
+                if ctx.artifact == "lnk" {
+                    "LNK"
+                } else {
+                    "Jump List"
+                },
+            );
+            return b.finish();
+        }
+        return (
+            Projection {
+                counts,
+                events: Vec::new(),
+                diagnostics: Vec::new(),
+            },
+            None,
+        );
+    }
     let mut b = Builder::new(value, ctx, policy, sink);
     if !super::supports_artifact(&ctx.artifact) {
         b.projection.counts.unsupported_records = 1;
@@ -1755,6 +1802,39 @@ fn build(
         // wrote the object, not when the object was made. Records stay in the parsed input only.
         "wmi-repository" => {}
         "scheduled-tasks" => activity::scheduled_tasks(&mut b),
+        "shadow-copy-findings" => {
+            for key in [
+                "Finding",
+                "ComparedWith",
+                "TimeBasis",
+                "EventID",
+                "Channel",
+                "Provider",
+                "RecordID",
+                "KeyPath",
+                "ValueName",
+                "RecordSHA256",
+            ] {
+                if let Some(v) = value
+                    .get(key)
+                    .filter(|v| !v.is_null() && v.as_str() != Some(""))
+                {
+                    b.extra.insert(key.to_owned(), v.clone());
+                }
+            }
+            b.id = text(value, &["RecordSHA256"]);
+            if b.path.is_empty() {
+                b.path = b.source.clone();
+            }
+            let label = match value["TimeBasis"].as_str() {
+                Some("EventTime") => "Shadow copy event",
+                Some("KeyLastWritten") => "Shadow copy registry key last write",
+                _ => "",
+            };
+            if !label.is_empty() {
+                b.named(&["Timestamp"], label, "recorded", true);
+            }
+        }
         "firewall" => activity::firewall(&mut b),
         "notepad-tabs" => activity::notepad_tabs(&mut b),
         "remote-access-logs" => activity::remote_access_logs(&mut b),

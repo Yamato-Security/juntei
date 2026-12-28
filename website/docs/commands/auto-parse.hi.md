@@ -635,6 +635,23 @@ Amcache और Jump Lists exports पहले से ही `Registry-Amcache.j
 `FileSystem/MFT.csv` और `FileSystem/UsnJournal.csv` में लिखता है। अतिरिक्त संग्रहीत volumes क्रमांकित
 sibling files का उपयोग करते हैं, जैसे `FileSystem/MFT-2.csv` और `FileSystem/MFT-2-logs.txt`।
 
+## Kumade की शैडो कॉपियाँ { #kumade-shadow-copies }
+
+`-d` में Kumade का पूरा निर्यात फ़ोल्डर दें। `Plan.json` या `Manifest.jsonl` को वॉल्यूम फ़ोल्डरों के
+साथ रखें। स्नैपशॉट बनाने या माउंट करने की ज़रूरत नहीं है। पुराने `C/VSS1_…` प्रारूप में मौजूदा
+फ़ाइलों की अलग कॉपी के लिए आउटपुट फ़ोल्डर में अस्थायी जगह चाहिए।
+
+हर स्रोत की सूची अलग है। `SourceVolume` और `KumadeSourceID` वॉल्यूम और स्रोत फ़ोल्डर बताते हैं।
+`SourceKind` सीधे संग्रह (`Live`), संग्रह के समय बनाए गए स्नैपशॉट (`CollectorSnapshot`) और पुराने
+स्नैपशॉट (`Historical`) में अंतर बताता है। उपलब्ध होने पर `ShadowCopyID` और `ShadowCopyCreatedUTC`
+में स्नैपशॉट की आईडी और उसे बनाने का समय मिलता है।
+
+पुराने स्रोत के फ़ोल्डर में `SystemInformation/ShadowCopyFindings.csv` खोलें। इसमें केवल पुरानी कॉपी
+में मिले EVTX रिकॉर्ड और रजिस्ट्री कुंजियाँ तथा गायब या बदले हुए मान दिखते हैं।
+`ComparisonUnavailable` का अर्थ है कि तुलना नहीं हो सकी। लॉग रखने की अवधि, रोटेशन और संग्रह के दायरे
+से भी अंतर आ सकते हैं। घटना या कुंजी में आखिरी बार लिखने के समय से यह तय नहीं होता कि डेटा कब गायब
+हुआ।
+
 ## JSON और SIEM ingestion { #json-and-siem-ingestion }
 
 प्रत्येक JSON या JSONL record को दो top-level fields मिलते हैं:

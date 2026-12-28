@@ -634,6 +634,22 @@ Results saved: output/ ( 125 files / 40.5 MiB )
 `FileSystem/MFT.csv` و`FileSystem/UsnJournal.csv`. وتستخدم وحدات التخزين الإضافية المجمعة ملفات
 شقيقة مرقمة مثل `FileSystem/MFT-2.csv` و`FileSystem/MFT-2-logs.txt`.
 
+## النسخ الاحتياطية الظلية في Kumade { #kumade-shadow-copies }
+
+مرّر مجلد التصدير الكامل من Kumade إلى `-d`. احتفظ بملف `Plan.json` أو `Manifest.jsonl` بجوار مجلدات
+وحدات التخزين. لا حاجة إلى إنشاء لقطات أو تحميلها. يتطلب التنظيم القديم `C/VSS1_…` مساحة مؤقتة في
+مجلد الإخراج لعزل نسخة من الملفات الحالية.
+
+لكل مصدر جرد مستقل. يحدّد `SourceVolume` و`KumadeSourceID` وحدة التخزين ومجلد المصدر. يميّز
+`SourceKind` بين الجمع المباشر (`Live`) واللقطة المأخوذة أثناء الجمع (`CollectorSnapshot`) واللقطات
+السابقة (`Historical`). يعرض `ShadowCopyID` و`ShadowCopyCreatedUTC` معرّف اللقطة ووقت إنشائها عند
+توفرهما.
+
+افتح `SystemInformation/ShadowCopyFindings.csv` في مجلد المصدر السابق لرؤية سجلات EVTX ومفاتيح سجل
+Windows التي لا تظهر إلا في النسخة القديمة والقيم المفقودة أو المتغيرة. يشير `ComparisonUnavailable`
+إلى تعذّر المقارنة. قد تنتج الفروق أيضًا عن مدة الاحتفاظ أو تدوير السجلات أو نطاق الجمع. لا يثبت وقت
+الحدث أو آخر كتابة للمفتاح متى اختفت البيانات.
+
 ## الاستيعاب في JSON وSIEM { #json-and-siem-ingestion }
 
 يتلقى كل سجل JSON أو JSONL حقلين في المستوى الأعلى:

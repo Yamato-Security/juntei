@@ -466,6 +466,14 @@ Results saved: output/ ( 125 files / 40.5 MiB )
 
 ソース データベースが複数収集されている場合、Amcache と SRUM のテーブル名には `-Source1`、`-Source2` などが付きます。共有のパーサー ログには元のパスと最終的なパスの対応が記録され、JSON/JSONL のレコードには取得元の情報が残ります。CSV の Amcache/Jump Lists タスクでは、マニフェストの `OutputFiles` に各テーブルのパスが正確に列挙され、`Output` は調査カテゴリのディレクトリになります。JSON と JSONL の Amcache と Jump Lists の出力は、もともと `Registry-Amcache.json[l]` と `JumpLists.json[l]` という単一のファイルです。結合された `-j` タイムラインでも、レコードの内容と `Artifact` の値は同じです。`--clobber` は前回のマニフェストを使って、以前の名前のものも含めて記録済みの出力を消去し、無関係なカテゴリのファイルは残します。通常の単一ボリュームの収集データでは、`$MFT` と USN ジャーナルのレコードを `FileSystem/MFT.csv` と `FileSystem/UsnJournal.csv` に直接書き込みます。追加で収集されたボリュームには、`FileSystem/MFT-2.csv` や `FileSystem/MFT-2-logs.txt` のように番号を付けた同じ階層のファイルを使います。
 
+## Kumade のシャドウコピー { #kumade-shadow-copies }
+
+Kumade の収集結果全体を `-d` に指定します。`Plan.json` または `Manifest.jsonl` はボリュームのフォルダーと一緒に保管してください。スナップショットの作成やマウントは不要です。旧形式の `C/VSS1_…` では、現行ファイルを分けて処理するため、出力先に一時コピー用の空き容量が必要です。
+
+収集元ごとに解析結果が分かれます。`SourceVolume` はボリューム、`KumadeSourceID` は収集元のフォルダーを示します。`SourceKind` で直接収集（`Live`）、収集時に作成したスナップショット（`CollectorSnapshot`）、過去のスナップショット（`Historical`）を区別できます。`ShadowCopyID` と `ShadowCopyCreatedUTC` には、判明した ID と作成日時が入ります。
+
+過去の収集元の `SystemInformation/ShadowCopyFindings.csv` を開くと、過去のコピーにだけ残る EVTX レコードやレジストリキー、消失・変更された値が分かります。`ComparisonUnavailable` は比較できなかった箇所を示します。保存期間やログのローテーション、収集範囲でも差が生じます。キーの最終書き込み時刻やイベント時刻から消失時刻は特定できません。
+
 ## JSON および SIEM の取り込み { #json-and-siem-ingestion }
 
 JSON と JSONL のすべてのレコードには、次の 2 つのトップレベル フィールドが付きます。

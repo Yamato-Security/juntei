@@ -619,6 +619,14 @@ Amcache 與 Jump Lists 匯出本來就是單一檔案，分別命名為 `Registr
 `FileSystem/MFT.csv` 與 `FileSystem/UsnJournal.csv`。額外收集的磁碟區則使用編號的
 同層檔案，例如 `FileSystem/MFT-2.csv` 與 `FileSystem/MFT-2-logs.txt`。
 
+## Kumade 陰影複製 { #kumade-shadow-copies }
+
+將整份 Kumade 匯出目錄傳給 `-d`。請保留與磁碟區資料夾同層的 `Plan.json` 或 `Manifest.jsonl`。無須建立或掛載快照。舊版 `C/VSS1_…` 配置需要在輸出目錄中預留暫存空間，以便隔離並複製目前的檔案。
+
+每個來源都有獨立清單。`SourceVolume` 和 `KumadeSourceID` 分別標示磁碟區和來源資料夾。`SourceKind` 區分直接收集（`Live`）、收集時新建的快照（`CollectorSnapshot`）和歷史快照（`Historical`）。若資訊可用，`ShadowCopyID` 和 `ShadowCopyCreatedUTC` 會顯示快照識別碼和建立時間。
+
+開啟歷史來源資料夾中的 `SystemInformation/ShadowCopyFindings.csv`，查看僅存於舊副本的 EVTX 記錄和登錄機碼，以及遺失或變更的值。`ComparisonUnavailable` 表示無法比較。保留期限、記錄輪替和收集範圍也會造成差異。機碼的最後寫入時間或事件時間無法確定資料消失的時刻。
+
 ## JSON 與 SIEM 匯入 { #json-and-siem-ingestion }
 
 每筆 JSON 或 JSONL 記錄都會加上兩個最上層欄位：

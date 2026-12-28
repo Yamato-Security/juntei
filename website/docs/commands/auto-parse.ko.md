@@ -606,6 +606,19 @@ Amcache/Jump Lists 작업은 매니페스트 `OutputFiles`에 정확한 테이�
 `FileSystem/UsnJournal.csv`에 직접 기록합니다. 추가로 수집된 볼륨은 `FileSystem/MFT-2.csv`와
 `FileSystem/MFT-2-logs.txt` 같은 번호가 붙은 형제 파일을 사용합니다.
 
+## Kumade 섀도 복사본 { #kumade-shadow-copies }
+
+Kumade 내보내기 전체를 `-d`에 지정합니다. `Plan.json` 또는 `Manifest.jsonl`을 볼륨 폴더와 함께 보관하세요. 스냅숏을 만들거나 탑재할 필요가
+없습니다. 이전 `C/VSS1_…` 구조에서는 현재 파일을 분리해 복사할 임시 공간이 출력 디렉터리에 필요합니다.
+
+원본마다 별도의 결과가 있습니다. `SourceVolume`과 `KumadeSourceID`는 볼륨과 원본 폴더를 식별합니다. `SourceKind`는 직접 수집(`Live`),
+수집 시 만든 스냅숏(`CollectorSnapshot`), 과거 스냅숏(`Historical`)을 구별합니다. 확인된 스냅숏 ID와 생성 시각은 `ShadowCopyID`와
+`ShadowCopyCreatedUTC`에 표시됩니다.
+
+과거 원본 폴더의 `SystemInformation/ShadowCopyFindings.csv`에서 이전에만 있던 EVTX 레코드와 레지스트리 키, 사라지거나 바뀐 값을 확인하세요.
+`ComparisonUnavailable`은 비교할 수 없는 부분입니다. 보존 기간, 로그 순환, 수집 범위로도 차이가 생깁니다. 키의 마지막 쓰기 시각이나 이벤트 시각으로 삭제
+시각을 확정할 수 없습니다.
+
 ## JSON 및 SIEM 가져오기 { #json-and-siem-ingestion }
 
 모든 JSON 또는 JSONL 레코드에는 두 개의 최상위 필드가 붙습니다.

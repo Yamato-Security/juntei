@@ -40,6 +40,7 @@ pub struct Input {
 }
 
 pub struct Inventory {
+    pub has_shadow: bool,
     pub inputs: Vec<Input>,
     pub protected: Vec<PathBuf>,
     pub evidence_roots: Vec<PathBuf>,
@@ -156,8 +157,37 @@ fn evidence_locations(root: &Path, recorded: &str, hosts: &[Value]) -> Vec<PathB
     locations.into_iter().collect()
 }
 
+// A standalone JSONL can contain both ordinary and shadow sources. The
+// CSV writer must choose the same header for every worker before it starts.
+fn has_shadow_columns(path: &Path, kind: Format) -> io::Result<bool> {
+    if matches!(kind, Format::Csv) {
+        return Ok(csv::Reader::from_path(path)?
+            .headers()?
+            .iter()
+            .any(|k| k == "KumadeSourceID"));
+    }
+    const MARKER: &[u8] = b"\"KumadeSourceID\"";
+    let mut file = File::open(path)?;
+    let mut block = vec![0; 256 * 1024];
+    let mut used = 0;
+    loop {
+        crate::interrupt::check()?;
+        let n = file.read(&mut block[used..])?;
+        if n == 0 {
+            return Ok(false);
+        }
+        let end = used + n;
+        if memchr::memmem::find(&block[..end], MARKER).is_some() {
+            return Ok(true);
+        }
+        used = end.min(MARKER.len() - 1);
+        block.copy_within(end - used..end, 0);
+    }
+}
+
 pub fn discover(opts: &SuperTimelineOptions) -> io::Result<Inventory> {
     let mut result = Inventory {
+        has_shadow: false,
         inputs: Vec::new(),
         protected: Vec::new(),
         evidence_roots: Vec::new(),
@@ -194,6 +224,7 @@ pub fn discover(opts: &SuperTimelineOptions) -> io::Result<Inventory> {
         let hosts = get(&value, &["Hosts"])
             .and_then(Value::as_array)
             .ok_or_else(|| io::Error::other("Manifest has no Hosts array"))?;
+        result.has_shadow = hosts.iter().any(|host| host["KumadeSourceID"].is_string());
         let evidence = evidence_locations(&root, &text(&value, &["EvidenceDirectory"]), hosts);
         // More than one physical candidate is ambiguous. Keep separate source identifiers
         // instead of giving distinct captures the same evidence-relative name.
@@ -234,9 +265,17 @@ pub fn discover(opts: &SuperTimelineOptions) -> io::Result<Inventory> {
                     "Manifest task has no artifact/computer identity",
                 ));
             }
-            let host = hosts.iter().find(|h| text(h, &["Computer"]) == computer);
+            let host = hosts.iter().find(|h| {
+                text(h, &["Computer"]) == computer
+                    && h.get("KumadeSourceID") == task.get("KumadeSourceID")
+            });
             if let Some(host) = host
                 && let Some(path) = get(host, &["EvidenceRoot"]).and_then(Value::as_str)
+                // For a directly selected volume or snapshot "." refers to
+                // EvidenceDirectory. Its verified paths are protected above.
+                // Treating it as the analyst's working directory would also
+                // forbid writing a timeline beside the parsed results.
+                && (path != "." || evidence.is_empty())
             {
                 result.evidence_roots.push(PathBuf::from(path));
             }
@@ -349,7 +388,13 @@ pub fn discover(opts: &SuperTimelineOptions) -> io::Result<Inventory> {
     }
     if let Some(path) = &opts.filepath {
         let path = fs::canonicalize(path)?;
+        if !path.is_file() {
+            return Err(io::Error::other("Timeline input must be a regular file"));
+        }
         let kind = format(&path, "")?;
+        if opts.output_type == crate::cli::TimelineOutputType::Csv {
+            result.has_shadow |= has_shadow_columns(&path, kind)?;
+        }
         if matches!(kind, Format::Csv) && opts.input_artifact.is_none() {
             return Err(io::Error::other(
                 "Standalone CSV needs --input-artifact, for example --input-artifact mft",
@@ -522,6 +567,11 @@ fn dispatch(
                     object.insert("RecordType".into(), Value::String(kind.into()));
                     if let Some(source) = value.get("Source") {
                         object.insert("Source".into(), source.clone());
+                    }
+                    for key in crate::auto_parse::shadow::FIELDS {
+                        if let Some(field) = value.get(key) {
+                            object.insert(key.into(), field.clone());
+                        }
                     }
                     let mut child = ctx.clone();
                     child.location = format!("{name}[{index}]");

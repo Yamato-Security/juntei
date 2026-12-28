@@ -636,6 +636,24 @@ und bewahrt dabei nicht zugehörige Kategoriedateien. Eine normale Sammlung mit 
 `FileSystem/MFT.csv` und `FileSystem/UsnJournal.csv`. Weitere gesicherte Volumes verwenden nummerierte
 Geschwisterdateien wie `FileSystem/MFT-2.csv` und `FileSystem/MFT-2-logs.txt`.
 
+## Kumade-Schattenkopien { #kumade-shadow-copies }
+
+Übergeben Sie den gesamten Kumade-Export an `-d`. Belassen Sie `Plan.json` oder `Manifest.jsonl` bei
+den Laufwerksordnern. Juntei erstellt und mountet keine Schattenkopien. Die ältere Struktur
+`C/VSS1_…` benötigt im Ausgabeordner vorübergehend Platz für eine getrennte Kopie der aktuellen
+Dateien.
+
+Jede Quelle hat ein eigenes Inventar. `SourceVolume` und `KumadeSourceID` geben das Volume und den
+Quellordner an. `SourceKind` unterscheidet die direkte Erfassung (`Live`), eine während der
+Erfassung erstellte Kopie (`CollectorSnapshot`) und frühere Kopien (`Historical`). `ShadowCopyID`
+und `ShadowCopyCreatedUTC` zeigen, soweit bekannt, ID und Erstellungszeit der Kopie.
+
+Öffnen Sie `SystemInformation/ShadowCopyFindings.csv` im historischen Quellordner. Die Datei nennt
+EVTX-Ereignisse und Registrierungsschlüssel, die nur in der älteren Kopie vorliegen, sowie fehlende
+oder geänderte Werte. `ComparisonUnavailable` kennzeichnet Lücken. Auch Aufbewahrungsfristen,
+Protokollrotation und Erfassungsumfang können Unterschiede erklären. Die Ereigniszeit oder die
+letzte Änderung des Schlüssels belegt keinen Löschzeitpunkt.
+
 ## JSON- und SIEM-Import { #json-and-siem-ingestion }
 
 Jeder JSON- oder JSONL-Datensatz erhält zwei Felder auf oberster Ebene:

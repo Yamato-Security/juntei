@@ -407,6 +407,17 @@ pub(crate) fn len(path: &Path, on_disk: u64) -> u64 {
     result
 }
 
+/// Parent-side reads (Kumade export metadata and EVTX comparison) do not
+/// pass through a child process's diagnostic stream.
+pub(crate) fn problems() -> Vec<crate::auto_parse::ImageProblem> {
+    STATE.get().map_or_else(Vec::new, |s| {
+        s.problems
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    })
+}
+
 /// Fill a placeholder with its content from the image, retaining all hard links. Files that
 /// already have content, and paths outside the staged volumes, are left as they are.
 pub(crate) fn materialize(path: &Path) -> io::Result<()> {

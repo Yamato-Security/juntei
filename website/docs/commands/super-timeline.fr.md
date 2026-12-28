@@ -92,6 +92,13 @@ En CSV, `Details` est une cellule JSON entre guillemets ; en JSONL, un objet. Le
 
 `Details` contient délibérément un contexte sélectionné, et non les données binaires complètes ni tous les champs de l'enregistrement natif. Les chaînes, tableaux et objets longs sont tronqués et marqués `ProjectionOmitted`. Consultez `Details.ParsedFile`, `InputRecord` et, s'il est présent, `Location` pour examiner l'enregistrement natif complet. En CSV, le numéro d'enregistrement compte les enregistrements CSV après l'en-tête, et non les lignes physiques à l'intérieur des cellules entre guillemets. En JSONL, c'est le numéro de ligne ; en JSON, c'est le numéro du document de premier niveau, avec un emplacement imbriqué.
 
+La sortie consolidée de `-j` et `super-timeline -d` regroupent les enregistrements identiques du
+même chemin et volume d’une collecte. La version actuelle prime, puis le cliché antérieur le plus
+récent. `AlsoInShadowCopies` énumère les autres sources et `DuplicateOf` désigne la source retenue
+dans les tables individuelles. Ouvrez une table avec `-f` pour voir toutes les lignes.
+`--include-collection-times` conserve les heures propres aux fichiers de raccourcis et de listes de
+raccourcis de contenu identique.
+
 ### Valeurs omises dans `Details` { #values-left-out-of-details }
 
 Pour limiter la taille de la chronologie, `Details` omet une valeur égale à sa valeur par défaut ou qui répète une autre colonne. Une clé absente signifie :

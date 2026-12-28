@@ -92,6 +92,13 @@ En CSV, `Details` es una celda JSON entre comillas. En JSONL es un objeto. El pe
 
 `Details` contiene deliberadamente un contexto seleccionado, no los datos binarios completos ni todos los campos del registro nativo. Las cadenas, matrices y objetos largos se acotan y se marcan con `ProjectionOmitted`. Para examinar el registro nativo completo, consulte `Details.ParsedFile`, `InputRecord` y, cuando existe, `Location`. En CSV, el número de registro cuenta los registros CSV posteriores al encabezado, no las líneas físicas dentro de celdas entre comillas. En JSONL es el número de línea; en JSON es el número de documento de nivel superior más una ubicación anidada.
 
+La salida conjunta de `-j` y `super-timeline -d` agrupan registros idénticos de la misma ruta y
+volumen dentro de una adquisición. Se conserva el registro actual o, en su ausencia, la copia
+histórica más reciente. `AlsoInShadowCopies` enumera los demás orígenes y `DuplicateOf` señala el
+origen conservado en las tablas individuales. Use `-f` con una tabla para ver todas sus filas.
+`--include-collection-times` conserva las horas propias de cada archivo de acceso directo y lista de
+accesos frecuentes aunque el contenido sea idéntico.
+
 ### Valores omitidos en `Details` { #values-left-out-of-details }
 
 Para que la línea de tiempo ocupe poco, `Details` omite los valores que tienen su valor predeterminado o que repiten otra columna. Una clave ausente significa:

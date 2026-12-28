@@ -80,6 +80,7 @@ impl Write for Sink {
 }
 
 pub struct Writer {
+    show_shadow: bool,
     csv: Option<csv::Writer<Sink>>,
     jsonl: Option<Sink>,
     profile: TimelineProfile,
@@ -90,8 +91,9 @@ impl Writer {
         sink: Sink,
         format: TimelineOutputType,
         profile: TimelineProfile,
+        show_shadow: bool,
     ) -> io::Result<Self> {
-        Self::with_header(sink, format, profile, true)
+        Self::with_header(sink, format, profile, show_shadow, true)
     }
 
     /// Per-input fragments concatenate without repeating the CSV header.
@@ -99,18 +101,21 @@ impl Writer {
         file: File,
         format: TimelineOutputType,
         profile: TimelineProfile,
+        show_shadow: bool,
     ) -> io::Result<Self> {
-        Self::with_header(Sink::plain(file), format, profile, false)
+        Self::with_header(Sink::plain(file), format, profile, show_shadow, false)
     }
 
     fn with_header(
         sink: Sink,
         format: TimelineOutputType,
         profile: TimelineProfile,
+        show_shadow: bool,
         include_header: bool,
     ) -> io::Result<Self> {
         let mut writer = Self {
             csv: None,
+            show_shadow,
             jsonl: None,
             profile,
         };
@@ -123,7 +128,14 @@ impl Writer {
                 header[6] = "message";
             }
             if include_header {
-                csv.write_record(header)?;
+                let extra = crate::auto_parse::shadow::FIELDS
+                    .into_iter()
+                    .chain(["AlsoInShadowCopies", "DuplicateOf"]);
+                csv.write_record(header.into_iter().chain(extra.take(if show_shadow {
+                    7
+                } else {
+                    0
+                })))?;
             }
             writer.csv = Some(csv);
         } else {
@@ -134,7 +146,8 @@ impl Writer {
 
     pub fn event(&mut self, event: &Event) -> io::Result<()> {
         if let Some(csv) = &mut self.csv {
-            csv.write_record([
+            let details = serde_json::to_string(&event.details)?;
+            let base: [&str; 11] = [
                 event.timestamp.as_str(),
                 &event.computer,
                 &event.artifact,
@@ -145,8 +158,26 @@ impl Writer {
                 &event.source_file,
                 &event.source_field,
                 &event.record_id,
-                &serde_json::to_string(&event.details)?,
-            ])?;
+                &details,
+            ];
+            if self.show_shadow {
+                if let Some(s) = &event.shadow {
+                    let copies = serde_json::to_string(&s.also_in_shadow_copies)?;
+                    csv.write_record(base.into_iter().chain([
+                        s.source_volume.as_str(),
+                        &s.source_id,
+                        &s.source_kind,
+                        s.copy_id.as_deref().unwrap_or(""),
+                        s.created.as_deref().unwrap_or(""),
+                        &copies,
+                        s.duplicate_of.as_deref().unwrap_or(""),
+                    ]))?;
+                } else {
+                    csv.write_record(base.into_iter().chain([""; 7]))?;
+                }
+            } else {
+                csv.write_record(base)?;
+            }
         } else if let Some(out) = &mut self.jsonl {
             if self.profile == TimelineProfile::Timesketch {
                 let mut value = serde_json::to_value(event)?;

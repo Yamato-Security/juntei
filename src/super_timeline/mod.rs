@@ -170,7 +170,7 @@ fn process(
     opts: &SuperTimelineOptions,
     policy: &adapters::Policy,
     targets: &Targets,
-    references: &paths::References,
+    inventory: &input::Inventory,
     folder: &Path,
     budget: usize,
 ) -> io::Result<Completed> {
@@ -185,6 +185,7 @@ fn process(
                 OpenOptions::new().write(true).create_new(true).open(path)?,
                 opts.output_type,
                 opts.profile,
+                inventory.has_shadow,
             )
         })
         .transpose()?;
@@ -247,7 +248,7 @@ fn process(
                         targets.referenced_source(&event.event.source_file)?;
                         previous_source = event.event.source_file.clone();
                     }
-                    references.event(&mut event.event);
+                    inventory.references.event(&mut event.event);
                     if opts.full {
                         deliver(event)?;
                     } else {
@@ -303,6 +304,7 @@ fn write_sorted(
     counts: &mut ArtifactCounts,
     largest: usize,
     timeline: &Path,
+    show_shadow: bool,
 ) -> io::Result<(u64, usize)> {
     let memory = opts.memory_limit * 1024 * 1024;
     let expected_passes = sort::merge_passes(chunks.len(), memory, largest);
@@ -327,6 +329,7 @@ fn write_sorted(
             ),
             opts.output_type,
             opts.profile,
+            show_shadow,
         )?;
         let mut pending: Option<SortRow> = None;
         let mut written = 0u64;
@@ -366,6 +369,7 @@ fn write_unsorted(
     completed: &[Completed],
     opts: &SuperTimelineOptions,
     timeline: &Path,
+    show_shadow: bool,
 ) -> io::Result<u64> {
     let file = OpenOptions::new()
         .write(true)
@@ -377,6 +381,7 @@ fn write_unsorted(
         output::Sink::for_output(file, !opts.no_compression),
         opts.output_type,
         opts.profile,
+        show_shadow,
     )?
     .into_sink()?;
     let mut buffer = vec![0u8; 256 * 1024];
@@ -514,13 +519,7 @@ fn execute(opts: &SuperTimelineOptions, output: &Path) -> io::Result<Value> {
                     };
                     bar.set_message(progress::message(&input.path));
                     let result = process(
-                        input,
-                        opts,
-                        &policy,
-                        &targets,
-                        &inventory.references,
-                        &scratch.0,
-                        per_worker,
+                        input, opts, &policy, &targets, &inventory, &scratch.0, per_worker,
                     )
                     .map_err(|e| io::Error::other(format!("{}: {e}", input.path.display())));
                     completed.lock().unwrap().push((index, result));
@@ -566,9 +565,20 @@ fn execute(opts: &SuperTimelineOptions, output: &Path) -> io::Result<Value> {
     let staged = Scratch::new(parent)?;
     let timeline = staged.0.join("timeline");
     let (written, passes) = if opts.sort {
-        write_sorted(chunks, &scratch.0, opts, &mut counts, largest, &timeline)?
+        write_sorted(
+            chunks,
+            &scratch.0,
+            opts,
+            &mut counts,
+            largest,
+            &timeline,
+            inventory.has_shadow,
+        )?
     } else {
-        (write_unsorted(&completed, opts, &timeline)?, 0)
+        (
+            write_unsorted(&completed, opts, &timeline, inventory.has_shadow)?,
+            0,
+        )
     };
     let mut total = Counts::default();
     for value in counts.values() {
@@ -614,6 +624,13 @@ pub fn run(opts: &SuperTimelineOptions) -> i32 {
                     opts.common.no_color,
                     "Duplicate events consolidated: ",
                     &summary["Counts"]["DuplicateEvents"].to_string(),
+                );
+            }
+            if let Some(n @ 1..) = summary["Counts"]["ShadowCopyDuplicates"].as_u64() {
+                util::p_label(
+                    opts.common.no_color,
+                    "Repeated shadow-copy records linked: ",
+                    &n.to_string(),
                 );
             }
             if summary["Counts"]["ShortNameDuplicates"]

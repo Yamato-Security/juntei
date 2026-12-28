@@ -118,6 +118,12 @@ e, quando presente, `Location`. No CSV, o número do registro conta os registros
 as linhas físicas dentro de células entre aspas. No JSONL, é o número da linha; no JSON, é o número do
 documento de nível superior mais uma localização aninhada.
 
+A saída consolidada de `-j` e `super-timeline -d` agrupam registros idênticos do mesmo caminho e
+volume em uma coleta. Prevalece o registro atual ou, na falta dele, a cópia histórica mais recente.
+`AlsoInShadowCopies` lista as outras origens e `DuplicateOf` aponta para a origem mantida nas
+tabelas individuais. Use `-f` com uma tabela para ver todas as linhas. `--include-collection-times`
+preserva os horários próprios dos arquivos de atalhos e listas de atalhos de conteúdo idêntico.
+
 ### Valores omitidos de `Details` { #values-left-out-of-details }
 
 Para manter a linha do tempo pequena, `Details` omite um valor que está no padrão ou que repete outra coluna.
