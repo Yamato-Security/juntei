@@ -55,7 +55,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | Masukan | Cara identifikasi |
 |---|---|
-| `-d DIR` | `manifest.json` menyediakan tugas utama berhasil, ID artefak, komputer dan berkas tepat. Tugas sekunder `auto-parse -j` dikecualikan agar tidak diimpor ganda. |
+| `-d DIR` | `manifest.json` menyediakan tugas utama berhasil, ID artefak, komputer dan berkas tepat. Tugas sekunder `auto-parse -j` dikecualikan agar tidak diimpor ganda. Baris dari tugas utama WMI berstatus `partial` juga dihitung sebagai rekaman tanpa waktu. |
 | `-f FILE` | JSON/JSONL asli memakai `Artifact` dan `Comp` tertanam. Ekspor tanpa label memerlukan `--input-artifact`; CSV mandiri selalu memerlukannya. |
 | `--computer NAME` | Nama cadangan jika komputer tidak tercatat; komputer tak diketahui ditandai `Unknown`. |
 | `--hayabusa FILE` | JSONL dengan waktu Hayabusa, metadata aturan, komputer dan `EvtxFile` jika tersedia. |

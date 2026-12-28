@@ -570,7 +570,7 @@ in `SystemInformation`.
 die Herkunft des Hostnamens, Beweispfade, die Artefaktkategorie `Category`, Befehlszeilen, Dauer, Exit-Code,
 Ergebnispfad, Protokollpfad, die angeforderte JSONL-Zeitleiste und etwaige Exportfehler, ob eine Defender-Extraktion angefordert wurde,
 und ob jede Aufgabe
-erfolgreich war, übersprungen wurde oder fehlgeschlagen ist. Eine Aufgabe, die „dirty“ ESE-Datenbanken gelesen hat,
+erfolgreich war, Teilergebnisse lieferte, übersprungen wurde oder fehlgeschlagen ist. Eine Aufgabe, die „dirty“ ESE-Datenbanken gelesen hat,
 führt sie in `EseLogReplay` auf, mit den eingespielten Transaktionsprotokollen oder dem Grund, aus dem sie nicht
 eingespielt wurden.
 
@@ -613,6 +613,8 @@ Dateien werden einzeln kategorisiert; `OutputFiles` erscheint auch im JSON-Manif
 
 Filtern Sie `Status` nach `skipped` oder `failed`, um Aufgaben zu finden, die geprüft werden müssen; der `Error` einer übersprungenen Aufgabe
 kann leer sein, wobei die Erklärung in ihrer `Log`-Datei steht.
+
+Prüfen Sie auch WMI-Aufgaben mit dem Status `partial`. Bei Lücken oder einem Rückgriff auf eine ältere Generation behält `auto-parse` die lesbaren Zeilen bei, übernimmt sie auf Wunsch in den gemeinsamen JSONL-Export und endet mit Code 1. Eine vollständige Wiederherstellung aus einer anderen Kopie derselben Generation ergibt nur eine Warnung.
 
 Die Zusammenfassung im Terminal enthält die Gesamtzahl und -größe der regulären Dateien, die sich aktuell unterhalb des
 Ausgabeverzeichnisses befinden, einschließlich beider Manifeste, der Parser-Protokolle und extrahierter Dateien. Symbolischen Links wird

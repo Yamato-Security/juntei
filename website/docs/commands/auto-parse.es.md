@@ -589,7 +589,7 @@ del artefacto, las líneas de comandos, la duración, el código de salida, la r
 ruta del registro, la línea de tiempo JSONL solicitada y cualquier error de exportación, si se
 solicitó la extracción de Defender,
 y si cada tarea
-se completó correctamente, se omitió o falló. Una tarea que leyó bases de datos ESE sucias las enumera en
+se completó correctamente, produjo resultados parciales, se omitió o falló. Una tarea que leyó bases de datos ESE sucias las enumera en
 `EseLogReplay`, con los registros de transacciones reproducidos o el motivo por el que no se reprodujeron.
 
 Auto-parse no escribe ninguna ruta absoluta, por lo que los resultados pueden compartirse sin
@@ -637,6 +637,8 @@ el manifiesto JSON.
 
 Filtre `Status` por `skipped` o `failed` para encontrar las tareas que requieren revisión; el
 `Error` de una tarea omitida puede estar vacío, con la explicación en su archivo `Log`.
+
+Revise también las tareas WMI marcadas como `partial`. Si quedan datos sin decodificar o se necesita una generación anterior, `auto-parse` conserva las filas legibles, las incluye en la exportación JSONL combinada si se solicita y termina con el código 1. Una recuperación completa desde otra copia de la misma generación solo genera una advertencia.
 
 El resumen de la terminal incluye el número total y el tamaño de los archivos normales que hay en
 ese momento bajo el directorio de salida, incluidos ambos manifiestos, los registros de los

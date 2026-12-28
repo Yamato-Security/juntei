@@ -439,7 +439,7 @@ CSV、JSON、JSONL のいずれでも同じカテゴリを使います。パー�
 ログのファイル名は、`Registry-SAM-logs.txt`、`PrefetchTimeline-logs.txt`、`Registry-UserAssist-logs.txt` のように、大文字で始まるアーティファクト名に合わせています。JSON/JSONL ファイルも、拡張子を除いて同じ名前を使います (例: `MFT.jsonl`)。クエリで使うレコードの `Artifact` 識別子は `mft` です。複数のテーブルを出力するものでは、テーブルの隣に `Registry-Amcache-logs.txt` または `JumpLists-logs.txt` があります。共有の SRUM ログは `SystemInformation` にあります。
 
 
-`manifest.json` には、検出した元の `Hostname`、出力とレコードで使う一意の `Comp` 識別子、ホスト名の取得元、証拠のパス、アーティファクトの `Category`、コマンドライン、所要時間、終了コード、結果のパス、ログのパス、指定した JSONL タイムラインとそのエクスポート エラー、Defender の抽出を指定したかどうか、各タスクが成功・スキップ・失敗のどれだったかが記録されます。ダーティな ESE データベースを読み取ったタスクは、それらを `EseLogReplay` に列挙し、再生したトランザクションログ、または再生しなかった理由を示します。
+`manifest.json` には、検出した元の `Hostname`、出力とレコードで使う一意の `Comp` 識別子、ホスト名の取得元、証拠のパス、アーティファクトの `Category`、コマンドライン、所要時間、終了コード、結果のパス、ログのパス、指定した JSONL タイムラインとそのエクスポート エラー、Defender の抽出を指定したかどうか、各タスクが成功・一部成功・スキップ・失敗のどれだったかが記録されます。ダーティな ESE データベースを読み取ったタスクは、それらを `EseLogReplay` に列挙し、再生したトランザクションログ、または再生しなかった理由を示します。
 
 auto-parse は絶対パスを一切書き込まないため、分析システム上で証拠、結果、Juntei がどこにあるかを明かさずに結果を共有できます。
 
@@ -455,6 +455,8 @@ auto-parse は絶対パスを一切書き込まないため、分析システム
 `manifest.csv` は、同じタスクの一覧をスプレッドシートで扱いやすい表にしたもので、パーサー タスクごとに 1 行です。列は `Comp`、元の `Hostname`、`FQDN`、`HostnameSource`、`EvidenceRoot`、`Artifact`、`Category`、`OutputType`、`Purpose`、`Status`、`DurationMs`、`ExitCode`、`Output`、`OutputFiles`、`Log`、`Error`、`Command` です。`Purpose` は、カテゴリ別の結果では `artifact`、CSV 出力時に追加で行うネイティブ JSONL の処理では `json_timeline` です。`OutputType` はパーサーが実際に出力した形式です。`Command` は実行ファイルとその引数を並べた JSON 配列で、空白や引用符もそのまま保持されます。SRUM の場合、`Output` はコンピューターのディレクトリ、`OutputFiles` は各プロバイダーの出力パスを正確に並べた JSON 配列で、`Category` は共有ログの場所 (`SystemInformation`) を示します。ファイルは個別にカテゴリ分けされます。`OutputFiles` は JSON マニフェストにも含まれます。
 
 確認が必要なタスクを探すには、`Status` を `skipped` または `failed` で絞り込んでください。スキップされたタスクでは `Error` が空のことがあり、その理由は `Log` ファイルに記録されています。
+
+WMI タスクの `partial` も確認してください。デコードに欠損がある場合や古い世代を使用した場合、`auto-parse` は読み取れた行を保存し、指定があれば統合 JSONL にも含め、終了コード 1 を返します。同じ世代の別のコピーからすべて復元できた場合は、警告だけを記録します。
 
 ターミナルの概要には、出力ディレクトリの下にある通常のファイルの合計数と合計サイズが表示されます。これには両方のマニフェスト、パーサーのログ、抽出したファイルも含まれます。シンボリック リンクはたどりません。サイズは `Total filesize` と同じ書式で、`KiB`、`MiB`、`GiB` などの単位に自動で換算されます。
 

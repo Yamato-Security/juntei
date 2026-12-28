@@ -55,7 +55,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | Entrée | Identification |
 |---|---|
-| `-d DIR` | `manifest.json` fournit les tâches principales réussies, les identifiants d'artefact, les ordinateurs et les fichiers de sortie exacts. Les tâches secondaires `auto-parse -j` sont exclues pour ne pas importer les deux copies. |
+| `-d DIR` | `manifest.json` fournit les tâches principales réussies, les identifiants d'artefact, les ordinateurs et les fichiers de sortie exacts. Les tâches secondaires `auto-parse -j` sont exclues pour ne pas importer les deux copies. Les lignes des tâches WMI principales marquées `partial` comptent aussi parmi les enregistrements sans horodatage. |
 | `-f FILE` | Le JSON/JSONL natif utilise les champs `Artifact` et `Comp` qu'il contient. Les exports sans ces champs nécessitent `--input-artifact`, toujours obligatoire pour un CSV autonome. |
 | `--computer NAME` | Nom utilisé lorsque l'enregistrement d'entrée n'a pas de nom d'ordinateur ; sans cette option, un ordinateur inconnu est explicitement `Unknown`. |
 | `--hayabusa FILE` | JSONL contenant les horodatages Hayabusa, les métadonnées de règle, l'ordinateur et, s'il est présent, `EvtxFile`. |

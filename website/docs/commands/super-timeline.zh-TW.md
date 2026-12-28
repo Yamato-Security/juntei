@@ -55,7 +55,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | 輸入 | 識別方式 |
 |---|---|
-| `-d DIR` | `manifest.json` 提供成功完成的主要工作、跡證 ID、電腦與確切的輸出檔案。次要的 `auto-parse -j` 工作會被排除，以免同一份資料的兩份副本都被匯入。 |
+| `-d DIR` | `manifest.json` 提供成功完成的主要工作、跡證 ID、電腦與確切的輸出檔案。次要的 `auto-parse -j` 工作會被排除，以免同一份資料的兩份副本都被匯入。 標記為 `partial` 的 WMI 主要工作也會計入無時間記錄總數。 |
 | `-f FILE` | 原生 JSON／JSONL 使用內嵌的 `Artifact` 與 `Comp` 欄位。未帶跡證標記的匯出需要 `--input-artifact`；獨立的 CSV 則一律需要此選項。 |
 | `--computer NAME` | 輸入記錄沒有電腦名稱時所採用的備用值；未指定此選項時，未知的電腦會明確標示為 `Unknown`。 |
 | `--hayabusa FILE` | 含有 Hayabusa 時間戳記、規則中繼資料、電腦，以及（若有的話）`EvtxFile` 的 JSONL。 |

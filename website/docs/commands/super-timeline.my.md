@@ -55,7 +55,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | Input | ခွဲခြားသတ်မှတ်ပုံ |
 |---|---|
-| `-d DIR` | `manifest.json` က အောင်မြင်ခဲ့သော primary task များ၊ artifact ID များ၊ ကွန်ပျူတာများနှင့် output ဖိုင်အတိအကျများကို ပေးပါသည်။ မိတ္တူနှစ်ခုလုံးကို import မလုပ်မိစေရန် secondary `auto-parse -j` task များကို ဖယ်ထုတ်ထားပါသည်။ |
+| `-d DIR` | `manifest.json` က အောင်မြင်ခဲ့သော primary task များ၊ artifact ID များ၊ ကွန်ပျူတာများနှင့် output ဖိုင်အတိအကျများကို ပေးပါသည်။ မိတ္တူနှစ်ခုလုံးကို import မလုပ်မိစေရန် secondary `auto-parse -j` task များကို ဖယ်ထုတ်ထားပါသည်။ `partial` ဟု ဖော်ပြထားသော မူလ WMI လုပ်ငန်း၏ အတန်းများကိုလည်း အချိန်မပါသော မှတ်တမ်းအရေအတွက်တွင် ထည့်တွက်သည်။ |
 | `-f FILE` | Native JSON/JSONL သည် ၎င်းအတွင်း ပါရှိသော `Artifact` နှင့် `Comp` field များကို အသုံးပြုပါသည်။ Tag မပါသော export များအတွက် `--input-artifact` လိုအပ်ပြီး standalone CSV အတွက်မူ ၎င်းကို အမြဲ လိုအပ်ပါသည်။ |
 | `--computer NAME` | Input record တွင် ကွန်ပျူတာအမည် မပါသည့်အခါ အစားထိုး အသုံးပြုမည့် တန်ဖိုး ဖြစ်ပါသည်။ ၎င်းကို မပေးထားလျှင် မသိသော ကွန်ပျူတာကို `Unknown` ဟု ရှင်းလင်းစွာ ဖော်ပြပါသည်။ |
 | `--hayabusa FILE` | Hayabusa timestamp များ၊ rule metadata၊ ကွန်ပျူတာနှင့် ပါရှိပါက `EvtxFile` ပါဝင်သော JSONL။ |

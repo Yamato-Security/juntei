@@ -16,7 +16,6 @@
 
 use super::inventory::{Inventory, Kind, Record};
 use super::links::Links;
-use super::store::Store;
 use super::{Input, Issues, Options, basename};
 use crate::registry::{RecordWriter, filetime};
 use crate::security_descriptor::{binary_sid, well_known_name};
@@ -104,6 +103,7 @@ fn write(writer: &mut Option<RecordWriter>, mut row: Row) -> io::Result<()> {
 
 #[derive(Default)]
 pub(super) struct Stats {
+    pub(super) incomplete: bool,
     classes: usize,
     instances: usize,
     namespaces: usize,
@@ -341,14 +341,13 @@ pub(super) fn export(
     let result = if input.ambiguous {
         Err("ambiguous case-insensitive repository filenames".into())
     } else {
-        Store::open(input, &mut issues)
+        Inventory::open(input, &mut issues)
     };
     match result {
         Err(e) => issues.add(e),
-        Ok((mut store, keys)) => {
+        Ok((mut store, inventory)) => {
             common.insert("MappingFile".into(), store.mapping.clone().into());
             common.insert("MappingGeneration".into(), store.generation.into());
-            let inventory = Inventory::read(&mut store, keys, &mut issues);
             let links = Links::new(&inventory.records);
             let state = if !issues.is_empty() {
                 "IndexWithWarnings"
@@ -390,12 +389,14 @@ pub(super) fn export(
                 };
                 row.insert("State".into(), state.into());
                 if !problems.is_empty() {
+                    stats.incomplete = true;
                     stats.problem(&mut row, problems.join("; "));
                 }
                 write(writer, row)?;
             }
         }
     }
+    stats.incomplete |= issues.incomplete;
     if issues.omitted != 0 {
         issues
             .messages

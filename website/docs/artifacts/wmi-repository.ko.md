@@ -85,6 +85,8 @@ jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID,
 
 ## 범위와 제한 { #limits }
 
+Juntei는 같은 파일에 있는 개체 맵과 인덱스 맵을 한 쌍으로 사용합니다. 같은 세대의 복사본이 서로 다르면 완전한 쌍을 우선하고, 그다음으로 디코딩한 레코드가 가장 많은 쌍을 선택합니다. 최신 세대에서 개체를 하나도 디코딩할 수 없을 때만 이전 세대를 시도합니다. 선택한 파일과 이유는 `MappingFile` 및 `Problems`에서 확인합니다.
+
 `Indexed`는 선택한 인덱스에서 찾았음을 뜻합니다. `IndexWithWarnings`는 리포지토리 문제, `Partial`은 일부 필드만 읽힌 상태, `Undecoded`는 입력이나 객체의 문제를 나타냅니다. 활성 구독인지 삭제된 구독인지는 구별할 수 없습니다.
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription)는 삭제 후 남을 수 있는 문자열을 별도로 검색합니다. 리포지토리를 다시 빌드하거나 페이지를 재사용하면 이전 증거가 사라질 수 있습니다. 두 방법 모두 실행 중인 WMI 공급자를 열거하지 않습니다.

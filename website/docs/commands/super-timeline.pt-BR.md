@@ -65,7 +65,7 @@ de artefato selecionados. Os limites de tempo são inclusivos e exigem um desloc
 
 | Entrada | Como é identificada |
 |---|---|
-| `-d DIR` | O `manifest.json` informa as tarefas primárias bem-sucedidas, os IDs de artefato, os computadores e os arquivos de saída exatos. As tarefas secundárias de `auto-parse -j` são excluídas para que as duas cópias não sejam importadas. |
+| `-d DIR` | O `manifest.json` informa as tarefas primárias bem-sucedidas, os IDs de artefato, os computadores e os arquivos de saída exatos. As tarefas secundárias de `auto-parse -j` são excluídas para que as duas cópias não sejam importadas. As linhas de tarefas WMI primárias com status `partial` também entram na contagem de registros sem horário. |
 | `-f FILE` | O JSON/JSONL nativo usa os campos `Artifact` e `Comp` embutidos nos registros. Exportações sem essa identificação precisam de `--input-artifact`; um CSV avulso sempre exige essa opção. |
 | `--computer NAME` | Valor de reserva quando o registro de entrada não tem nome de computador; sem essa opção, um computador desconhecido aparece explicitamente como `Unknown`. |
 | `--hayabusa FILE` | JSONL com carimbos de data/hora do Hayabusa, metadados das regras, computador e, quando presente, `EvtxFile`. |

@@ -30,6 +30,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 
+// auto-parse needs to distinguish a completed export with gaps from an I/O failure.
+pub(crate) const PARTIAL_EXIT: i32 = 3;
+
 #[derive(Args, Clone, Debug, Default)]
 #[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
 pub struct Options {
@@ -47,6 +50,9 @@ pub struct Options {
 
     #[arg(long, hide = true, requires = "computer")]
     pub computer_source: Option<String>,
+
+    #[arg(long, hide = true, requires = "output")]
+    pub report_partial: bool,
 
     /// Save every record to a file
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
@@ -97,10 +103,17 @@ fn basename(path: &Path) -> String {
 struct Issues {
     messages: Vec<String>,
     omitted: usize,
+    incomplete: bool,
 }
 
 impl Issues {
     fn add(&mut self, message: impl Into<String>) {
+        self.incomplete = true;
+        self.warn(message);
+    }
+
+    // Damage confined to an unused mapping does not make the selected inventory partial.
+    fn warn(&mut self, message: impl Into<String>) {
         if self.messages.len() < 64 {
             self.messages.push(message.into());
         } else {
@@ -289,7 +302,13 @@ fn parse(opts: &Options) -> Result<i32, String> {
             );
         }
     }
-    Ok(i32::from(stats.decoded() == 0))
+    Ok(if stats.decoded() == 0 {
+        1
+    } else if opts.report_partial && stats.incomplete {
+        PARTIAL_EXIT
+    } else {
+        0
+    })
 }
 
 pub(crate) fn run(opts: &Options) -> i32 {

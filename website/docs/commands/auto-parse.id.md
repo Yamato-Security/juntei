@@ -572,7 +572,7 @@ di `SystemInformation`.
 provenans nama host, path bukti, `Category` artefak, command line, durasi, exit
 code, path hasil, path log, timeline JSONL yang diminta dan error ekspor apa pun, apakah ekstraksi Defender diminta,
 serta apakah setiap tugas
-berhasil, dilewati, atau gagal. Tugas yang membaca basis data ESE yang dirty mencantumkannya di
+berhasil, menghasilkan data parsial, dilewati, atau gagal. Tugas yang membaca basis data ESE yang dirty mencantumkannya di
 `EseLogReplay`, beserta log transaksi yang diputar ulang atau alasan log tersebut tidak diputar ulang.
 
 Auto-parse tidak menulis path absolut apa pun, sehingga hasil dapat dibagikan tanpa memperlihatkan lokasi bukti,
@@ -614,6 +614,8 @@ Berkas dikategorikan secara individual; `OutputFiles` juga muncul di manifest JS
 
 Filter `Status` ke `skipped` atau `failed` untuk menemukan tugas yang perlu ditinjau; `Error` milik tugas yang dilewati
 dapat kosong, dengan penjelasannya ada di berkas `Log`-nya.
+
+Periksa juga tugas WMI berstatus `partial`. Jika ada data yang gagal didekode atau diperlukan generasi yang lebih lama, `auto-parse` menyimpan baris yang terbaca, menyertakannya dalam ekspor JSONL gabungan jika diminta, dan keluar dengan kode 1. Pemulihan lengkap dari salinan lain pada generasi yang sama hanya menghasilkan peringatan.
 
 Ringkasan terminal menyertakan jumlah total dan ukuran berkas reguler yang saat ini berada di bawah
 direktori keluaran, termasuk kedua manifest, log parser, dan berkas hasil ekstraksi. Symbolic link tidak

@@ -55,7 +55,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | Entrada | Cómo se identifica |
 |---|---|
-| `-d DIR` | `manifest.json` proporciona las tareas primarias completadas correctamente, los ID de artefacto, los equipos y los archivos de salida exactos. Las tareas secundarias de `auto-parse -j` se excluyen para no importar ambas copias. |
+| `-d DIR` | `manifest.json` proporciona las tareas primarias completadas correctamente, los ID de artefacto, los equipos y los archivos de salida exactos. Las tareas secundarias de `auto-parse -j` se excluyen para no importar ambas copias. Las filas de tareas WMI principales con estado `partial` también cuentan como registros sin marca de tiempo. |
 | `-f FILE` | El JSON/JSONL nativo usa los campos `Artifact` y `Comp` incrustados. Las exportaciones sin etiquetar necesitan `--input-artifact`; un CSV independiente siempre lo requiere. |
 | `--computer NAME` | Valor de reserva cuando el registro de entrada no tiene nombre de equipo; si no se indica, un equipo desconocido figura explícitamente como `Unknown`. |
 | `--hayabusa FILE` | JSONL con las marcas de tiempo de Hayabusa, los metadatos de las reglas, el equipo y, cuando existe, `EvtxFile`. |

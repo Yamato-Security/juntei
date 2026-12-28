@@ -598,7 +598,7 @@ in `SystemInformation`.
 identity, hostname provenance, evidence paths, artifact `Category`, command lines, duration, exit
 code, result path, log path, the requested JSONL timeline and any export error, whether Defender extraction was requested,
 and whether each task
-succeeded, was skipped, or failed. A task that read dirty ESE databases lists them in
+succeeded, returned partial results, was skipped, or failed. A task that read dirty ESE databases lists them in
 `EseLogReplay`, with the transaction logs replayed or the reason they were not.
 
 Auto-parse writes no absolute path, so results can be shared without showing where the evidence,
@@ -640,6 +640,8 @@ Files are categorized individually; `OutputFiles` also appears in the JSON manif
 
 Filter `Status` to `skipped` or `failed` to find tasks requiring review; a skipped task's `Error`
 may be empty, with the explanation in its `Log` file.
+
+Also check WMI tasks marked `partial`. If decoding leaves gaps or requires an older generation, `auto-parse` keeps the readable rows, includes them in the combined JSONL export when requested, and exits with code 1. A complete recovery from another copy of the same generation only produces a warning.
 
 The terminal summary includes the total number and size of regular files currently beneath the
 output directory, including both manifests, parser logs, and extracted files. Symbolic links are

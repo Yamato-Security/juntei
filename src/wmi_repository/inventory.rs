@@ -14,9 +14,9 @@
 //! Resolve definitions before their instances, and namespace paths before bindings.
 //! All lookups and memory budgets are confined to one repository.
 
-use super::Issues;
 use super::schema::{Classes, Definition, Instance, Layout, hash};
-use super::store::{Key, Store};
+use super::store::{Key, Mapping, Store};
+use super::{Input, Issues};
 use serde_json::Value;
 use std::collections::{BTreeSet, HashMap, HashSet};
 
@@ -104,7 +104,111 @@ pub(super) struct Inventory {
     system: String,
 }
 
+struct Candidate {
+    store: Store,
+    inventory: Inventory,
+    issues: Issues,
+    decoded: usize,
+    problems: usize,
+}
+
+impl Candidate {
+    fn read(input: &Input, mapping: Mapping, tied: bool) -> Result<Self, String> {
+        let mut issues = Issues::default();
+        let (mut store, keys) = Store::open(input, mapping, &mut issues)?;
+        let inventory = Inventory::read(&mut store, keys, &mut issues);
+        let mut problems = issues.messages.len() + issues.omitted;
+        let mut decoded = 0;
+        // A page can be readable yet belong to a completely different object.
+        // Only decode ordinary instances ahead of export when two maps disagree.
+        // A deferred record always has a decoded class, sufficient on its own
+        // to keep a newer, partially readable generation over a stale one.
+        store.probe(|store| {
+            for record in &inventory.records {
+                let expanded;
+                let record = if tied && record.deferred {
+                    expanded = inventory.expand(record, store);
+                    &expanded
+                } else {
+                    record
+                };
+                if record.kind == Kind::Problem {
+                    problems += 1;
+                } else {
+                    decoded += 1;
+                    if record.data.as_ref().is_some_and(|d| !d.issues.is_empty()) {
+                        problems += 1;
+                    }
+                }
+            }
+        });
+        Ok(Self {
+            store,
+            inventory,
+            issues,
+            decoded,
+            problems,
+        })
+    }
+
+    fn rank(&self) -> (bool, usize, std::cmp::Reverse<usize>) {
+        (
+            self.problems == 0,
+            self.decoded,
+            std::cmp::Reverse(self.problems),
+        )
+    }
+}
+
 impl Inventory {
+    pub fn open(input: &Input, issues: &mut Issues) -> Result<(Store, Self), String> {
+        let generations = Mapping::generations(input, issues)?;
+        let newest = generations.keys().next_back().copied();
+        let mut best: Option<Candidate> = None;
+        for pairs in generations.into_values().rev() {
+            let tied = pairs.len() > 1;
+            for mapping in pairs {
+                let name = mapping.name.clone();
+                let current = match Candidate::read(input, mapping, tied) {
+                    Ok(current) => current,
+                    Err(e) => {
+                        issues.warn(format!("{name}: {e}"));
+                        continue;
+                    }
+                };
+                if let Some(prev) = &best {
+                    if current.decoded == 0 || (prev.decoded > 0 && current.rank() <= prev.rank()) {
+                        continue;
+                    }
+                    issues.warn(format!(
+                        "{} yielded {} records with {} index or decoding problem(s). Selected {name} instead.",
+                        prev.store.mapping, prev.decoded, prev.problems
+                    ));
+                }
+                // Even a well-formed index can omit records present in a tied copy.
+                best = Some(current);
+            }
+            // Even a damaged newer generation may contain recent subscriptions absent
+            // from an older one. Go back only if no object can be decoded at this generation.
+            if best.as_ref().is_some_and(|c| c.decoded > 0) {
+                break;
+            }
+        }
+        let best =
+            best.ok_or("no usable map/index pair (requires Vista or later repository format 2.2)")?;
+        if Some(best.store.generation) != newest {
+            issues.add(format!(
+                "using older mapping generation {}",
+                best.store.generation
+            ));
+        }
+        for message in best.issues.messages {
+            issues.add(message);
+        }
+        issues.omitted += best.issues.omitted;
+        Ok((best.store, best.inventory))
+    }
+
     fn store_bytes(&mut self, bytes: usize) -> Result<(), String> {
         self.remaining = self
             .remaining

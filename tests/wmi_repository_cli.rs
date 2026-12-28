@@ -557,6 +557,271 @@ fn isolated_repositories_keep_broken_references_and_unsupported_inputs_visible()
     assert_eq!(files(t.path()), before);
 }
 
+/// Duplicate the complete pair at the same generation, as in real repositories.
+fn tie_mappings(root: &Path) {
+    fs::copy(root.join("MAPPING1.MAP"), root.join("Mapping3.map")).unwrap();
+}
+
+fn remap_object(root: &Path, page: usize, physical: u32) {
+    let path = root.join("MAPPING1.MAP");
+    let mut map = fs::read(&path).unwrap();
+    put(&mut map, 24 + 24 * page, physical);
+    fs::write(path, map).unwrap();
+}
+
+#[test]
+fn a_tied_mapping_must_also_reach_the_objects() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    fixture(root, CONSUMER);
+    tie_mappings(root);
+    // Identical copies don't turn a clean inventory into a warning.
+    let clean = rows(&good(parse(root, "jsonl")));
+    assert_eq!(clean.len(), 9);
+    assert_eq!(kind(&clean, "Binding")["State"], "Indexed");
+
+    // The first mapping's index still works. Its binding is now on a page beyond EOF, or
+    // inside the file on the wrong object's page. Also try a missing or misdirected continuation.
+    for (page, physical) in [(9, 16), (9, 2), (8, u32::MAX), (8, 0)] {
+        fs::copy(root.join("Mapping3.map"), root.join("MAPPING1.MAP")).unwrap();
+        remap_object(root, page, physical);
+        let before = files(root);
+        let data = rows(&good(parse(root, "jsonl")));
+        let binding = kind(&data, "Binding");
+        assert_eq!(binding["FilterStatus"], "Resolved");
+        assert_eq!(binding["ConsumerStatus"], "Resolved");
+        assert_eq!(kind(&data, "Consumer")["ScriptText"], SCRIPT);
+        assert_eq!(binding["State"], "IndexWithWarnings");
+        assert!(data.iter().all(|r| r["MappingFile"] == "Mapping3.map"));
+        assert!(data.iter().any(|r| {
+            r["Problems"]
+                .as_str()
+                .is_some_and(|s| s.contains("MAPPING1.MAP"))
+        }));
+        assert_eq!(files(root), before);
+    }
+}
+
+#[test]
+fn tied_indexes_can_be_valid_but_omit_subscriptions() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    fixture(root, CONSUMER);
+    tie_mappings(root);
+    // Give the first map a well-formed root containing all but the binding.
+    let mut keys: Vec<_> = rows(&good(parse(root, "jsonl")))
+        .into_iter()
+        .filter(|r| r["RecordType"] != "Binding")
+        .map(|r| r["IndexKey"].as_str().unwrap().to_owned())
+        .collect();
+    keys.sort();
+    let index = root.join("index.btr");
+    let mut pages = fs::read(&index).unwrap();
+    pages.extend(node(&keys));
+    fs::write(index, pages).unwrap();
+    let mut map = mapping(&(0..10).rev().collect::<Vec<_>>(), 0, 12);
+    map.extend(mapping(&[u32::MAX, 1], 1, 12));
+    fs::write(root.join("MAPPING1.MAP"), map).unwrap();
+    let data = rows(&good(parse(root, "jsonl")));
+    assert_eq!(kind(&data, "Binding")["MappingFile"], "Mapping3.map");
+}
+
+#[test]
+fn tied_maps_check_deferred_instances_and_never_splice_partial_copies() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    repository(root, CONSUMER, "Lab", false, &[["Owner", "example"]]);
+    tie_mappings(root);
+    remap_object(root, 11, u32::MAX);
+    let recovered = rows(&good(parse(root, "jsonl")));
+    let ordinary = kind(&recovered, "Instance");
+    assert_eq!(ordinary["Properties"]["Value"], "example");
+    assert_eq!(ordinary["MappingFile"], "Mapping3.map");
+
+    // Leave one bad instance in the second copy, two in the first. Do not
+    // import the first copy's ordinary instance into the second inventory.
+    let original = fs::read(root.join("Mapping3.map")).unwrap();
+    tie_mappings(root);
+    fs::write(root.join("MAPPING1.MAP"), original).unwrap();
+    remap_object(root, 6, u32::MAX);
+    remap_object(root, 9, u32::MAX);
+    let partial = rows(&good(parse(root, "jsonl")));
+    assert!(partial.iter().all(|r| r["MappingFile"] == "Mapping3.map"));
+    assert_eq!(kind(&partial, "Binding")["FilterStatus"], "Resolved");
+    assert!(!partial.iter().any(|r| r["RecordType"] == "Instance"));
+    assert!(
+        partial
+            .iter()
+            .any(|r| r["RecordType"] == "Problem" && r["LogicalPage"] == 11)
+    );
+}
+
+#[test]
+fn auto_parse_distinguishes_a_recovered_tie_from_an_older_snapshot() {
+    let t = tempfile::tempdir().unwrap();
+    let evidence = t.path().join("evidence");
+    let repo = evidence.join("HOST1/C/Windows/System32/wbem/Repository");
+    for (name, expected, rc) in [
+        ("tie", "succeeded", 0),
+        ("older", "partial", 1),
+        ("failed", "failed", 1),
+    ] {
+        fixture(&repo, CONSUMER);
+        if name == "tie" {
+            tie_mappings(&repo);
+            remap_object(&repo, 9, 2);
+        } else {
+            for logical in 0..10 {
+                remap_object(&repo, logical, u32::MAX);
+            }
+            if name == "failed" {
+                tie_mappings(&repo);
+            }
+        }
+        let parsed = t.path().join(name);
+        let result = run(&[
+            "auto-parse",
+            "-d",
+            evidence.to_str().unwrap(),
+            "-o",
+            parsed.to_str().unwrap(),
+            "-t",
+            "jsonl",
+            "-T",
+            "2",
+        ]);
+        assert_eq!(result.status.code(), Some(rc), "{name}");
+        let manifest: Value =
+            serde_json::from_slice(&fs::read(parsed.join("manifest.json")).unwrap()).unwrap();
+        let task = manifest["Tasks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["Artifact"] == "wmi-repository")
+            .unwrap();
+        assert_eq!(task["Status"], expected);
+        if expected == "failed" {
+            assert!(task["Output"].is_null());
+            continue;
+        }
+        let items = rows(
+            &fs::read_to_string(parsed.join("HOST1/Persistence/WMIRepository.jsonl")).unwrap(),
+        );
+        let binding = kind(&items, "Binding");
+        assert_eq!(binding["State"], "IndexWithWarnings");
+        assert_eq!(binding["ConsumerStatus"], "Resolved");
+        assert_eq!(binding["Artifact"], "wmi-repository");
+    }
+}
+
+#[test]
+fn older_mapping_is_used_only_when_the_newer_one_has_no_readable_objects() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    fixture(root, CONSUMER);
+    remap_object(root, 9, u32::MAX);
+    let partial = rows(&good(parse(root, "jsonl")));
+    assert!(partial.iter().all(|r| r["MappingGeneration"] == 12));
+    assert!(!partial.iter().any(|r| r["RecordType"] == "Binding"));
+    for logical in 0..9 {
+        remap_object(root, logical, u32::MAX);
+    }
+    let restored = rows(&good(parse(root, "jsonl")));
+    assert!(restored.iter().all(|r| r["MappingGeneration"] == 9));
+    assert_eq!(kind(&restored, "Binding")["ConsumerStatus"], "Resolved");
+    assert!(restored.iter().any(|r| {
+        r["Problems"]
+            .as_str()
+            .is_some_and(|s| s.contains("MAPPING1.MAP"))
+    }));
+}
+
+#[test]
+fn auto_parse_marks_unrecovered_damage_partial_but_keeps_outputs() {
+    let t = tempfile::tempdir().unwrap();
+    let evidence = t.path().join("evidence");
+    let repo = evidence.join("HOST1/C/Windows/System32/wbem/Repository");
+    fixture(&repo, CONSUMER);
+    remap_object(&repo, 9, 2);
+    let before = files(&evidence);
+    let parsed = t.path().join("parsed");
+    let combined = t.path().join("all.jsonl");
+    let run_result = run(&[
+        "auto-parse",
+        "-d",
+        evidence.to_str().unwrap(),
+        "-o",
+        parsed.to_str().unwrap(),
+        "-j",
+        combined.to_str().unwrap(),
+        "--timezone",
+        "+09:00",
+        "-T",
+        "2",
+    ]);
+    let message = String::from_utf8_lossy(&run_result.stdout);
+    assert_eq!(run_result.status.code(), Some(1), "{message}");
+    assert!(
+        message.contains("Partial: ") && message.contains("WMIRepository-logs.txt"),
+        "{message}"
+    );
+    let manifest: Value =
+        serde_json::from_slice(&fs::read(parsed.join("manifest.json")).unwrap()).unwrap();
+    let tasks: Vec<_> = manifest["Tasks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|t| t["Artifact"] == "wmi-repository")
+        .collect();
+    assert_eq!(tasks.len(), 2);
+    for task in tasks {
+        assert_eq!(task["Status"], "partial");
+        assert!(task["Output"].is_string());
+        assert!(
+            task["Error"]
+                .as_str()
+                .is_some_and(|e| e.contains("incomplete"))
+        );
+    }
+    let mut csv = csv::Reader::from_path(parsed.join("manifest.csv")).unwrap();
+    let records: Vec<BTreeMap<String, String>> = csv.deserialize().map(Result::unwrap).collect();
+    assert_eq!(
+        records
+            .iter()
+            .filter(|r| r["Artifact"] == "wmi-repository" && r["Status"] == "partial")
+            .count(),
+        2
+    );
+    let items: Vec<_> = rows(&fs::read_to_string(&combined).unwrap())
+        .into_iter()
+        .filter(|r| r["Artifact"] == "wmi-repository")
+        .collect();
+    assert_eq!(items.len(), 9);
+    assert_eq!(kind(&items, "Consumer")["Comp"], "HOST1");
+    assert!(
+        kind(&items, "Consumer")["InstanceTime1UTC"]
+            .as_str()
+            .unwrap()
+            .contains("T09:00:00.")
+    );
+    assert_eq!(kind(&items, "Problem")["RecordID"], "9.108");
+    let timeline = t.path().join("events.jsonl");
+    let summary = good(run(&[
+        "super-timeline",
+        "-d",
+        parsed.to_str().unwrap(),
+        "--artifact",
+        "wmi-repository",
+        "-o",
+        timeline.to_str().unwrap(),
+        "-t",
+        "jsonl",
+        "--no-compression",
+    ]));
+    assert!(summary.contains("Untimed records: 9"), "{summary}");
+    assert_eq!(files(&evidence), before);
+}
+
 #[test]
 fn corrupt_map_falls_back_as_a_pair_and_an_invalid_record_keeps_its_locator() {
     let t = tempfile::tempdir().unwrap();

@@ -571,7 +571,7 @@ O `manifest.json` registra o `Hostname` original descoberto, a identidade `Comp`
 a procedência do nome do host, os caminhos das evidências, a `Category` do artefato, as linhas de comando, a duração, o código
 de saída, o caminho do resultado, o caminho do log, a linha do tempo JSONL solicitada e qualquer erro de exportação, se a extração do Defender foi solicitada,
 e se cada tarefa
-foi concluída com sucesso, ignorada ou falhou. Uma tarefa que leu bancos de dados ESE sujos os lista em
+foi concluída com sucesso, concluída parcialmente, ignorada ou falhou. Uma tarefa que leu bancos de dados ESE sujos os lista em
 `EseLogReplay`, com os logs de transação reproduzidos ou o motivo pelo qual não foram reproduzidos.
 
 O auto-parse não grava nenhum caminho absoluto, de modo que os resultados podem ser compartilhados sem mostrar onde estão as evidências,
@@ -613,6 +613,8 @@ Os arquivos são categorizados individualmente; `OutputFiles` também aparece no
 
 Filtre `Status` por `skipped` ou `failed` para encontrar as tarefas que exigem análise; o `Error` de uma tarefa ignorada
 pode estar vazio, com a explicação em seu arquivo `Log`.
+
+Verifique também as tarefas WMI marcadas como `partial`. Se a decodificação deixar lacunas ou exigir uma geração anterior, o `auto-parse` mantém as linhas legíveis, inclui essas linhas na exportação JSONL combinada quando solicitada e termina com o código 1. Uma recuperação completa a partir de outra cópia da mesma geração gera apenas um aviso.
 
 O resumo do terminal inclui o número total e o tamanho dos arquivos regulares existentes no momento sob o
 diretório de saída, incluindo os dois manifestos, os logs dos analisadores e os arquivos extraídos. Links simbólicos

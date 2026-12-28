@@ -64,7 +64,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | 입력 | 식별 방법 |
 |---|---|
-| `-d DIR` | `manifest.json`이 성공한 주 작업, 아티팩트 ID, 컴퓨터, 정확한 출력 파일을 제공합니다. 같은 결과의 두 사본을 함께 가져오지 않도록 `auto-parse -j`의 보조 작업은 제외됩니다. |
+| `-d DIR` | `manifest.json`이 성공한 주 작업, 아티팩트 ID, 컴퓨터, 정확한 출력 파일을 제공합니다. 같은 결과의 두 사본을 함께 가져오지 않도록 `auto-parse -j`의 보조 작업은 제외됩니다. `partial`인 WMI 기본 작업의 행도 시간 없는 레코드 수에 포함됩니다. |
 | `-f FILE` | 네이티브 JSON/JSONL은 레코드에 포함된 `Artifact` 및 `Comp` 필드를 사용합니다. 이러한 태그가 없는 내보내기에는 `--input-artifact`가 필요하며, 단독 CSV에는 항상 필요합니다. |
 | `--computer NAME` | 입력 레코드에 컴퓨터 이름이 없을 때 사용하는 대체 값입니다. 지정하지 않으면 알 수 없는 컴퓨터는 명시적으로 `Unknown`이 됩니다. |
 | `--hayabusa FILE` | Hayabusa 타임스탬프, 규칙 메타데이터, 컴퓨터, 그리고 있는 경우 `EvtxFile`을 담은 JSONL입니다. |

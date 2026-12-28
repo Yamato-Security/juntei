@@ -64,7 +64,7 @@ Time limits are inclusive and require an explicit UTC offset or `Z`.
 
 | Input | How it is identified |
 |---|---|
-| `-d DIR` | `manifest.json` supplies succeeded primary tasks, artifact IDs, computers and exact output files. Secondary `auto-parse -j` tasks are excluded to prevent importing both copies. |
+| `-d DIR` | `manifest.json` lists successful primary tasks, artifact IDs, computers and exact output files. Secondary `auto-parse -j` tasks are excluded to prevent importing both copies. Rows from primary WMI tasks marked `partial` also count toward the untimed total. |
 | `-f FILE` | Native JSON/JSONL uses embedded `Artifact` and `Comp` fields. Untagged exports need `--input-artifact`; standalone CSV always requires it. |
 | `--computer NAME` | Fallback when the input record has no computer name; otherwise an unknown computer is explicitly `Unknown`. |
 | `--hayabusa FILE` | JSONL with Hayabusa timestamps, rule metadata, computer and, when present, `EvtxFile`. |

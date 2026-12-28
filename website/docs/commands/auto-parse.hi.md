@@ -570,7 +570,7 @@ record का `Artifact` identifier `mft` है। Multi-table outputs की t
 पहचान, hostname का स्रोत, evidence paths, आर्टिफ़ैक्ट `Category`, command lines, अवधि, exit
 code, result path, log path, अनुरोधित JSONL timeline और कोई भी export error, क्या Defender extraction का अनुरोध किया गया था,
 और क्या प्रत्येक task
-सफल हुआ, skip हुआ या विफल हुआ, यह दर्ज करता है। जिस task ने dirty ESE databases पढ़े, वह उन्हें
+सफल हुआ, आंशिक परिणाम मिले, skip हुआ या विफल हुआ, यह दर्ज करता है। जिस task ने dirty ESE databases पढ़े, वह उन्हें
 `EseLogReplay` में सूचीबद्ध करता है, साथ में replay किए गए transaction logs या उन्हें replay न करने का कारण।
 
 Auto-parse कोई absolute path नहीं लिखता, इसलिए परिणामों को यह दिखाए बिना साझा किया जा सकता है कि विश्लेषण system पर साक्ष्य,
@@ -612,6 +612,8 @@ Files को अलग-अलग वर्गीकृत किया जात
 
 समीक्षा की आवश्यकता वाले tasks खोजने के लिए `Status` को `skipped` या `failed` पर filter करें; skip हुए task का `Error`
 खाली हो सकता है, और उसकी व्याख्या उसकी `Log` file में होती है।
+
+`partial` वाले WMI टास्क भी जाँचें। कुछ डेटा डिकोड न होने या पुरानी पीढ़ी की ज़रूरत पड़ने पर `auto-parse` पढ़ी जा सकने वाली पंक्तियाँ रखता है, अनुरोध करने पर उन्हें संयुक्त JSONL निर्यात में भी शामिल करता है और कोड 1 के साथ बंद होता है। उसी पीढ़ी की दूसरी प्रति से सभी रिकॉर्ड मिल जाने पर केवल चेतावनी मिलती है।
 
 Terminal summary में output directory के नीचे वर्तमान में मौजूद regular files की कुल संख्या और आकार शामिल होता है,
 जिसमें दोनों manifests, parser logs और extract की गई files शामिल हैं। Symbolic links को

@@ -85,6 +85,8 @@ jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID,
 
 ## 対応範囲と制限 { #limits }
 
+Juntei はオブジェクトマップとインデックスマップを必ず同じファイルから読み取ります。同じ世代のコピーに違いがある場合、欠損のない組を優先し、次にデコードできたレコード数が多い組を選びます。新しい世代でオブジェクトを 1 件もデコードできない場合に限り、古い世代を試します。採用したファイルと理由は `MappingFile` と `Problems` で確認できます。
+
 `Indexed` は選択したインデックスから参照できることを示します。`IndexWithWarnings` はリポジトリの問題、`Partial` は一部のみデコードできた行、`Undecoded` は入力やオブジェクトを読み取れなかったことを示します。これらの状態から有効か削除済みかは判定できません。
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) は削除後も残り得る文字列を別途検索します。リポジトリの再構築やページの再利用で古い記録が失われることがあります。いずれも稼働中の WMI プロバイダーに問い合わせません。

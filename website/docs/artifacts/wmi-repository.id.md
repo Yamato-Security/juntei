@@ -85,6 +85,8 @@ Waktu header tidak menunjukkan kapan objek dibuat atau diubah. Dalam pengujian d
 
 ## Cakupan dan batasan { #limits }
 
+Juntei selalu memasangkan peta objek dan peta indeks dari berkas yang sama. Jika salinan dari generasi yang sama berbeda, Juntei mengutamakan pasangan lengkap, lalu pasangan dengan rekaman yang paling banyak berhasil didekode. Generasi sebelumnya hanya dicoba jika tidak ada satu pun objek pada generasi yang lebih baru yang dapat didekode. Lihat `MappingFile` dan `Problems` untuk mengetahui salinan yang dipilih dan alasannya.
+
 `Indexed` berarti dapat dicapai melalui indeks yang dipilih. `IndexWithWarnings` menandai masalah repositori. `Partial` mempertahankan kolom yang dapat dibaca. `Undecoded` menunjukkan masalah masukan atau objek. Status ini tidak membedakan langganan yang masih aktif dari yang dihapus.
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) secara terpisah mencari teks tertentu dalam data mentah yang mungkin tertinggal setelah penghapusan. Pembangunan ulang repositori atau penggunaan ulang halaman dapat menghilangkan bukti lama. Kedua metode tidak mendata penyedia WMI yang sedang berjalan.

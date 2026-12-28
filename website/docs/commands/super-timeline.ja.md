@@ -55,7 +55,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | 入力 | 識別方法 |
 |---|---|
-| `-d DIR` | `manifest.json` から成功した主タスク、アーティファクトID、ホスト、出力ファイルを取得します。二重取り込みを避けるため、副タスクの `auto-parse -j` は除外します。 |
+| `-d DIR` | `manifest.json` から成功した主タスク、アーティファクトID、ホスト、出力ファイルを取得します。二重取り込みを避けるため、副タスクの `auto-parse -j` は除外します。 `partial` の WMI 主タスクも時刻なしの件数に含めます。 |
 | `-f FILE` | ネイティブ JSON／JSONL は埋め込まれた `Artifact` と `Comp` を使います。識別情報のない出力には `--input-artifact` が必要で、単体の CSV では常に必須です。 |
 | `--computer NAME` | レコードにホスト名がない場合の補完値です。指定しない場合、不明なホストは明示的に `Unknown` になります。 |
 | `--hayabusa FILE` | Hayabusa の時刻、ルール情報、ホスト名、利用可能な `EvtxFile` を持つ JSONL。 |

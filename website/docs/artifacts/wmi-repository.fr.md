@@ -85,6 +85,8 @@ Les heures d’en-tête n’indiquent pas quand un objet a été créé ou modif
 
 ## Périmètre et limites { #limits }
 
+Juntei conserve ensemble les tables de correspondance des objets et de l’index d’un même fichier. Si les copies d’une même génération diffèrent, il privilégie une paire complète, puis celle qui permet de décoder le plus d’enregistrements. Il ne tente une génération antérieure que si aucun objet de la plus récente ne peut être décodé. Consultez `MappingFile` et `Problems` pour connaître le fichier retenu et le motif de ce choix.
+
 `Indexed` indique un accès par l’index choisi. `IndexWithWarnings` signale un problème du référentiel. `Partial` conserve les champs exploitables. `Undecoded` indique un problème d’entrée ou d’objet. Ces états ne distinguent pas les abonnements actifs des abonnements supprimés.
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) cherche séparément dans les données brutes des chaînes pouvant subsister après suppression. Une reconstruction ou la réutilisation des pages peut effacer ces traces. Aucune des méthodes n’énumère les fournisseurs WMI en direct.

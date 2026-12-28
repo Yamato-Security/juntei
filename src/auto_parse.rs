@@ -401,14 +401,20 @@ impl Task {
 #[serde(rename_all = "snake_case")]
 enum TaskStatus {
     Succeeded,
+    Partial,
     Skipped,
     Failed,
 }
 
 impl TaskStatus {
+    fn has_output(self) -> bool {
+        matches!(self, Self::Succeeded | Self::Partial)
+    }
+
     fn as_str(self) -> &'static str {
         match self {
             Self::Succeeded => "succeeded",
+            Self::Partial => "partial",
             Self::Skipped => "skipped",
             Self::Failed => "failed",
         }
@@ -985,7 +991,7 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
     let mut data_files = Vec::new();
     {
         for (task, result) in tasks.iter().zip(&mut results) {
-            if !task.output_type.is_json() || result.status != TaskStatus::Succeeded {
+            if !task.output_type.is_json() || !result.status.has_output() {
                 continue;
             }
             let files = if task.artifact == "srum" && !task.timeline_only {
@@ -1020,7 +1026,7 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
                     artifact: task.artifact,
                 });
             }
-            if result.status == TaskStatus::Succeeded {
+            if result.status.has_output() {
                 if matches!(task.artifact, "iis" | "gpo-analysis" | "web-access-logs")
                     && !task.timeline_only
                 {
@@ -1044,7 +1050,7 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
                 let given = opts.json_timeline.clone().unwrap_or_else(|| path.clone());
                 // Keep the primary result paths: the timeline is an additional output.
                 for (task, result) in tasks.iter().zip(&mut results) {
-                    if task.timeline_only && result.status == TaskStatus::Succeeded {
+                    if task.timeline_only && result.status.has_output() {
                         result.output = Some(given.to_string_lossy().to_string());
                     }
                 }
@@ -1152,6 +1158,10 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
         .iter()
         .filter(|r| r.status == TaskStatus::Succeeded)
         .count();
+    let partial = results
+        .iter()
+        .filter(|r| r.status == TaskStatus::Partial)
+        .count();
     let skipped = results
         .iter()
         .filter(|r| r.status == TaskStatus::Skipped)
@@ -1163,6 +1173,9 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
     p(None, "", true);
     p(JunteiColor::Green.rdg(no_color), "Results Summary:", true);
     p_label(no_color, "Succeeded: ", &fmt_num(succeeded));
+    if partial > 0 {
+        p_label(no_color, "Partial: ", &fmt_num(partial));
+    }
     p_label(no_color, "Not collected / skipped: ", &fmt_num(skipped));
     p_label(no_color, "Failed: ", &fmt_num(failed));
     p_label(
@@ -1180,19 +1193,22 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
     } else if timeline_failed {
         p_label(no_color, "JSONL timeline: ", "Failed (see manifest.json)");
     }
-    if failed > 0 {
-        for result in results.iter().filter(|r| r.status == TaskStatus::Failed) {
-            p(
-                JunteiColor::Red.rdg(no_color),
-                &format!(
-                    "  {} / {}: Parsing error (log: {})",
-                    result.computer,
-                    result.artifact,
-                    shown(Path::new(&result.log))
-                ),
-                true,
-            );
-        }
+    for result in &results {
+        let (color, message) = match result.status {
+            TaskStatus::Failed => (JunteiColor::Red, "Parsing error"),
+            TaskStatus::Partial => (JunteiColor::Orange, "Incomplete results"),
+            _ => continue,
+        };
+        p(
+            color.rdg(no_color),
+            &format!(
+                "  {} / {}: {message} (log: {})",
+                result.computer,
+                result.artifact,
+                shown(Path::new(&result.log))
+            ),
+            true,
+        );
     }
 
     if image_errors.len() > staged_errors {
@@ -1204,7 +1220,9 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
             ),
         );
     }
-    i32::from(failed > 0 || succeeded == 0 || timeline_failed || !image_errors.is_empty())
+    i32::from(
+        failed > 0 || partial > 0 || succeeded == 0 || timeline_failed || !image_errors.is_empty(),
+    )
 }
 
 fn discovered_roots(input: &Path, max_depth: usize) -> io::Result<BTreeMap<PathBuf, Vec<PathBuf>>> {
@@ -1600,6 +1618,7 @@ fn build_tasks(
                 if artifact == "wmi-repository" {
                     args.push(format!("--computer={}", host.computer).into());
                     args.push(format!("--computer-source={}", host.source).into());
+                    args.push("--report-partial".into());
                 }
                 args.extend(extra.iter().map(OsString::from));
                 if opts.no_log_replay && command.first() == Some(&"parse-ese") {
@@ -2654,6 +2673,10 @@ fn run_task(
             let skipped = !output.status.success() && no_artifact_message(&combined);
             let status = if output.status.success() {
                 TaskStatus::Succeeded
+            } else if task.artifact == "wmi-repository"
+                && output.status.code() == Some(crate::wmi_repository::PARTIAL_EXIT)
+            {
+                TaskStatus::Partial
             } else if skipped {
                 TaskStatus::Skipped
             } else {
@@ -2672,7 +2695,7 @@ fn run_task(
         }
     };
     let mut formatting_warnings = Vec::new();
-    if status == TaskStatus::Succeeded {
+    if status.has_output() {
         match timestamps::rewrite(task, offset, &paths.output_directory) {
             Ok(warnings) => formatting_warnings = warnings,
             Err(e) => {
@@ -2717,7 +2740,8 @@ fn run_task(
         duration_ms: start.elapsed().as_millis(),
         exit_code,
         command,
-        output: (status == TaskStatus::Succeeded)
+        output: status
+            .has_output()
             .then(|| task.output.to_string_lossy().to_string()),
         output_files: if task.artifact == "certlog"
             && !task.timeline_only
@@ -2731,7 +2755,10 @@ fn run_task(
             Vec::new()
         },
         log: task.log.to_string_lossy().to_string(),
-        error,
+        error: error.or_else(|| {
+            (status == TaskStatus::Partial)
+                .then(|| "WMI repository decoding incomplete. Check Problems in the output.".into())
+        }),
         image_errors,
         ese_log_replay,
     }

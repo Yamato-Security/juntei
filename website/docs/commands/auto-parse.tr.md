@@ -578,7 +578,7 @@ bilgisayar adının kökenini, kanıt yollarını, artefakt `Category` değerini
 çıkış kodunu, sonuç yolunu, günlük yolunu, istenen JSONL zaman çizelgesini ve herhangi bir dışa
 aktarma hatasını, Defender çıkarmanın istenip istenmediğini
 ve her görevin
-başarılı olup olmadığını, atlanıp atlanmadığını veya başarısız olup olmadığını kaydeder. Kirli ESE
+başarılı olup olmadığını, kısmi sonuç verip vermediğini, atlanıp atlanmadığını veya başarısız olup olmadığını kaydeder. Kirli ESE
 veritabanlarını okuyan bir görev bunları `EseLogReplay` alanında, yeniden oynatılan işlem günlükleriyle veya
 bunların neden yeniden oynatılmadığıyla birlikte listeler.
 
@@ -623,6 +623,8 @@ JSON bildirim dosyasında da bulunur.
 
 İnceleme gerektiren görevleri bulmak için `Status` alanını `skipped` veya `failed` olarak
 filtreleyin; atlanan bir görevin `Error` değeri boş olabilir ve açıklama `Log` dosyasında yer alır.
+
+`partial` işaretli WMI görevlerini de inceleyin. Bazı veriler çözülemezse veya eski bir nesil gerekirse `auto-parse` okunabilen satırları korur, istenirse birleşik JSONL çıktısına da ekler ve 1 koduyla sonlanır. Aynı neslin başka bir kopyasından tam kurtarma yapılırsa yalnızca uyarı verir.
 
 Terminal özeti, her iki bildirim dosyası, ayrıştırıcı günlükleri ve çıkarılan dosyalar dahil olmak
 üzere, çıktı dizininin altında şu anda bulunan normal dosyaların toplam sayısını ve boyutunu içerir.

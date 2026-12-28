@@ -17,7 +17,7 @@
 //! Format references: libyal/dtformats, Mandiant FLARE python-cim and Sootmark WMI.
 
 use super::{Input, Issues};
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
@@ -114,7 +114,7 @@ fn words(data: &[u8]) -> impl Iterator<Item = u32> + '_ {
         .map(u32::from_le_bytes)
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 struct Map {
     generation: u32,
     pages: Vec<u32>,
@@ -415,46 +415,72 @@ pub(super) struct Store {
     pub generation: u32,
 }
 
-impl Store {
-    pub fn open(input: &Input, issues: &mut Issues) -> Result<(Self, Vec<Key>)> {
-        let objects = Pages::open(input.path.as_deref().ok_or("missing OBJECTS.DATA")?)?;
-        let mut tree = Pages::open(input.index.as_deref().ok_or("missing INDEX.BTR")?)?;
-        let limits = Limits::new(objects.len(), tree.len());
+/// The object map and index map describe one snapshot. Never combine parts of two files.
+pub(super) struct Mapping {
+    pub name: String,
+    data: Map,
+    index: Map,
+}
+
+impl Mapping {
+    pub fn generations(input: &Input, issues: &mut Issues) -> Result<BTreeMap<u32, Vec<Self>>> {
+        if input.path.is_none() {
+            return Err("missing OBJECTS.DATA".into());
+        }
+        if input.index.is_none() {
+            return Err("missing INDEX.BTR".into());
+        }
         if input.mappings.is_empty() {
             return Err("missing MAPPING1.MAP to MAPPING3.MAP".into());
         }
-        let mut candidates = Vec::new();
+        let mut generations = BTreeMap::<u32, Vec<Self>>::new();
         for path in &input.mappings {
+            let name = super::basename(path);
             match maps(path) {
-                Ok((data, index)) => candidates.push((data, index, super::basename(path))),
-                Err(e) => issues.add(format!(
-                    "{}: invalid or unsupported mapping: {e}",
-                    super::basename(path)
-                )),
-            }
-        }
-        candidates.sort_by_key(|(map, _, _)| std::cmp::Reverse(map.generation));
-        for (data, tree_map, mapping) in candidates {
-            match index(&mut tree, &tree_map, limits, issues) {
-                Ok(mut keys) if !keys.is_empty() => {
-                    keys.sort_by_key(|k| (!k.definition(), k.logical, k.id));
-                    return Ok((
-                        Self {
-                            objects,
-                            generation: data.generation,
-                            data,
-                            mapping,
-                            left: limits.object_bytes,
-                            limits,
-                        },
-                        keys,
-                    ));
+                Ok((data, index)) => {
+                    let pairs = generations.entry(data.generation).or_default();
+                    // Identical copies are common and do not warrant a second traversal.
+                    if !pairs.iter().any(|m| m.data == data && m.index == index) {
+                        pairs.push(Self { name, data, index });
+                    }
                 }
-                Ok(_) => issues.add(format!("{mapping}: index has no supported object locators")),
-                Err(e) => issues.add(format!("{mapping}: {e}")),
+                Err(e) => issues.warn(format!("{name}: invalid or unsupported mapping: {e}")),
             }
         }
-        Err("no usable map/index pair (requires Vista or later repository format 2.2)".into())
+        Ok(generations)
+    }
+}
+
+impl Store {
+    pub fn open(input: &Input, mapping: Mapping, issues: &mut Issues) -> Result<(Self, Vec<Key>)> {
+        let objects = Pages::open(input.path.as_deref().ok_or("missing OBJECTS.DATA")?)?;
+        let mut tree = Pages::open(input.index.as_deref().ok_or("missing INDEX.BTR")?)?;
+        let limits = Limits::new(objects.len(), tree.len());
+        let mut keys = index(&mut tree, &mapping.index, limits, issues)?;
+        if keys.is_empty() {
+            return Err("index has no supported object locators".into());
+        }
+        keys.sort_by_key(|k| (!k.definition(), k.logical, k.id));
+        Ok((
+            Self {
+                objects,
+                generation: mapping.data.generation,
+                data: mapping.data,
+                mapping: mapping.name,
+                left: limits.object_bytes,
+                limits,
+            },
+            keys,
+        ))
+    }
+
+    /// Probing the deferred instances in a contested mapping must not use up the
+    /// selected inventory's read budget. Each pass is still bounded independently.
+    pub fn probe<T>(&mut self, f: impl FnOnce(&mut Self) -> T) -> T {
+        let remaining = self.left;
+        let result = f(self);
+        self.left = remaining;
+        result
     }
 
     pub fn read(&mut self, key: &mut Key) -> Result<Vec<u8>> {

@@ -574,7 +574,7 @@ dans `SystemInformation`.
 la provenance du nom d'hôte, les chemins des preuves, la `Category` de l'artefact, les lignes de commande, la durée, le code
 de sortie, le chemin du résultat, le chemin du journal, la chronologie JSONL demandée et toute erreur d'export, si l'extraction Defender a été demandée,
 et si chaque tâche
-a réussi, a été ignorée ou a échoué. Une tâche qui a lu des bases de données ESE « dirty » les liste dans
+a réussi, a fourni des résultats partiels, a été ignorée ou a échoué. Une tâche qui a lu des bases de données ESE « dirty » les liste dans
 `EseLogReplay`, avec les journaux de transactions rejoués ou la raison pour laquelle ils ne l'ont pas été.
 
 Auto-parse n'écrit aucun chemin absolu ; les résultats peuvent donc être partagés sans révéler où se trouvent les preuves,
@@ -616,6 +616,8 @@ Les fichiers sont catégorisés individuellement ; `OutputFiles` apparaît éga
 
 Filtrez `Status` sur `skipped` ou `failed` pour trouver les tâches nécessitant un examen ; l'`Error` d'une tâche ignorée
 peut être vide, l'explication figurant dans son fichier `Log`.
+
+Vérifiez aussi les tâches WMI marquées `partial`. Si le décodage laisse des lacunes ou nécessite une génération antérieure, `auto-parse` conserve les lignes lisibles, les inclut dans l’export JSONL combiné si demandé et se termine avec le code 1. Une récupération complète à partir d’une autre copie de la même génération ne produit qu’un avertissement.
 
 Le résumé du terminal inclut le nombre total et la taille des fichiers ordinaires actuellement présents sous le
 répertoire de sortie, y compris les deux manifestes, les journaux des parseurs et les fichiers extraits. Les liens symboliques ne sont
