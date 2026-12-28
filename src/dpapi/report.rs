@@ -98,7 +98,12 @@ struct Partial<'a> {
 
 impl Partial<'_> {
     fn still_ours(&self) -> io::Result<bool> {
-        let named = self.path.symlink_metadata()?;
+        let named = match self.path.symlink_metadata() {
+            Ok(named) => named,
+            // Moved away or deleted.
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(false),
+            Err(e) => return Err(e),
+        };
         if !named.is_file() {
             return Ok(false);
         }
@@ -117,19 +122,17 @@ impl Partial<'_> {
     }
 
     fn finish(mut self) -> io::Result<()> {
-        // The bytes were flushed. If the name changed or identity is uncertain,
-        // report the error and leave both the completed file and its replacement alone.
+        // The bytes were flushed. If the name now leads elsewhere or nowhere, report the
+        // error and leave both the completed file and whatever took its name alone. If the
+        // check can't run, as in a folder where files can be created but not read back,
+        // trust the name that create_new claimed.
         self.cleanup = false;
         match self.still_ours() {
-            Ok(true) => Ok(()),
+            Ok(true) | Err(_) => Ok(()),
             Ok(false) => Err(io::Error::other(format!(
-                "Output file was replaced: {}",
+                "Output file was moved or replaced: {}",
                 self.path.display()
             ))),
-            Err(e) => Err(io::Error::new(
-                e.kind(),
-                format!("Could not verify output file {}: {e}", self.path.display()),
-            )),
         }
     }
 }
@@ -421,6 +424,30 @@ mod tests {
         std::os::unix::fs::symlink(&moved, &out).unwrap();
         assert!(report.finish().is_err());
         assert_eq!(fs::read_link(&out).unwrap(), moved);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_report_that_cannot_be_checked_is_still_saved() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("drop");
+        fs::create_dir(&folder).unwrap();
+        let out = folder.join("out.csv");
+        let opts = DpapiOptions {
+            output: Some(out.clone()),
+            ..Default::default()
+        };
+        let report = Report::start(&opts, &[], &HashSet::new(), &[])
+            .unwrap()
+            .unwrap();
+        // Like a folder where files can be created but not read back: the name can't be
+        // looked up any more (unless the tests run as root), but the open file can be written.
+        fs::set_permissions(&folder, fs::Permissions::from_mode(0o200)).unwrap();
+        let finished = report.finish();
+        fs::set_permissions(&folder, fs::Permissions::from_mode(0o700)).unwrap();
+        finished.unwrap();
+        assert!(fs::read_to_string(&out).unwrap().starts_with("RecordType,"));
     }
 
     #[test]
