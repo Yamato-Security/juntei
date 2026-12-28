@@ -1,6 +1,6 @@
 # คู่มืออาร์ติแฟกต์ { #artifact-guide }
 
-[**อาร์ติแฟกต์ 294 ชนิดใน 71 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 295 ชนิดใน 72 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows เก็บรักษาร่องรอยที่ซ้อนทับกันไว้ในระบบไฟล์ รีจิสทรี ฐานข้อมูลความเข้ากันได้
 ประวัติของส่วนติดต่อผู้ใช้ การบันทึกการใช้ทรัพยากร และผลิตภัณฑ์ความปลอดภัย Juntei วิเคราะห์แหล่งข้อมูลเหล่านี้
@@ -46,6 +46,7 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | GPO ได้ส่งงานตามกำหนดเวลา สคริปต์ หรือผู้ดูแลระบบไปยังคอมพิวเตอร์จำนวนมากหรือไม่ และส่งไปยังเครื่องใดบ้าง | [นโยบายกลุ่มใน Active Directory](group-policy-ad.md) | event log ของนโยบายกลุ่มบนคอมพิวเตอร์เหล่านั้น, [แคช Task Scheduler](taskcache.md), [บริการ](services.md), [SAM](sam.md) |
 | มีการกำหนดค่าการคงอยู่ (persistence) หรือไม่ | [บริการ](services.md), [TaskCache](taskcache.md), [รีจิสทรี](registry.md) | Event log, Prefetch, `$MFT` |
 | มีงานตามกำหนดเวลาใดลงทะเบียนไว้บ้าง งานเหล่านั้นรันอะไร ด้วยบัญชีใด และเริ่มทำงานเมื่อใด งาน `.job` ทำงานครั้งล่าสุดเมื่อใด | [ไฟล์งานตามกำหนดเวลา](scheduled-tasks.md) | [TaskCache](taskcache.md), event log ของ Task Scheduler และ Security, [Prefetch](prefetch.md) |
+| เหตุการณ์ใดจะทำให้คำสั่งหรือสคริปต์ที่บันทึกไว้ทำงาน และจะเรียกใช้อะไร | [คลังข้อมูล WMI](wmi-repository.md) | WMI-Activity, Sysmon 19–21, Security 4688 |
 | Defender ตรวจจับอะไรได้ และจัดการกับสิ่งนั้นอย่างไร | [ประวัติการตรวจจับของ Defender](defender-history.md) | [ข้อมูลที่ Defender กักกัน](defender-quarantine.md), Event log |
 | Defender สแกนโปรแกรมใดบ้าง และรายงานบรรทัดคำสั่งและไฟล์ใดบ้าง | [บันทึกการป้องกันของ Defender](defender-logs.md) | [ประวัติการตรวจจับของ Defender](defender-history.md), [Prefetch](prefetch.md), Event log |
 | Defender ลบอะไรออกไปบ้าง | [ข้อมูลที่ Defender กักกัน](defender-quarantine.md) | Event log, `$MFT`, USN Journal |

@@ -575,3 +575,15 @@ değerler, kirli kovan işlem yeniden oynatması, boş hücre kurtarma, hücre s
 
 Referans araçların, biçim araştırmalarının, spesifikasyonların ve herkese açık kanıt kaynaklarının
 tam listesi için [Teşekkürler](../acknowledgements.md) sayfasına bakın.
+
+## WMI Deposu { #wmi-repository }
+
+Windows 7, Windows 10 22H2 ve Windows Server 2016 ve 2019 verileriyle test edildi.
+
+Üç genel Windows 7 deposundaki 5.936 dizinli örneğin tamamı düzeltilmiş python-cim sonuçlarıyla eşleşti. Ad alanı, sınıf, 24.356 özellik değeri ve iki başlık saati mikrosaniye hassasiyetinde karşılaştırıldı. Gömülü nesneler konumlarına göre karşılaştırıldı.
+
+[Mandiant FLARE, Windows 7](https://github.com/mandiant/flare-wmi/tree/b0a5a094ff9ca7d7a1c4fc711dc00c74dec4b6b1/python-cim/tests/repos/win7) · [Sootmark WMI, python-cim](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
+
+```bash
+cargo test --locked --test wmi_repository_cli
+```

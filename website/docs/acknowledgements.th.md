@@ -29,6 +29,7 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
 
 ## เครื่องมืออ้างอิงและการตรวจสอบโดยอิสระ { #reference-tools-and-independent-validation }
 
+- [คลังข้อมูล WMI](artifacts/wmi-repository.md) — ใช้คำอธิบายรูปแบบและผลอ้างอิงอิสระในการพัฒนาและทดสอบตัวอ่านออฟไลน์ [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
 - [**PyrsistenceSniper**](https://github.com/hexastrike/PyrsistenceSniper) โดย Hexastrike
   เป็นแหล่งที่มาของแคตตาล็อกการตรวจสอบการคงอยู่ (persistence) allowlist เริ่มต้น สแนปช็อต LOLBAS และพฤติกรรมอ้างอิง
   สำหรับคำสั่ง `persistence-hunter` ที่เขียนด้วย Rust แบบเนทีฟ สัญญาอนุญาต MIT และประกาศลิขสิทธิ์ของโปรเจกต์นี้

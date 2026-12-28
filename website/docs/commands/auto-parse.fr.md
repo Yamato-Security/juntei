@@ -162,7 +162,7 @@ La configuration du fuseau horaire des systèmes collectés est disponible dans 
 
 ## Parseurs exécutés { #parsers-it-runs }
 
-[**294 artefacts répartis en 71 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**295 artefacts répartis en 72 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 L'échec d'un parseur n'arrête pas les autres. `auto-parse` exécute ces tâches pour chaque ordinateur
 découvert. Les tâches utilisent les mêmes commandes regroupées par source que l'analyse manuelle, telles que
@@ -235,6 +235,7 @@ découvert. Les tâches utilisent les mêmes commandes regroupées par source qu
   `DPAPI_SYSTEM` de l'ordinateur (aucun mot de passe n'est accepté et aucun secret n'est révélé)
 - [Journaux de l'Assistant Compatibilité des programmes](../artifacts/pca.md)
 - [Journaux d'utilisation du CLR .NET](../artifacts/clr-usage-logs.md)
+- [Référentiel WMI](../artifacts/wmi-repository.md)
 - [Historique PowerShell](../artifacts/powershell-history.md), [Transcriptions PowerShell](../artifacts/powershell-transcripts.md), [Historique des shells Unix et des REPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Journaux du Pare-feu Windows](../artifacts/firewall.md)
@@ -407,7 +408,9 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 │   │   ├── Registry-TaskCache.csv
 │   │   ├── Registry-TaskCache-logs.txt
 │   │   ├── ScheduledTasks.csv
-│   │   └── ScheduledTasks-logs.txt
+│   │   ├── ScheduledTasks-logs.txt
+│   │   ├── WMIRepository.csv
+│   │   └── WMIRepository-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -484,7 +487,7 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Journal USN |
 | `NetworkActivity` | Tâches BITS (téléchargements et envois mis en file d'attente) ; cache d'URL de CryptoAPI (téléchargements `certutil -urlcache`, CRL et réponses OCSP) ; journaux du Pare-feu Windows (connexions autorisées et paquets rejetés) ; requêtes IIS et, avec `--sigma`, leurs alertes Sigma ; profils réseau, interfaces, partages, proxys de ports et routes ; connexions, trafic et notifications push SRUM ; journaux d'accès d'Apache, de Nginx et de Tomcat avec leurs alertes Sigma |
 | `LateralMovement` | Connexions sortantes Bureau à distance, PuTTY et WinSCP des utilisateurs, lecteurs mappés et partages ; journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect ; caches bitmap RDP (les tuiles des écrans distants) ; journalisation des accès utilisateur (les clients des rôles d'un serveur) ; stratégies de groupe issues du `ntds.dit` et de SYSVOL d'un contrôleur de domaine ; comptes, ordinateurs et groupes Active Directory issus du `ntds.dit` |
-| `Persistence` | Résultats de Persistence Hunter, configuration de démarrage (BCD), démarrages automatiques du Registre, services, TaskCache, fichiers des tâches planifiées (`Windows\System32\Tasks` et `Windows\Tasks\*.job`) |
+| `Persistence` | Résultats de Persistence Hunter, configuration de démarrage (BCD), démarrages automatiques du Registre, services, TaskCache, fichiers des tâches planifiées (`Windows\System32\Tasks` et `Windows\Tasks\*.job`), Référentiel WMI |
 | `ProcessExecution` | Compatibilité des applications, BAM et DAM, Capability Access Manager (utilisations de la caméra, du microphone et de la localisation), journaux d'utilisation du CLR .NET, FeatureUsage et éléments épinglés, MuiCache, Prefetch, chronologie Prefetch, activité des applications/du CPU SRUM, UserAssist, Chronologie Windows (`ActivitiesCache.db`) |
 | `Registry` | Clés et valeurs générales des ruches, y compris les enregistrements récupérés |
 | `SecurityProducts` | Historique des détections de Defender ; métadonnées de quarantaine de Defender et contenu extrait facultatif ; paramètres de sécurité (Defender, UAC, protection des identifiants, RDP, pare-feu, journalisation) |
@@ -515,7 +518,7 @@ Les noms de fichiers CSV par défaut sont `Registry-SAM.csv`, `LNK.csv`, `Recycl
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
 `ShellHistory.csv`,
-`ScheduledTasks.csv`,
+`ScheduledTasks.csv`, `WMIRepository.csv`,
 `Registry-LsaSecrets.csv`,
 `DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,

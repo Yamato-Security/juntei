@@ -1,6 +1,6 @@
 # Guía de artefactos { #artifact-guide }
 
-[**294 artefactos individuales en 71 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**295 artefactos individuales en 72 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserva rastros que se solapan en el sistema de archivos, el Registro, las bases de datos de compatibilidad,
 el historial de la interfaz de usuario, la contabilidad de recursos y los productos de seguridad. Juntei analiza estas fuentes,
@@ -46,6 +46,7 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Distribuyó un GPO tareas, scripts o administradores a muchos equipos, y a cuáles? | [Directivas de grupo en Active Directory](group-policy-ad.md) | Los registros de eventos de directiva de grupo de los equipos, [Caché del Programador de tareas](taskcache.md), [Servicios](services.md), [SAM](sam.md) |
 | ¿Se configuró persistencia? | [Servicios](services.md), [TaskCache](taskcache.md), [Registro](registry.md) | Registros de eventos, Prefetch, `$MFT` |
 | ¿Qué tareas programadas están registradas, qué ejecutan, con qué cuenta y cuándo se inician? ¿Cuándo se ejecutó por última vez una tarea `.job`? | [Archivos de tareas programadas](scheduled-tasks.md) | [TaskCache](taskcache.md), registros de eventos del Programador de tareas y de Security, [Prefetch](prefetch.md) |
+| ¿Qué evento activaría un comando o script guardado y qué se ejecutaría? | [Repositorio WMI](wmi-repository.md) | WMI-Activity, Sysmon 19–21, Security 4688 |
 | ¿Qué detectó Defender y qué hizo al respecto? | [Historial de detecciones de Defender](defender-history.md) | [Cuarentena de Defender](defender-quarantine.md), registros de eventos |
 | ¿Qué programas analizó Defender y qué líneas de comandos y archivos notificó? | [Registros de protección de Defender](defender-logs.md) | [Historial de detecciones de Defender](defender-history.md), [Prefetch](prefetch.md), registros de eventos |
 | ¿Qué eliminó Defender? | [Cuarentena de Defender](defender-quarantine.md) | Registros de eventos, `$MFT`, Diario USN |

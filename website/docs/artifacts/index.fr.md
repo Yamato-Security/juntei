@@ -1,6 +1,6 @@
 # Guide des artefacts { #artifact-guide }
 
-[**294 artefacts répartis en 71 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**295 artefacts répartis en 72 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserve des traces qui se recoupent dans le système de fichiers, le Registre, les bases de données de compatibilité,
 l'historique de l'interface utilisateur, la comptabilisation des ressources et les produits de sécurité. Juntei analyse ces sources,
@@ -46,6 +46,7 @@ mais l'enquêteur doit toujours interpréter ce que signifie chacune d'elles.
 | Un GPO a-t-il déployé des tâches, des scripts ou des administrateurs sur de nombreux ordinateurs, et sur lesquels ? | [Stratégies de groupe dans Active Directory](group-policy-ad.md) | Les journaux d'événements de stratégie de groupe des ordinateurs, [Cache du Planificateur de tâches](taskcache.md), [Services](services.md), [SAM](sam.md) |
 | Une persistance a-t-elle été configurée ? | [Services](services.md), [TaskCache](taskcache.md), [Registre](registry.md) | Journaux d'événements, Prefetch, `$MFT` |
 | Quelles tâches planifiées sont inscrites, qu'exécutent-elles, sous quel compte et quand démarrent-elles ? Quand une tâche `.job` s'est-elle exécutée pour la dernière fois ? | [Fichiers des tâches planifiées](scheduled-tasks.md) | [TaskCache](taskcache.md), journaux d'événements du Planificateur de tâches et Security, [Prefetch](prefetch.md) |
+| Quel événement déclencherait une commande ou un script enregistré, et quelle action est prévue ? | [Référentiel WMI](wmi-repository.md) | WMI-Activity, Sysmon 19–21, Security 4688 |
 | Qu'a détecté Defender, et qu'en a-t-il fait ? | [Historique des détections Defender](defender-history.md) | [Quarantaine Defender](defender-quarantine.md), journaux d'événements |
 | Quels programmes Defender a-t-il analysés, et quels fichiers et lignes de commande a-t-il signalés ? | [Journaux de protection Defender](defender-logs.md) | [Historique des détections Defender](defender-history.md), [Prefetch](prefetch.md), journaux d'événements |
 | Qu'a supprimé Defender ? | [Quarantaine Defender](defender-quarantine.md) | Journaux d'événements, `$MFT`, journal USN |

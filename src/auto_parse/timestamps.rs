@@ -102,6 +102,7 @@ fn raw_field(key: &str) -> bool {
         key,
         "Details"
             | "OtherColumns"
+            | "Properties" // WMI names and values are raw evidence, including time-like strings.
             // A JSON payload kept as stored (parse-sqlite event-transcript)
             | "Payload"
             // Key and value tables of the notification database: keys as the app wrote them

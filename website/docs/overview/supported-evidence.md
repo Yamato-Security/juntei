@@ -1,6 +1,6 @@
 # Supported Evidence
 
-[**294 individual artifacts in 71 families**](#individual-artifacts)
+[**295 individual artifacts in 72 families**](#individual-artifacts)
 
 | Evidence source | Juntei command | Most useful for | Important limitation |
 |---|---|---|---|
@@ -47,6 +47,7 @@
 | Open and Save As dialogs | `parse-registry open-save-mru` | Files opened or saved through the common dialogs, by extension, and the programs and folders that used them | Only the most recent entry of each list is dated; opened and saved are not told apart |
 | TaskCache | `parse-registry taskcache` | Scheduled-task actions, metadata, hidden tasks | Correlate with task XML and event logs for runtime proof |
 | Scheduled task files | `parse-file scheduled-tasks` | Each task's actions, account, triggers in words with their time zone basis, settings and registration details; a `.job` file's last run time, exit code and status | The registration date is written by whoever registered the task and can be missing or false; triggers are schedules, not runs; a `.job` file keeps only its last run, in local time, and no account |
+| [WMI Repository](../artifacts/wmi-repository.md) | `parse-file wmi-repository` | Namespaces, classes, instances and the links between event filters and consumers | An indexed subscription does not prove it was enabled or ever ran. |
 | Boot configuration (BCD) | `parse-registry bcd` | Boot entries; recovery turned off, failures ignored, test signing, integrity checks off, safe mode, with when each was set | The store is often not collected (EFI system partition, `\Boot`); settings are inherited |
 | Registry autostarts | `parse-registry persistence` | Run keys, Winlogon, IFEO, AppInit/AppCert DLLs, LSA packages, COM hijacks and other autostart locations | Configuration, not proof of execution; most entries are Windows defaults |
 | Application compatibility | `parse-registry app-compat` | Compatibility layers, programs the Program Compatibility Assistant saw run, CIT program and module use, custom shim databases | Program Compatibility Assistant entries carry no run time; CIT data is mostly from Windows 7 and 8 |
@@ -76,7 +77,7 @@
 | Group Policy registry state | `parse-registry group-policy` | Machine and user links, policy lists, history, domain controllers and processing times | A trace in the registry and no matching file can be consistent with a partial collection or a cache refresh. Look for process creation events on that host before reporting execution. |
 | System information | `parse-registry system-info` | Computer and domain names, Windows version and install date, time zone, last shutdown, last user, profiles, SIDs | The configuration when collected; `InstallDate` moves with feature upgrades, and Windows 11 calls itself Windows 10 |
 
-## 294 individual artifacts in 71 families { #individual-artifacts }
+## 295 individual artifacts in 72 families { #individual-artifacts }
 
 Each entry below is a distinct file type, registry artifact or database record set. BAM and DAM count separately. The ESE and SQLite versions of Windows Search share one family. Copies, rotated logs, recovery files, disk images and detection rules do not add to the count.
 

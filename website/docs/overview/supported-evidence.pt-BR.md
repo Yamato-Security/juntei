@@ -1,6 +1,6 @@
 # Fontes de evidência compatíveis { #supported-evidence }
 
-[**294 artefatos individuais em 71 famílias**](#individual-artifacts)
+[**295 artefatos individuais em 72 famílias**](#individual-artifacts)
 
 | Fonte de evidência | Comando do Juntei | Mais útil para | Limitação importante |
 |---|---|---|---|
@@ -47,6 +47,7 @@
 | Caixas de diálogo Abrir e Salvar como | `parse-registry open-save-mru` | Arquivos abertos ou salvos por meio das caixas de diálogo comuns, por extensão, e os programas e pastas que as usaram | Somente a entrada mais recente de cada lista é datada; abrir e salvar não são diferenciados |
 | TaskCache | `parse-registry taskcache` | Ações de tarefas agendadas, metadados, tarefas ocultas | Correlacione com o XML da tarefa e os logs de eventos para provar a execução |
 | Arquivos de tarefas agendadas | `parse-file scheduled-tasks` | As ações, a conta, os gatilhos por extenso com a base de fuso horário, as configurações e os detalhes de registro de cada tarefa; o horário da última execução, o código de saída e o status de um arquivo `.job` | A data de registro é gravada por quem registrou a tarefa e pode faltar ou ser falsa; gatilhos são agendamentos, não execuções; um arquivo `.job` mantém só a última execução, em horário local, e nenhuma conta |
+| [Repositório WMI](../artifacts/wmi-repository.md) | `parse-file wmi-repository` | Namespaces, classes, instâncias e vínculos entre filtros e consumidores de eventos | Uma assinatura no índice não comprova que estava ativa ou que a ação foi executada. |
 | Configuração de inicialização (BCD) | `parse-registry bcd` | Entradas de inicialização; recuperação desativada, falhas ignoradas, assinatura de teste, verificações de integridade desativadas, modo de segurança, com quando cada um foi definido | O repositório muitas vezes não é coletado (partição de sistema EFI, `\Boot`); as configurações são herdadas |
 | Inicializações automáticas do Registro | `parse-registry persistence` | Chaves Run, Winlogon, IFEO, DLLs AppInit/AppCert, pacotes LSA, sequestros de COM e outros locais de inicialização automática | Configuração, não prova de execução; a maioria das entradas são padrões do Windows |
 | Compatibilidade de aplicativos | `parse-registry app-compat` | Camadas de compatibilidade, programas que o Assistente de Compatibilidade de Programas viu serem executados, uso de programas e módulos do CIT, bancos de dados de shim personalizados | As entradas do Assistente de Compatibilidade de Programas não têm horário de execução; os dados do CIT são, em sua maioria, do Windows 7 e 8 |
@@ -76,7 +77,7 @@
 | Estado das políticas no Registro | `parse-registry group-policy` | Vínculos, listas e histórico do computador e do usuário, controladores de domínio e horários de processamento | Um vestígio no Registro sem o arquivo correspondente pode decorrer de coleta incompleta ou atualização do cache. Verifique os eventos de criação de processos no computador antes de afirmar que houve execução. |
 | Informações do sistema | `parse-registry system-info` | Nomes do computador e do domínio, versão e data de instalação do Windows, fuso horário, último desligamento, último usuário, perfis, SIDs | A configuração no momento da coleta; `InstallDate` muda com atualizações de recursos, e o Windows 11 se identifica como Windows 10 |
 
-## 294 artefatos individuais em 71 famílias { #individual-artifacts }
+## 295 artefatos individuais em 72 famílias { #individual-artifacts }
 
 Cada item corresponde a um tipo de arquivo, um artefato do Registro ou um conjunto de registros de banco de dados. BAM e DAM são contados separadamente. As versões ESE e SQLite do Windows Search formam uma única família. Cópias, logs rotacionados, arquivos de recuperação, imagens de disco e regras de detecção não aumentam o total.
 

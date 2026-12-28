@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 執行的剖析器 { #parsers-it-runs }
 
-[**71 類，共 294 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**72 類，共 295 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 某個剖析器失敗並不會中止其他剖析器。`auto-parse` 會為每台找到的
 電腦執行下列工作。這些工作使用與手動剖析相同、依來源分組的命令，例如
@@ -219,6 +219,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - [DPAPI 認證資訊與金鑰](../artifacts/dpapi.md)：主金鑰、CREDHIST、認證管理員檔案、保存庫、Wi-Fi 設定檔與 Chromium 瀏覽器金鑰，以及電腦本身的 `DPAPI_SYSTEM` 能開啟的內容（不接受密碼，也不會揭露任何機密資訊）
 - [程式相容性助理記錄檔](../artifacts/pca.md)
 - [.NET CLR 使用記錄檔](../artifacts/clr-usage-logs.md)
+- [WMI 存放庫](../artifacts/wmi-repository.md)
 - [PowerShell 歷程記錄](../artifacts/powershell-history.md)、[PowerShell 文字記錄](../artifacts/powershell-transcripts.md)、[Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Windows 防火牆記錄檔](../artifacts/firewall.md)
@@ -390,7 +391,9 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── Registry-TaskCache.csv
 │   │   ├── Registry-TaskCache-logs.txt
 │   │   ├── ScheduledTasks.csv
-│   │   └── ScheduledTasks-logs.txt
+│   │   ├── ScheduledTasks-logs.txt
+│   │   ├── WMIRepository.csv
+│   │   └── WMIRepository-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -467,7 +470,7 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN Journal |
 | `NetworkActivity` | BITS 工作（已排入佇列的下載與上傳）；CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；Windows 防火牆記錄檔（允許的連線與丟棄的封包）；IIS 要求，以及指定 `--sigma` 時的 Sigma 警示；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知；Apache、Nginx 與 Tomcat 存取記錄檔及其 Sigma 警示 |
 | `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則；來自 `ntds.dit` 的 Active Directory 帳戶、電腦與群組 |
-| `Persistence` | Persistence Hunter 的發現項目、開機設定（BCD）、登錄自動啟動項目、服務、TaskCache、排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`） |
+| `Persistence` | Persistence Hunter 的發現項目、開機設定（BCD）、登錄自動啟動項目、服務、TaskCache、排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`）、WMI 存放庫 |
 | `ProcessExecution` | 應用程式相容性、BAM 與 DAM、Capability Access Manager（相機、麥克風與位置的使用）、.NET CLR 使用記錄檔、FeatureUsage 與釘選項目、MuiCache、Prefetch、Prefetch 時間軸、SRUM 應用程式／CPU 活動、UserAssist、Windows 時間軸（`ActivitiesCache.db`） |
 | `Registry` | 一般的登錄區機碼與值，包括復原的記錄 |
 | `SecurityProducts` | Defender 偵測歷程記錄；Defender 隔離中繼資料與選擇性擷取的內容；安全性設定（Defender、UAC、認證保護、RDP、防火牆、記錄） |
@@ -498,7 +501,7 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 `NTDS.csv`、
 `PowerShellHistory.csv`、`PowerShellTranscripts.csv`、
 `ShellHistory.csv`、
-`ScheduledTasks.csv`、
+`ScheduledTasks.csv`、`WMIRepository.csv`、
 `Registry-LsaSecrets.csv`、
 `DPAPI.csv`、
 `GroupPolicy.csv`、`Registry-GroupPolicy.csv`、

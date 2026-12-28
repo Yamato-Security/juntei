@@ -242,3 +242,15 @@ Sigma スキャンについては、各ファイルのリクエストを同じ�
 - 公開されている 7 つの `SAM` ハイブで、`dissect.target` と比較した SAM アカウントの構造
 
 参照したツール、形式の調査、仕様、公開されている証拠の入手元の一覧は、[謝辞](../acknowledgements.md)を参照してください。
+
+## WMI リポジトリ { #wmi-repository }
+
+Windows 7、Windows 10 22H2、Windows Server 2016 および 2019 で取得したデータで検証しました。
+
+公開されている Windows 7 の 3 つのリポジトリで、インデックス上の全 5,936 インスタンスが修正済み python-cim の参照結果と一致しました。名前空間、クラス、24,356 個のプロパティ値、ヘッダーの 2 つの時刻をマイクロ秒単位で比較しました。埋め込みオブジェクトはオフセットで比較しました。
+
+[Mandiant FLARE, Windows 7](https://github.com/mandiant/flare-wmi/tree/b0a5a094ff9ca7d7a1c4fc711dc00c74dec4b6b1/python-cim/tests/repos/win7) · [Sootmark WMI, python-cim](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
+
+```bash
+cargo test --locked --test wmi_repository_cli
+```

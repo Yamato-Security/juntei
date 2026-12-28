@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **294 individual Windows forensic artifacts in 71 families**.
+Juntei supports **295 individual Windows forensic artifacts in 72 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -150,6 +150,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[Services](https://yamato-security.github.io/juntei/artifacts/services/)** (`SYSTEM` hive) — Service and driver paths, startup settings, accounts, and failure actions. | Registry | 1 |
 | **[Scheduled tasks](https://yamato-security.github.io/juntei/artifacts/taskcache/)** (`SOFTWARE` `TaskCache`) — Cached task names, actions, execution metadata, and indicators of hidden tasks. | Registry | 1 |
 | **[Scheduled task files](https://yamato-security.github.io/juntei/artifacts/scheduled-tasks/)** (`Windows\System32\Tasks`, `Windows\Tasks\*.job`) — Each task's actions, the account it runs as, its triggers in words with their time zone basis, every setting, hidden and disabled tasks and the registration details; for Task Scheduler 1.0 `.job` files, the last run time, exit code and status. | File | 2 |
+| **[WMI Repository](https://yamato-security.github.io/juntei/artifacts/wmi-repository/)** (`OBJECTS.DATA`, `INDEX.BTR`, `MAPPING*.MAP`) — Namespaces, classes, instances and the links between event filters and consumers | File | 1 |
 | **[Registry autostarts](https://yamato-security.github.io/juntei/artifacts/persistence/)** (`SOFTWARE`, `SYSTEM`, `NTUSER.DAT`, `UsrClass.dat`) — Run keys, Winlogon, Image File Execution Options, AppInit/AppCert DLLs, LSA packages, COM hijacks and other autostart locations, with their ATT&CK techniques. | Registry | 31 |
 | **[Boot configuration](https://yamato-security.github.io/juntei/artifacts/bcd/)** (`BCD`) — Boot entries and their settings: recovery turned off, failures ignored, test signing, integrity checks off and safe mode. | Registry | 1 |
 

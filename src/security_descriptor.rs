@@ -242,6 +242,12 @@ impl Sid {
     }
 }
 
+/// A standalone SID must consume its entire byte array, unlike a SID inside an ACE.
+pub(crate) fn binary_sid(bytes: &[u8]) -> Option<String> {
+    let parsed = sid(bytes).ok()?;
+    (parsed.size == bytes.len()).then_some(parsed.value)
+}
+
 fn sid(bytes: &[u8]) -> Result<Sid, String> {
     let header = bytes.get(..8).ok_or("truncated SID header")?;
     if header[0] != 1 || header[1] > 15 {

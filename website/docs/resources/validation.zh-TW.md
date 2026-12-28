@@ -449,3 +449,15 @@ TeamViewer 15.50.5，其連線清單產生了與 plaso 相同的值，其記錄�
 - 在七個公開 `SAM` 登錄區上，與 `dissect.target` 比較的 SAM 帳戶結構。
 
 完整的參考工具、格式研究、規格與公開證據來源清單，請參閱[致謝](../acknowledgements.md)。
+
+## WMI 存放庫 { #wmi-repository }
+
+已使用 Windows 7、Windows 10 22H2、Windows Server 2016 和 2019 的資料測試。
+
+在三個公開的 Windows 7 存放庫中，全部 5,936 個索引執行個體都與修正後的 python-cim 參考結果相符，包括命名空間、類別、24,356 個屬性值及精確至微秒的兩個標頭時間。內嵌物件依位移比對。
+
+[Mandiant FLARE, Windows 7](https://github.com/mandiant/flare-wmi/tree/b0a5a094ff9ca7d7a1c4fc711dc00c74dec4b6b1/python-cim/tests/repos/win7) · [Sootmark WMI, python-cim](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
+
+```bash
+cargo test --locked --test wmi_repository_cli
+```

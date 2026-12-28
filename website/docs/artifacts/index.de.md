@@ -1,6 +1,6 @@
 # Artefaktleitfaden { #artifact-guide }
 
-[**294 einzelne Artefakte in 71 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
+[**295 einzelne Artefakte in 72 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows bewahrt sich überschneidende Spuren im Dateisystem, in der Registry, in Kompatibilitätsdatenbanken,
 im Verlauf der Benutzeroberfläche, in der Ressourcenerfassung und in Sicherheitsprodukten. Juntei parst diese Quellen,
@@ -46,6 +46,7 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Hat ein GPO Aufgaben, Skripte oder Administratoren an viele Computer verteilt, und an welche? | [Gruppenrichtlinien in Active Directory](group-policy-ad.md) | Die Gruppenrichtlinien-Ereignisprotokolle der Computer, [Aufgabenplaner-Cache](taskcache.md), [Dienste](services.md), [SAM](sam.md) |
 | Wurde Persistenz eingerichtet? | [Dienste](services.md), [TaskCache](taskcache.md), [Registry](registry.md) | Ereignisprotokolle, Prefetch, `$MFT` |
 | Welche geplanten Aufgaben sind registriert, was führen sie aus, unter welchem Konto und wann starten sie? Wann lief eine `.job`-Aufgabe zuletzt? | [Dateien geplanter Aufgaben](scheduled-tasks.md) | [TaskCache](taskcache.md), die Ereignisprotokolle der Aufgabenplanung und Security, [Prefetch](prefetch.md) |
+| Welches Ereignis würde einen gespeicherten Befehl oder ein Skript auslösen, und was würde ausgeführt? | [WMI-Repository](wmi-repository.md) | WMI-Activity, Sysmon 19–21, Security 4688 |
 | Was hat Defender erkannt, und was hat es dagegen unternommen? | [Defender-Erkennungsverlauf](defender-history.md) | [Defender-Quarantäne](defender-quarantine.md), Ereignisprotokolle |
 | Welche Programme hat Defender gescannt, und welche Befehlszeilen und Dateien hat es gemeldet? | [Defender-Schutzprotokolle](defender-logs.md) | [Defender-Erkennungsverlauf](defender-history.md), [Prefetch](prefetch.md), Ereignisprotokolle |
 | Was hat Defender entfernt? | [Defender-Quarantäne](defender-quarantine.md) | Ereignisprotokolle, `$MFT`, USN-Journal |

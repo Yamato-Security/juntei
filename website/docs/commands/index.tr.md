@@ -64,6 +64,7 @@ yazar. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix kabuğu ve REPL geçmişi](../artifacts/shell-history.md) |
 | `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [Küçük Resim Önbelleği](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` ve döndürülmüş ya da gzip ile sıkıştırılmış kopyaları | [Web Erişim Günlükleri](../artifacts/web-access-logs.md) |
+| `parse-file wmi-repository` | `OBJECTS.DATA`, `INDEX.BTR`, `MAPPING*.MAP` | [WMI Deposu](../artifacts/wmi-repository.md) |
 
 ## [NTFS Komutları](filesystem.md) { #ntfs-commands }
 

@@ -68,6 +68,7 @@ herramientas. Consulte [Reproducción de registros de ESE](ese-recover.md).
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Historial de shells Unix y REPL](../artifacts/shell-history.md) |
 | `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [Caché de miniaturas](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` y sus copias rotadas o comprimidas con gzip | [Registros de acceso web](../artifacts/web-access-logs.md) |
+| `parse-file wmi-repository` | `OBJECTS.DATA`, `INDEX.BTR`, `MAPPING*.MAP` | [Repositorio WMI](../artifacts/wmi-repository.md) |
 
 ## [Comandos NTFS](filesystem.md) { #ntfs-commands }
 

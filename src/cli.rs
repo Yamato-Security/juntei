@@ -1127,6 +1127,17 @@ ScreenConnect client's user.config.\n\n{all-args}",
     )]
     WebAccessLogs(crate::web_access_logs::Options),
 
+    /// Inventory WMI repository classes, instances and permanent event subscriptions
+    #[command(
+        name = "wmi-repository",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file wmi-repository <INPUT> [OPTIONS]\n\nRead offline WMI repository files together. Keep OBJECTS.DATA, INDEX.BTR and MAPPING1.MAP to\nMAPPING3.MAP in the same directory. Each binding links to its filter and consumer by record ID\nwhen both can be identified. A subscription record does not establish execution.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    WmiRepository(crate::wmi_repository::Options),
+
     /// Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
     #[command(
         name = "scheduled-tasks",

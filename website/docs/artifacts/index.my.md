@@ -1,6 +1,6 @@
 # အထောက်အထား လမ်းညွှန် { #artifact-guide }
 
-[**အုပ်စု 71 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 294 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 72 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 295 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒေတာဘေ့စ်များ၊ user-interface မှတ်တမ်း၊ resource accounting နှင့်
 လုံခြုံရေးထုတ်ကုန်များတွင် တစ်ခုနှင့်တစ်ခု ထပ်နေသော ခြေရာများကို ထိန်းသိမ်းထားသည်။ Juntei သည် ဤရင်းမြစ်များကို
@@ -46,6 +46,7 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | GPO တစ်ခုသည် task များ၊ script များ သို့မဟုတ် administrator များကို ကွန်ပျူတာများစွာသို့ ဖြန့်ခဲ့သလား၊ မည်သည့် ကွန်ပျူတာများသို့နည်း။ | [Active Directory ရှိ Group Policy](group-policy-ad.md) | ကွန်ပျူတာများ၏ Group Policy event log များ၊ [Task Scheduler cache](taskcache.md)၊ [ဝန်ဆောင်မှုများ](services.md)၊ [SAM](sam.md) |
 | အမြဲတမ်းဝင်ရောက်နိုင်မှု (persistence) ကို ပြင်ဆင်ထားခဲ့သလား။ | [ဝန်ဆောင်မှုများ](services.md)၊ [TaskCache](taskcache.md)၊ [Registry](registry.md) | Event log များ၊ Prefetch၊ `$MFT` |
 | မည်သည့် scheduled task များကို မှတ်ပုံတင်ထားပြီး ၎င်းတို့သည် ဘာကို run သနည်း၊ မည်သည့် account ဖြင့် မည်သည့်အချိန်တွင် စတင်သနည်း။ `.job` task တစ်ခုကို နောက်ဆုံး မည်သည့်အချိန်တွင် run ခဲ့သနည်း။ | [Scheduled task ဖိုင်များ](scheduled-tasks.md) | [TaskCache](taskcache.md)၊ Task Scheduler နှင့် Security event log များ၊ [Prefetch](prefetch.md) |
+| မည်သည့်ဖြစ်ရပ်ကြောင့် သိမ်းထားသည့် command သို့မဟုတ် script စတင်မည်နည်း။ မည်သည်ကို လုပ်ဆောင်မည်နည်း။ | [WMI သိုလှောင်ရုံ](wmi-repository.md) | WMI-Activity, Sysmon 19–21, Security 4688 |
 | Defender က မည်သည့်အရာကို detect လုပ်ခဲ့ပြီး ၎င်းအပေါ် မည်သို့ ဆောင်ရွက်ခဲ့သနည်း။ | [Defender ရှာဖွေတွေ့ရှိမှု မှတ်တမ်း](defender-history.md) | [Defender သီးခြားခွဲထားသော ဒေတာ](defender-quarantine.md)၊ event log များ |
 | Defender က မည်သည့် program များကို scan လုပ်ခဲ့ပြီး မည်သည့် command line များနှင့် ဖိုင်များကို ဖော်ပြခဲ့သနည်း။ | [Defender ကာကွယ်မှု မှတ်တမ်းများ](defender-logs.md) | [Defender ရှာဖွေတွေ့ရှိမှု မှတ်တမ်း](defender-history.md)၊ [Prefetch](prefetch.md)၊ event log များ |
 | Defender က မည်သည့်အရာကို ဖယ်ရှားခဲ့သနည်း။ | [Defender သီးခြားခွဲထားသော ဒေတာ](defender-quarantine.md) | Event log များ၊ `$MFT`၊ USN Journal |

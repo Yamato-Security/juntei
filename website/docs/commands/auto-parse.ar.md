@@ -162,7 +162,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## المحللات التي يشغّلها { #parsers-it-runs }
 
-[**294 أثرًا رقميًا ضمن 71 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**295 أثرًا رقميًا ضمن 72 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 لا يوقف فشل محلل واحد المحللات الأخرى. ويشغّل `auto-parse` هذه المهام لكل حاسوب
 مكتشف. وتستخدم المهام الأوامر نفسها المجمعة حسب المصدر المستخدمة في التحليل اليدوي، مثل
@@ -231,6 +231,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
   الخاص بالكمبيوتر نفسه (لا تُستخدم أي كلمة مرور ولا يُكشف أي سرّ)
 - [سجلات مساعد توافق البرامج](../artifacts/pca.md)
 - [سجلات استخدام .NET CLR](../artifacts/clr-usage-logs.md)
+- [مستودع WMI](../artifacts/wmi-repository.md)
 - [سجل PowerShell](../artifacts/powershell-history.md)، [نصوص جلسات PowerShell](../artifacts/powershell-transcripts.md)، [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [سجلات جدار حماية Windows](../artifacts/firewall.md)
@@ -402,7 +403,9 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── Registry-TaskCache.csv
 │   │   ├── Registry-TaskCache-logs.txt
 │   │   ├── ScheduledTasks.csv
-│   │   └── ScheduledTasks-logs.txt
+│   │   ├── ScheduledTasks-logs.txt
+│   │   ├── WMIRepository.csv
+│   │   └── WMIRepository-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -479,7 +482,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 | `FileSystem` | `$Boot`، `$I30`، `$LogFile`، `$MFT`، `$Secure:$SDS`، دفتر يومية USN |
 | `NetworkActivity` | مهام BITS (التنزيلات وعمليات الرفع في قائمة الانتظار)؛ وذاكرة التخزين المؤقت لعناوين URL في CryptoAPI (تنزيلات `certutil -urlcache`، وقوائم CRL، واستجابات OCSP)؛ وسجلات جدار حماية Windows (الاتصالات المسموح بها والحزم المُسقَطة)؛ وطلبات IIS، ومع `--sigma` تنبيهات Sigma الخاصة بها؛ وملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات؛ واتصالات SRUM وحركة المرور والإشعارات الفورية؛ وسجلات الوصول في Apache وNginx وTomcat مع تنبيهات Sigma الخاصة بها |
 | `LateralMovement` | اتصالات المستخدمين الصادرة عبر سطح المكتب البعيد وPuTTY وWinSCP، ومحركات الأقراص المعيّنة والمشاركات؛ وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect؛ وذاكرات التخزين المؤقت لصور RDP النقطية (مربعات الشاشات البعيدة)؛ وتسجيل وصول المستخدمين (عملاء أدوار الخادم)؛ ونهج المجموعة من `ntds.dit` وSYSVOL الخاصين بوحدة تحكم بالمجال؛ وحسابات Active Directory وأجهزة الكمبيوتر والمجموعات من `ntds.dit` |
-| `Persistence` | نتائج Persistence Hunter، وتكوين الإقلاع (BCD)، والتشغيل التلقائي عبر سجل Windows، والخدمات، وTaskCache، وملفات المهام المجدولة (`Windows\System32\Tasks` و`Windows\Tasks\*.job`) |
+| `Persistence` | نتائج Persistence Hunter، وتكوين الإقلاع (BCD)، والتشغيل التلقائي عبر سجل Windows، والخدمات، وTaskCache، وملفات المهام المجدولة (`Windows\System32\Tasks` و`Windows\Tasks\*.job`)، مستودع WMI |
 | `ProcessExecution` | توافق التطبيقات، وBAM وDAM، وCapability Access Manager (استخدامات الكاميرا والميكروفون والموقع)، وسجلات استخدام .NET CLR، وFeatureUsage والعناصر المثبتة، وMuiCache، وPrefetch، والجدول الزمني لـ Prefetch، ونشاط التطبيقات/CPU في SRUM، وUserAssist، والمخطط الزمني لـ Windows ‏(`ActivitiesCache.db`) |
 | `Registry` | مفاتيح الخلايا وقيمها العامة، بما في ذلك السجلات المستعادة |
 | `SecurityProducts` | سجل اكتشافات Defender؛ والبيانات الوصفية لحجر Defender والمحتوى المستخرج الاختياري؛ وإعدادات الأمان (Defender، وUAC، وحماية بيانات الاعتماد، وRDP، وجدار الحماية، والتسجيل) |
@@ -510,7 +513,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 `NTDS.csv`،
 `PowerShellHistory.csv`، `PowerShellTranscripts.csv`،
 `ShellHistory.csv`،
-`ScheduledTasks.csv`،
+`ScheduledTasks.csv`، `WMIRepository.csv`،
 `Registry-LsaSecrets.csv`،
 `DPAPI.csv`،
 `GroupPolicy.csv`، `Registry-GroupPolicy.csv`،

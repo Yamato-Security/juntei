@@ -155,6 +155,7 @@ pub const ARTIFACTS: &[&str] = &[
     "web-access-logs",
     "webcache",
     "windows-search",
+    "wmi-repository",
 ];
 
 pub fn source(value: &Value, ctx: &Context) -> (String, bool) {
@@ -1750,6 +1751,7 @@ fn build(
         "cryptnet-url-cache" => activity::cryptnet_url_cache(&mut b),
         "dpapi" => activity::dpapi(&mut b),
         "certlog" => activity::certlog(&mut b),
+        "wmi-repository" => activity::wmi_repository(&mut b),
         "scheduled-tasks" => activity::scheduled_tasks(&mut b),
         "firewall" => activity::firewall(&mut b),
         "notepad-tabs" => activity::notepad_tabs(&mut b),

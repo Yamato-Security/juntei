@@ -1,0 +1,103 @@
+# WMI-Repository { #wmi-repository }
+
+**Welches Ereignis würde einen gespeicherten Befehl oder ein Skript auslösen, und was würde ausgeführt?**
+
+Mit Windows Management Instrumentation (WMI) können Administratoren Bedingungen für Aktionen festlegen. So kann etwa eine Statusänderung eines Diensts einen Protokolleintrag auslösen. Ein Abonnement kann einen Neustart überdauern. Prüfen Sie Bedingung, Aktion und Konto gemeinsam, um die Konfiguration einzuordnen.
+
+**Ein indiziertes Abonnement belegt weder seine Aktivierung noch eine Ausführung.**
+
+## Eine konsistente Kopie sichern { #collection }
+
+Legen Sie Datendatei, Index und alle verfügbaren Zuordnungsdateien aus demselben Snapshot desselben Computers zusammen ab. Mindestens eine lesbare Zuordnung ist erforderlich. Eine ältere Sicherung kann auf andere Seiten verweisen. Analysieren Sie eine Kopie, ohne das Repository neu aufzubauen.
+
+```text
+Windows\System32\wbem\Repository\
+├── OBJECTS.DATA
+├── INDEX.BTR
+├── MAPPING1.MAP
+├── MAPPING2.MAP
+└── MAPPING3.MAP
+```
+
+## Mit Juntei auswerten { #parsing }
+
+`-d` durchsucht Verzeichnisse rekursiv, `-f` wählt eine einzelne Datendatei aus. Verwenden Sie `--computer` nur bei Daten eines bekannten Hosts. Mit `-t` ohne `-o` gehen die Daten an die Standardausgabe. Das Standarddateiformat ist CSV. Bei mehrzeiligen Skripten bietet sich JSONL an.
+
+```bash
+juntei parse-file wmi-repository -d evidence/ -o wmi.csv
+juntei parse-file wmi-repository -f Repository/OBJECTS.DATA --computer LAB01 -o wmi.jsonl -t jsonl
+juntei auto-parse -d evidence/ -o parsed/ -j combined.jsonl
+```
+
+`auto-parse` → `parsed/<host>/Persistence/WMIRepository.csv` · `WMIRepository-logs.txt`
+
+## Ein Abonnement nachverfolgen { #subscriptions }
+
+Beginnen Sie mit den Zeilen des Typs `Binding`. Ordnen Sie auf demselben Host in derselben Quelldatei `FilterRecordID` und `ConsumerRecordID` jeweils der passenden `RecordID` zu. Der Filter legt die Bedingung fest, der Consumer die Aktion. Überwachter Namespace und Speicherort des Abonnements können voneinander abweichen.
+
+```bash
+jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID, ConsumerRecordID}' wmi.jsonl
+```
+
+`tests/wmi_repository_cli.rs` · `LAB01` · `root\Lab`
+
+| `RecordType` | `RecordID` | Feld |
+| --- | --- | --- |
+| `Binding` | `9.108` | `FilterRecordID = 6.106` · `ConsumerRecordID = 7.107` |
+| `Filter` | `6.106` | `EventNamespace = root\Other` · `Query = SELECT * FROM Example` |
+| `Consumer` | `7.107` | `Name = Viewer` · `ScriptingEngine = Demo` |
+
+`Resolved` · `Unresolved` · `Ambiguous` · `MissingReference` · `UnsupportedReference`
+
+Bei fehlenden, entfernten, mehrdeutigen oder nicht unterstützten Verweisen bleibt der Originaltext erhalten. Ein fehlendes Ziel kann auf eine unvollständige Sicherung hinweisen. Verknüpfen Sie keine ähnlichen Namen oder Datensätze aus unterschiedlichen Kopien.
+
+Als Ersteller kann eine Administratorengruppe eingetragen sein. Ersteller, Ausführungskonto und angemeldeter Benutzer können verschieden sein.
+
+Vergleichen Sie die Aktion mit dem erwarteten Softwarebestand. Prüfen Sie die Registrierung im WMI-Activity-Protokoll oder in den Sysmon-Ereignissen 19–21. Suchen Sie für die Ausführung gesondert nach Prozessstarts wie Security 4688 oder Sysmon 1. Behandeln Sie Skripttext als nicht vertrauenswürdig.
+
+## Ausgabefelder { #fields }
+
+| Feld | Auswertung |
+| --- | --- |
+| `RecordType`, `State` | Datensatztyp und Dekodierungsstatus. Eine Klasse beschreibt eine Struktur, eine Instanz enthält Werte. |
+| `Comp`, `CompSource` | Host und Quelle seines Namens. Die automatische Analyse nennt die Ermittlungsmethode. Bei unbekanntem Host bleibt das Feld leer. |
+| `User`, `UserSource`, `CreatorSID` | SID des Erstellers und gegebenenfalls ihr bekannter Name. Nicht aufgelöste SIDs bleiben numerisch. |
+| `Namespace`, `NamespaceSource`, `ChildNamespace` | Namespace, Grundlage der Zuordnung und vollständiger Pfad des untergeordneten Namespace. |
+| `NamespaceOwnerSID`, `NamespaceDACL` | Eigentümer des Sicherheitsdeskriptors und Zugriffsrechte in gespeicherter Reihenfolge. Die Masken geben numerische WMI-Rechte an. Die ursprünglichen Bytes bleiben in den Eigenschaften. |
+| `Class`, `SuperClass`, `Name` | Klasse, übergeordnete Klasse und gegebenenfalls Instanzname. |
+| `EventNamespace`, `QueryLanguage`, `Query`, `EventAccess` | Ereignisquelle, Abfragesprache, Bedingung und Zugriffsbeschränkung des Filters. |
+| `ExecutablePath`, `CommandLineTemplate` | Gespeicherte Programmdatei und Befehlsvorlage. Argumente können Platzhalter enthalten. |
+| `ScriptingEngine`, `ScriptFileName`, `ScriptText` | Skriptmodul, referenzierte Datei und eingebetteter Text. Der Dateiname allein enthält keinen Dateiinhalt. |
+| `Filter`, `Consumer`, `MaintainSecurityContext` | Ursprüngliche Pfade von Filter und Consumer sowie Angabe zur Beibehaltung des Sicherheitskontexts. |
+| `FilterStatus`, `FilterRecordID`, `ConsumerStatus`, `ConsumerRecordID` | Auflösungsstatus beider Ziele und bei eindeutiger Zuordnung die lokale Datensatz-ID. |
+| `ClassTimeUTC`, `InstanceTime1UTC`, `InstanceTime2UTC` | Zeit im Klassenkopf und zwei getrennte Zeiten im Instanzkopf, jeweils in UTC. |
+| `Properties` | Deklarierte Eigenschaftstypen der Klasse oder typisierte Instanzwerte. CSV enthält das Objekt als JSON in einer Zelle. `CIMObjectOffset` verweist in einen Datenbereich. Eingebettete Objekte werden nicht rekursiv dekodiert. |
+| `SourceFile`, `IndexFile`, `MappingFile`, `MappingGeneration` | Relativer Quellpfad und begleitende Dateien im selben Ordner. Verwendet wird die neueste lesbare Zuordnungsgeneration. |
+| `IndexKey`, `IndexPage`, `RecordID` | Indexpfad, logische Indexseite und Objektkennung aus logischer Objektseite und Eintrags-ID. Beziehen Sie die Quelldatei in die Identifizierung ein. |
+| `LogicalPage`, `Offset`, `Size` | Logische Objektseite, physischer Byteoffset des ersten Fragments und indizierte Länge in Bytes. Folgeseiten können verstreut liegen. |
+| `Problems` | Lese- und Dekodierungsfehler. Prüfen Sie sie, bevor Sie Schlüsse aus fehlenden Werten ziehen. |
+
+## Verhalten in der Zeitleiste { #timeline-behavior }
+
+Die Kopfzeilen enthalten FILETIME-Werte in UTC. Welchen Vorgang sie zeitlich abbilden, ist nicht dokumentiert. Juntei weist ihnen keine Erstellung oder Ausführung zu. Zeilen ohne verwertbare Zeit bleiben im Inventar und zählen in `super-timeline` als Datensätze ohne Zeit.
+
+```bash
+juntei super-timeline -d parsed/ --artifact wmi-repository -o wmi-timeline.csv --no-compression
+```
+
+## Umfang und Grenzen { #limits }
+
+`Indexed` steht für über den gewählten Index erreichbare Objekte. `IndexWithWarnings` weist auf Probleme im Repository hin. `Partial` enthält noch auswertbare Felder. `Undecoded` kennzeichnet Probleme mit einer Eingabe oder einem Objekt. Der Status unterscheidet aktive und gelöschte Abonnements nicht.
+
+[Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) sucht separat in den Rohdaten nach Zeichenfolgen, die nach einer Löschung erhalten sein können. Neuaufbau und Wiederverwendung von Seiten können Spuren beseitigen. Beide Verfahren arbeiten ohne Abfrage laufender WMI-Anbieter.
+
+Unterstützt wird das Format 2.2 seit Vista mit 64-stelligen Kennungen. Das ältere XP-Format wird nicht unterstützt. Grenzwerte für Indexsuche, dekodierte Datenmenge und Vererbungstiefe werden beim Erreichen gemeldet.
+
+Getestet mit Daten von Windows 7, Windows 10 22H2 sowie Windows Server 2016 und 2019.
+
+## Weiterführende Informationen { #further-details }
+
+- [`parse-file wmi-repository`](../commands/execution.md#parse-file-wmi-repository) · [WMI-Repository](../resources/validation.md#wmi-repository)
+- Microsoft Learn · [WMI](https://learn.microsoft.com/en-us/windows/win32/wmisdk/receiving-events-at-all-times) · [`__EventFilter`](https://learn.microsoft.com/en-us/windows/win32/wmisdk/--eventfilter) · [`__FilterToConsumerBinding`](https://learn.microsoft.com/en-us/windows/win32/wmisdk/--filtertoconsumerbinding)
+- [Sysmon 1, 19–21](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) · [Security 4688](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4688)
+- [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)

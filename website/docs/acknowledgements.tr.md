@@ -30,6 +30,7 @@ kendisine başvurun.
 
 ## Referans araçlar ve bağımsız doğrulama { #reference-tools-and-independent-validation }
 
+- [WMI Deposu](artifacts/wmi-repository.md) — Çevrimdışı ayrıştırıcı ve testleri için biçim açıklamaları ve bağımsız sonuçlar kullanıldı. [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
 - Hexastrike tarafından geliştirilen [**PyrsistenceSniper**](https://github.com/hexastrike/PyrsistenceSniper),
   yerel Rust `persistence-hunter` komutu için kalıcılık denetimi kataloğunu, varsayılan izin listesini,
   LOLBAS anlık görüntüsünü ve referans davranışı sağlamıştır. MIT lisansı ve telif hakkı bildirimi

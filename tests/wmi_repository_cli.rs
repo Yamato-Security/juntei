@@ -1,0 +1,761 @@
+// Copyright (C) 2026 Shirofune Security Co., Ltd.
+//
+// Unless explicitly acquired and licensed from Licensor under another license, the contents of this
+// file are subject to the Reciprocal Public License ("RPL") Version 1.5, or subsequent versions as
+// allowed by the RPL, and You may not copy or use this file in either source code or executable
+// form, except in compliance with the terms and conditions of the RPL.
+//
+// All software distributed under the RPL is provided strictly on an "AS IS" basis, WITHOUT WARRANTY
+// OF ANY KIND, EITHER EXPRESS OR IMPLIED, AND LICENSOR HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+// INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+// PURPOSE, QUIET ENJOYMENT, OR NON-INFRINGEMENT. See the RPL for specific language governing rights
+// and limitations under the RPL.
+
+//! Small independent CIM 2.2 encoder. One record per logical page and a non-identity
+//! page map make it possible to corrupt any link without distributing real scripts
+//! or machine identifiers. The consumer contains inert text only.
+
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+const PAGE: usize = 8192;
+const FT: u64 = 132_223_104_001_234_567; // 2020-01-01 00:00:00.1234567 UTC
+const NS: &str = r"root\Lab";
+const SCRIPT: &str = "Fixture only, \"sample\"\r\nテスト";
+const SID: &[u8] = &[1, 1, 0, 0, 0, 0, 0, 5, 18, 0, 0, 0];
+const CLASSES: [&str; 5] = [
+    "__NAMESPACE",
+    "__EventFilter",
+    "__EventConsumer",
+    "ActiveScriptEventConsumer",
+    "__FilterToConsumerBinding",
+];
+
+fn sha(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|n| format!("{n:02X}"))
+        .collect()
+}
+
+fn wide(s: &str) -> Vec<u8> {
+    s.encode_utf16().flat_map(u16::to_le_bytes).collect()
+}
+fn id(s: &str) -> String {
+    sha(&wide(&s.to_uppercase()))
+}
+fn word(buf: &mut Vec<u8>, n: u32) {
+    buf.extend(n.to_le_bytes());
+}
+fn short(buf: &mut Vec<u8>, n: usize) {
+    buf.extend((n as u16).to_le_bytes());
+}
+fn put(buf: &mut [u8], at: usize, n: u32) {
+    buf[at..at + 4].copy_from_slice(&n.to_le_bytes());
+}
+
+fn string(data: &mut Vec<u8>, s: &str) -> u32 {
+    let start = data.len() as u32;
+    if s.is_ascii() {
+        data.push(0);
+        data.extend(s.as_bytes());
+        data.push(0);
+    } else {
+        data.push(1);
+        data.extend(wide(s));
+        data.extend([0, 0]);
+    }
+    start
+}
+
+// The base consumer supplies Name, so its subclass has its first property in slot 1.
+fn definition(class: &str, parent: &str, inherited: usize, names: &[&str]) -> Vec<u8> {
+    let mut data = Vec::new();
+    let name = string(&mut data, class);
+    let mut result = Vec::new();
+    word(&mut result, parent.encode_utf16().count() as u32);
+    result.extend(wide(parent));
+    result.extend(FT.to_le_bytes());
+    let length = result.len();
+    word(&mut result, 0);
+    result.push(0);
+    word(&mut result, name);
+    let slots = inherited + names.len();
+    let defaults = slots.div_ceil(4) + slots * 4;
+    word(&mut result, defaults as u32);
+    for n in [4, 4, names.len() as u32] {
+        word(&mut result, n);
+    }
+    for (position, &field) in names.iter().enumerate() {
+        let slot = inherited + position;
+        word(&mut result, string(&mut data, field));
+        word(&mut result, data.len() as u32);
+        let ty = match field {
+            "CreatorSID" => 0x2011,
+            "Filter" | "Consumer" => 102,
+            _ => 8,
+        };
+        word(&mut data, ty);
+        short(&mut data, slot);
+        word(&mut data, (slot * 4) as u32);
+        word(&mut data, 0);
+        word(&mut data, 4);
+    }
+    result.extend(vec![0xff; defaults]);
+    word(&mut result, data.len() as u32);
+    result.extend(data);
+    let size = result.len() - length;
+    put(&mut result, length, size as u32);
+    result.extend([0; 12]);
+    result
+}
+
+fn instance(class: &str, values: &[&str], timed: bool) -> Vec<u8> {
+    let mut data = Vec::new();
+    let name = string(&mut data, class);
+    let mut buf = wide(&id(class));
+    for n in [FT, FT + 10_000_000] {
+        buf.extend(if timed { n } else { 0 }.to_le_bytes());
+    }
+    word(&mut buf, 0);
+    word(&mut buf, name);
+    buf.push(0);
+    buf.extend(vec![0; values.len().div_ceil(4)]);
+    for &value in values {
+        if value == "(sid)" {
+            word(&mut buf, data.len() as u32);
+            word(&mut data, SID.len() as u32);
+            data.extend(SID);
+        } else {
+            word(&mut buf, string(&mut data, value));
+        }
+    }
+    word(&mut buf, 4);
+    buf.push(1);
+    word(&mut buf, 0x8000_0000 | data.len() as u32);
+    buf.extend(data);
+    let size = buf.len() - 144;
+    put(&mut buf, 144, size as u32);
+    buf
+}
+
+fn mapping(pages: &[u32], root: u32, generation: u32) -> Vec<u8> {
+    let mut buf = Vec::new();
+    for n in [
+        0xabcd,
+        generation,
+        3,
+        2,
+        pages.len() as u32,
+        pages.len() as u32,
+    ] {
+        word(&mut buf, n);
+    }
+    for (p, physical) in pages.iter().enumerate() {
+        for n in [*physical, 0, 0, if p == 0 { root } else { 0 }, 3, 2] {
+            word(&mut buf, n);
+        }
+    }
+    word(&mut buf, 0);
+    word(&mut buf, 0xdcba);
+    buf
+}
+
+fn node(keys: &[String]) -> Vec<u8> {
+    let mut buf = Vec::new();
+    for n in [0xaccc, 1, 0, 0, keys.len() as u32] {
+        word(&mut buf, n);
+    }
+    buf.extend(vec![0; 4 * keys.len()]);
+    buf.extend(vec![0xff; 4 * (keys.len() + 1)]);
+    let mut parts = Vec::new();
+    let mut offsets = Vec::new();
+    let mut strings = Vec::new();
+    for key in keys {
+        short(&mut buf, parts.len() / 2);
+        short(&mut parts, key.split('/').count());
+        for piece in key.split('/') {
+            short(&mut parts, offsets.len() / 2);
+            short(&mut offsets, strings.len());
+            strings.extend(piece.as_bytes());
+            strings.push(0);
+        }
+    }
+    short(&mut buf, parts.len() / 2);
+    buf.extend(parts);
+    short(&mut buf, offsets.len() / 2);
+    buf.extend(offsets);
+    short(&mut buf, strings.len());
+    buf.extend(strings);
+    assert!(buf.len() < PAGE);
+    buf.resize(PAGE, 0);
+    buf
+}
+
+fn fixture(path: &Path, consumer: &str) {
+    repository(path, consumer, "Lab", false)
+}
+
+fn repository(path: &Path, consumer: &str, child: &str, duplicate_filter: bool) {
+    fs::create_dir_all(path).unwrap();
+    let [namespace, filter, base, script, binding] = CLASSES;
+    let mut objects = vec![
+        (
+            "__SystemClass",
+            namespace,
+            definition(namespace, "", 0, &["Name"]),
+        ),
+        (
+            "__SystemClass",
+            filter,
+            definition(
+                filter,
+                "",
+                0,
+                &[
+                    "Name",
+                    "QueryLanguage",
+                    "Query",
+                    "EventNamespace",
+                    "CreatorSID",
+                ],
+            ),
+        ),
+        ("__SystemClass", base, definition(base, "", 0, &["Name"])),
+        (
+            NS,
+            script,
+            definition(
+                script,
+                base,
+                1,
+                &["ScriptText", "ScriptingEngine", "Username", "ModifiedTime"],
+            ),
+        ),
+        (
+            "__SystemClass",
+            binding,
+            definition(binding, "", 0, &["Filter", "Consumer"]),
+        ),
+        ("root", namespace, instance(namespace, &[child], false)),
+        (
+            NS,
+            filter,
+            instance(
+                filter,
+                &[
+                    "Heartbeat",
+                    "WQL",
+                    "SELECT * FROM Example",
+                    r"root\Other",
+                    "(sid)",
+                ],
+                true,
+            ),
+        ),
+        (
+            NS,
+            script,
+            instance(
+                script,
+                &[
+                    "Viewer",
+                    SCRIPT,
+                    "Demo",
+                    "as stored",
+                    "2020-02-04T03:02:01Z",
+                ],
+                true,
+            ),
+        ),
+        (
+            NS,
+            binding,
+            instance(
+                binding,
+                &[r#"__EventFilter.Name="Heartbeat""#, consumer],
+                true,
+            ),
+        ),
+    ];
+    if duplicate_filter {
+        objects.push(objects[6].clone());
+    }
+    let mut keys = Vec::new();
+    let mut pages = Vec::new();
+    for (i, (ns, class, raw)) in objects.into_iter().enumerate() {
+        let mut page = vec![0; PAGE];
+        let logical = pages.len();
+        let record = 100 + i;
+        // The consumer starts at the end of a page and spans two *logical*
+        // pages, reversed in the physical file.
+        let offset = if i == 7 { PAGE - 50 } else { 64 };
+        put(&mut page, 0, record as u32);
+        put(&mut page, 4, offset as u32);
+        put(&mut page, 8, raw.len() as u32);
+        let n = raw.len().min(PAGE - offset);
+        page[offset..offset + n].copy_from_slice(&raw[..n]);
+        pages.push(page);
+        if n < raw.len() {
+            let mut continuation = vec![0; PAGE];
+            continuation[..raw.len() - n].copy_from_slice(&raw[n..]);
+            pages.push(continuation);
+        }
+        let suffix = if i < CLASSES.len() {
+            format!("CD_{}", id(class))
+        } else {
+            format!("CI_{}/IL_{}", id(class), id(&i.to_string()))
+        };
+        keys.push(format!(
+            "NS_{}/{suffix}.{logical}.{record}.{}",
+            id(ns),
+            raw.len()
+        ));
+    }
+    keys.sort();
+    let map: Vec<_> = (0..pages.len() as u32).rev().collect();
+    fs::write(
+        path.join("ObJeCtS.DaTa"),
+        pages.into_iter().rev().flatten().collect::<Vec<_>>(),
+    )
+    .unwrap();
+    fs::write(path.join("index.btr"), node(&keys)).unwrap();
+    for (file, generation) in [("MAPPING1.MAP", 12), ("Mapping3.map", 9)] {
+        let mut bytes = mapping(&map, 0, generation);
+        bytes.extend(mapping(&[u32::MAX, 0], 1, generation));
+        fs::write(path.join(file), bytes).unwrap();
+    }
+}
+
+const CONSUMER: &str = r#"ActiveScriptEventConsumer.Name="Viewer""#;
+fn run(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_juntei"))
+        .args(args)
+        .args(["-K", "-q"])
+        .output()
+        .unwrap()
+}
+fn good(output: Output) -> String {
+    assert!(
+        output.status.success(),
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout).unwrap()
+}
+
+fn parse(path: &Path, format: &str) -> Output {
+    run(&[
+        "parse-file",
+        "wmi-repository",
+        if path.is_file() { "-f" } else { "-d" },
+        path.to_str().unwrap(),
+        "-t",
+        format,
+        "--computer",
+        "LAB",
+    ])
+}
+fn rows(data: &str) -> Vec<Value> {
+    serde_json::Deserializer::from_str(data)
+        .into_iter::<Value>()
+        .collect::<Result<_, _>>()
+        .unwrap()
+}
+fn files(dir: &Path) -> BTreeMap<PathBuf, String> {
+    walkdir::WalkDir::new(dir)
+        .into_iter()
+        .map(Result::unwrap)
+        .filter(|e| e.file_type().is_file())
+        .map(|e| (e.path().to_owned(), sha(&fs::read(e.path()).unwrap())))
+        .collect()
+}
+fn kind<'a>(data: &'a [Value], name: &str) -> &'a Value {
+    data.iter().find(|r| r["RecordType"] == name).unwrap()
+}
+
+#[test]
+fn resolves_inherited_keys_preserves_exact_values_and_agrees_across_formats() {
+    let t = tempfile::tempdir().unwrap();
+    let folder = t.path().join("wbem/Repository");
+    fixture(&folder, CONSUMER);
+    let before = files(t.path());
+    let lines = good(parse(t.path(), "jsonl"));
+    assert!(!lines.contains(&*t.path().to_string_lossy()));
+    let data = rows(&lines);
+    assert_eq!(data.len(), 9);
+    assert_eq!(data, rows(&good(parse(t.path(), "json"))));
+    assert!(data.iter().all(|r| r["State"] == "Indexed"
+        && r["Comp"] == "LAB"
+        && r["CompSource"] == "CommandLine"
+        && r["MappingGeneration"] == 12
+        && r["IndexPage"] == 1
+        && r["SourceFile"] == "wbem/Repository/ObJeCtS.DaTa"
+        && r["MappingFile"] == "MAPPING1.MAP"));
+    let ns = kind(&data, "Namespace");
+    assert_eq!(ns["ChildNamespace"], NS);
+    assert!(ns["InstanceTime1UTC"].is_null());
+    let filter = kind(&data, "Filter");
+    assert_eq!(filter["Namespace"], NS);
+    assert_eq!(filter["EventNamespace"], r"root\Other");
+    assert_eq!(filter["QueryLanguage"], "WQL");
+    assert_eq!(filter["Query"], "SELECT * FROM Example");
+    assert_eq!(filter["CreatorSID"], "S-1-5-18");
+    assert_eq!(filter["UserSource"], "CreatorSID");
+    assert_eq!(filter["InstanceTime1UTC"], "2020-01-01T00:00:00.123456700Z");
+    assert_eq!(filter["InstanceTime2UTC"], "2020-01-01T00:00:01.123456700Z");
+    assert_eq!(filter["RecordID"], "6.106");
+    let consumer = kind(&data, "Consumer");
+    assert_eq!(consumer["SuperClass"], "__EventConsumer");
+    assert_eq!(consumer["Name"], "Viewer");
+    assert_eq!(consumer["ScriptText"], SCRIPT);
+    assert_eq!(consumer["Offset"], PAGE * 3 - 50);
+    assert_eq!(consumer["Properties"]["Username"], "as stored");
+    assert!(consumer["User"].is_null());
+    let binding = kind(&data, "Binding");
+    assert_eq!(binding["ConsumerRecordID"], consumer["RecordID"]);
+    assert_eq!(binding["FilterRecordID"], filter["RecordID"]);
+    assert_eq!(binding["FilterStatus"], "Resolved");
+    assert_eq!(binding["ConsumerStatus"], "Resolved");
+    let csv = good(parse(t.path(), "csv"));
+    let mut reader = csv::Reader::from_reader(csv.as_bytes());
+    let header = reader.headers().unwrap().clone();
+    let records = reader.records().map(Result::unwrap).collect::<Vec<_>>();
+    assert_eq!(data.len(), records.len());
+    for (record, expected) in records.iter().zip(data) {
+        assert_eq!(header.len(), expected.as_object().unwrap().len());
+        for (name, value) in header.iter().zip(record) {
+            let v = expected.get(name).unwrap();
+            match v {
+                Value::Null => assert_eq!(value, ""),
+                Value::String(s) => assert_eq!(s, value),
+                _ => assert_eq!(v, &serde_json::from_str::<Value>(value).unwrap()),
+            }
+        }
+    }
+    let single = rows(&good(parse(&folder.join("ObJeCtS.DaTa"), "jsonl")));
+    assert_eq!(single[0]["SourceFile"], "ObJeCtS.DaTa");
+    assert_eq!(files(t.path()), before);
+}
+
+#[test]
+fn isolated_repositories_keep_broken_references_and_unsupported_inputs_visible() {
+    let t = tempfile::tempdir().unwrap();
+    let other = t.path().join("other");
+    fixture(&t.path().join("complete"), CONSUMER);
+    let reference = r#"ActiveScriptEventConsumer.Name="Absent""#;
+    fixture(&other, reference);
+    for folder in ["missing", "legacy"] {
+        fs::create_dir(t.path().join(folder)).unwrap();
+        fs::write(
+            t.path().join(folder).join("OBJECTS.DATA"),
+            b"ActiveScriptEventConsumer",
+        )
+        .unwrap();
+    }
+    fs::write(t.path().join("legacy/INDEX.BTR"), [0; 32]).unwrap();
+    fs::write(
+        t.path().join("legacy/MAPPING1.MAP"),
+        [0xcd, 0xab, 0, 0, 1, 0, 0, 0],
+    )
+    .unwrap();
+    let before = files(t.path());
+    let result = parse(t.path(), "jsonl");
+    let errors = String::from_utf8_lossy(&result.stderr);
+    assert!(
+        errors.contains("missing INDEX.BTR") && errors.contains("unsupported mapping"),
+        "{errors}"
+    );
+    let data = rows(&good(result));
+    assert_eq!(
+        data.iter()
+            .filter(|x| x["RecordType"] == "Consumer")
+            .count(),
+        2
+    );
+    let binding = data.iter().find(|r| r["Consumer"] == reference).unwrap();
+    assert!(binding["ConsumerRecordID"].is_null());
+    assert_eq!(binding["ConsumerStatus"], "Unresolved");
+    assert_eq!(binding["FilterStatus"], "Resolved");
+    assert!(data.iter().filter(|r| r["RecordType"] == "Problem").count() >= 2);
+    assert!(!parse(&t.path().join("missing"), "jsonl").status.success());
+    assert_eq!(files(t.path()), before);
+}
+
+#[test]
+fn corrupt_map_falls_back_as_a_pair_and_an_invalid_record_keeps_its_locator() {
+    let t = tempfile::tempdir().unwrap();
+    fixture(t.path(), CONSUMER);
+    let f = t.path().join("MAPPING1.MAP");
+    let mut map = fs::read(&f).unwrap();
+    put(&mut map, 20, u32::MAX);
+    fs::write(f, map).unwrap();
+    let f = t.path().join("ObJeCtS.DaTa");
+    let mut bytes = fs::read(&f).unwrap();
+    // Logical 6 maps to physical 3. The first property offset is inside this filter.
+    put(&mut bytes, PAGE * 3 + 64 + 153 + 2, u32::MAX);
+    fs::write(f, bytes).unwrap();
+    let before = files(t.path());
+    let data = rows(&good(parse(t.path(), "jsonl")));
+    let filter = kind(&data, "Filter");
+    assert_eq!(filter["RecordID"], "6.106");
+    assert_eq!(filter["State"], "Partial");
+    assert_eq!(filter["MappingGeneration"], 9);
+    assert_eq!(filter["Query"], "SELECT * FROM Example");
+    assert!(filter["Problems"].as_str().unwrap().contains("Name:"));
+    assert_eq!(kind(&data, "Consumer")["State"], "IndexWithWarnings");
+    assert_eq!(kind(&data, "Binding")["FilterStatus"], "Unresolved");
+    assert_eq!(kind(&data, "Binding")["ConsumerStatus"], "Resolved");
+    assert_eq!(files(t.path()), before);
+}
+
+#[test]
+fn refuses_to_overwrite_evidence_even_through_hard_links() {
+    let t = tempfile::tempdir().unwrap();
+    fixture(t.path(), CONSUMER);
+    for input in ["ObJeCtS.DaTa", "index.btr", "Mapping3.map", "MAPPING1.MAP"] {
+        let path = t.path().join(input);
+        let alias = path.with_extension(format!("{input}.csv"));
+        fs::hard_link(path, &alias).unwrap();
+        let before = files(t.path());
+        let r = run(&[
+            "parse-file",
+            "wmi-repository",
+            "-d",
+            t.path().to_str().unwrap(),
+            "-o",
+            alias.to_str().unwrap(),
+            "-C",
+        ]);
+        assert!(!r.status.success());
+        assert_eq!(files(t.path()), before);
+    }
+}
+
+#[test]
+fn auto_parse_manifest_combined_export_and_repository_header_times() {
+    let t = tempfile::tempdir().unwrap();
+    let evidence = t.path().join("evidence");
+    let repo = evidence.join("HOST1/C/Windows/System32/wbem/Repository");
+    fixture(&repo, CONSUMER);
+    let before = files(&evidence);
+    let parsed = t.path().join("parsed");
+    let combined = t.path().join("all.jsonl");
+    good(run(&[
+        "auto-parse",
+        "-d",
+        evidence.to_str().unwrap(),
+        "-o",
+        parsed.to_str().unwrap(),
+        "-j",
+        combined.to_str().unwrap(),
+        "--timezone",
+        "+09:00",
+        "-T",
+        "2",
+    ]));
+    let output = parsed.join("HOST1/Persistence");
+    assert!(output.join("WMIRepository.csv").is_file());
+    assert!(output.join("WMIRepository-logs.txt").is_file());
+    let manifest: Value =
+        serde_json::from_slice(&fs::read(parsed.join("manifest.json")).unwrap()).unwrap();
+    let task = manifest["Tasks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|v| v["Artifact"] == "wmi-repository" && v["Purpose"] == "artifact")
+        .unwrap();
+    assert_eq!(task["Category"], "Persistence");
+    assert_eq!(task["Status"], "succeeded");
+    let items = rows(&fs::read_to_string(combined).unwrap())
+        .into_iter()
+        .filter(|v| v["Artifact"] == "wmi-repository")
+        .collect::<Vec<_>>();
+    assert_eq!(items.len(), 9);
+    let c = kind(&items, "Consumer");
+    assert_eq!(c["Comp"], "HOST1");
+    assert_eq!(c["CompSource"], "directory name");
+    assert_eq!(
+        c["SourceFile"],
+        "Windows/System32/wbem/Repository/ObJeCtS.DaTa"
+    );
+    assert_eq!(c["Properties"]["Username"], "as stored");
+    assert_eq!(c["Properties"]["ModifiedTime"], "2020-02-04T03:02:01Z");
+    assert!(
+        c["InstanceTime1UTC"]
+            .as_str()
+            .unwrap()
+            .contains("T09:00:00.")
+    );
+    let super_out = t.path().join("super.jsonl");
+    let msg = good(run(&[
+        "super-timeline",
+        "--no-compression",
+        "-d",
+        parsed.to_str().unwrap(),
+        "--artifact",
+        "wmi-repository",
+        "-o",
+        super_out.to_str().unwrap(),
+        "-t",
+        "jsonl",
+        "-C",
+    ]));
+    assert!(
+        msg.contains("Timeline events: 11") && msg.contains("Untimed records: 1"),
+        "{msg}"
+    );
+    let events = rows(&fs::read_to_string(super_out).unwrap());
+    assert_eq!(events.len(), 11);
+    assert!(
+        events
+            .iter()
+            .all(|e| e["TimestampType"].as_str().unwrap().contains("WMI")
+                && e["SourceFile"] == c["SourceFile"])
+    );
+    assert_eq!(files(&evidence), before);
+}
+
+#[test]
+fn wrong_map_generations_and_truncated_records_do_not_mix_sources() {
+    let t = tempfile::tempdir().unwrap();
+    let d = t.path();
+    fixture(d, CONSUMER);
+    let f = d.join("MAPPING1.MAP");
+    let mut map = fs::read(&f).unwrap();
+    let index_map = 24 + 10 * 24 + 8;
+    put(&mut map, index_map + 4, 13);
+    fs::write(f, map).unwrap();
+    let f = d.join("ObJeCtS.DaTa");
+    let mut bytes = fs::read(&f).unwrap();
+    // A mismatching class hash instead of the consumer's first character.
+    bytes[PAGE * 3 - 50] = b'?';
+    fs::write(&f, bytes).unwrap();
+    let data = rows(&good(parse(d, "jsonl")));
+    let problem = data.iter().find(|r| r["RecordID"] == "7.107").unwrap();
+    assert_eq!(problem["State"], "Undecoded");
+    assert_eq!(problem["Offset"], PAGE * 3 - 50);
+    assert!(problem["Problems"].as_str().unwrap().contains("class hash"));
+    let binding = kind(&data, "Binding");
+    assert_eq!(binding["ConsumerStatus"], "Unresolved");
+    assert_eq!(binding["Consumer"], CONSUMER);
+    assert_eq!(binding["FilterStatus"], "Resolved");
+    assert_eq!(binding["MappingFile"], "Mapping3.map");
+    assert!(data.iter().any(|r| {
+        r["Problems"]
+            .as_str()
+            .is_some_and(|s| s.contains("generations disagree"))
+    }));
+    fs::rename(f, d.join("unavailable.bin")).unwrap();
+    let result = parse(d, "jsonl");
+    assert!(!result.status.success());
+    let data = rows(std::str::from_utf8(&result.stdout).unwrap());
+    assert_eq!(data[0]["SourceFile"], "index.btr");
+    assert_eq!(data[0]["Problems"], "missing OBJECTS.DATA");
+}
+
+#[test]
+fn traversal_cycles_and_page_directory_damage_do_not_hide_readable_siblings() {
+    let t = tempfile::tempdir().unwrap();
+    fixture(t.path(), CONSUMER);
+    let f = t.path().join("index.btr");
+    let mut index = fs::read(&f).unwrap();
+    put(&mut index, 20 + 4 * 9, 1); // first child points back to the root
+    fs::write(f, index).unwrap();
+    let f = t.path().join("ObJeCtS.DaTa");
+    let mut bytes = fs::read(&f).unwrap();
+    // Logical page 6 has a false second directory entry overlapping the filter.
+    put(&mut bytes, PAGE * 3 + 16, 222);
+    put(&mut bytes, PAGE * 3 + 20, 70);
+    put(&mut bytes, PAGE * 3 + 24, 10);
+    fs::write(f, bytes).unwrap();
+    let data = rows(&good(parse(t.path(), "jsonl")));
+    assert_eq!(kind(&data, "Binding")["FilterStatus"], "Unresolved");
+    assert_eq!(kind(&data, "Binding")["ConsumerStatus"], "Resolved");
+    assert_eq!(kind(&data, "Consumer")["ScriptText"], SCRIPT);
+    for reason in ["cyclic index page", "overlapping objects"] {
+        assert!(
+            data.iter()
+                .any(|r| r["Problems"].as_str().is_some_and(|s| s.contains(reason)))
+        );
+    }
+}
+
+#[test]
+fn bad_class_lengths_and_unmapped_continuation_pages_are_visible() {
+    let t = tempfile::tempdir().unwrap();
+    fixture(t.path(), CONSUMER);
+    let f = t.path().join("ObJeCtS.DaTa");
+    let mut bytes = fs::read(&f).unwrap();
+    // The filter's class now points into its methods, which is not class data.
+    put(&mut bytes, PAGE * 8 + 64 + 12, u32::MAX);
+    fs::write(f, bytes).unwrap();
+    let f = t.path().join("MAPPING1.MAP");
+    let mut map = fs::read(&f).unwrap();
+    // The consumer's second logical page must never be read from unallocated space.
+    put(&mut map, 24 + 8 * 24, u32::MAX);
+    fs::write(f, map).unwrap();
+    let data = rows(&good(parse(t.path(), "jsonl")));
+    assert_eq!(kind(&data, "Binding")["ConsumerStatus"], "Unresolved");
+    assert_eq!(kind(&data, "Binding")["FilterStatus"], "Unresolved");
+    for reason in ["truncated structure", "no class definition", "unmapped"] {
+        assert!(
+            data.iter()
+                .any(|r| r["Problems"].as_str().is_some_and(|s| s.contains(reason))),
+            "{reason}"
+        );
+    }
+    assert_eq!(kind(&data, "Namespace")["ChildNamespace"], NS);
+}
+
+#[test]
+fn all_truncated_input_structures_fail_without_panicking() {
+    let t = tempfile::tempdir().unwrap();
+    fixture(t.path(), CONSUMER);
+    fs::rename(t.path().join("Mapping3.map"), t.path().join("unused")).unwrap();
+    for (name, len) in [
+        ("index.btr", PAGE - 1),
+        ("ObJeCtS.DaTa", 0),
+        ("MAPPING1.MAP", 90),
+    ] {
+        let path = t.path().join(name);
+        let original = fs::read(&path).unwrap();
+        fs::write(&path, &original[..len]).unwrap();
+        let result = parse(t.path(), "jsonl");
+        assert_eq!(result.status.code(), Some(1));
+        let records = rows(std::str::from_utf8(&result.stdout).unwrap());
+        assert!(!records.is_empty() && records.iter().all(|r| r["RecordType"] == "Problem"));
+        fs::write(&path, original).unwrap();
+    }
+}
+
+#[test]
+fn ambiguous_filter_and_remote_consumer_are_never_guessed() {
+    let dir = tempfile::tempdir().unwrap();
+    let remote = r#"\\server\root\Lab:ActiveScriptEventConsumer.Name="Viewer""#;
+    repository(dir.path(), remote, "Lab", true);
+    let data = rows(&good(parse(dir.path(), "jsonl")));
+    let binding = kind(&data, "Binding");
+    assert_eq!(binding["FilterStatus"], "Ambiguous");
+    assert_eq!(binding["ConsumerStatus"], "UnsupportedReference");
+    assert_eq!(binding["Consumer"], remote);
+    assert!(binding["FilterRecordID"].is_null());
+    assert!(binding["ConsumerRecordID"].is_null());
+}
+
+#[test]
+fn a_broken_namespace_name_is_retained_but_cannot_supply_a_path() {
+    let dir = tempfile::tempdir().unwrap();
+    repository(dir.path(), CONSUMER, r"Bad\Name", false);
+    let data = rows(&good(parse(dir.path(), "jsonl")));
+    let namespace = kind(&data, "Namespace");
+    assert_eq!(namespace["Name"], r"Bad\Name");
+    assert!(namespace["ChildNamespace"].is_null());
+    assert!(kind(&data, "Consumer")["Namespace"].is_null());
+    assert_eq!(kind(&data, "Consumer")["State"], "IndexWithWarnings");
+}

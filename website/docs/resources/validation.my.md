@@ -609,3 +609,15 @@ Artifact အလိုက် နှိုင်းယှဉ်ချက်မျ�
 
 ကိုးကား tool များ၊ ဖိုင်ပုံစံ သုတေသန၊ spec များနှင့် အများသုံး အထောက်အထား ရင်းမြစ်များ၏ စာရင်းအပြည့်အစုံအတွက်
 [ကျေးဇူးတင်လွှာ](../acknowledgements.md) ကို ကြည့်ပါ။
+
+## WMI သိုလှောင်ရုံ { #wmi-repository }
+
+Windows 7၊ Windows 10 22H2 နှင့် Windows Server 2016၊ 2019 တွင် စမ်းသပ်ထားသည်။
+
+အများပြည်သူရနိုင်သည့် Windows 7 သိုလှောင်ရုံသုံးခုမှ instance 5,936 ခုလုံးသည် ပြင်ဆင်ထားသည့် python-cim ရလဒ်နှင့် ကိုက်ညီသည်။ Namespace၊ class၊ property တန်ဖိုး 24,356 ခုနှင့် ခေါင်းစီးအချိန်နှစ်ခုကို မိုက်ခရိုစက္ကန့်အထိ စစ်ခဲ့သည်။ အတွင်းထည့် object များကို offset ဖြင့် နှိုင်းယှဉ်ခဲ့သည်။
+
+[Mandiant FLARE, Windows 7](https://github.com/mandiant/flare-wmi/tree/b0a5a094ff9ca7d7a1c4fc711dc00c74dec4b6b1/python-cim/tests/repos/win7) · [Sootmark WMI, python-cim](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
+
+```bash
+cargo test --locked --test wmi_repository_cli
+```

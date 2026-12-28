@@ -721,6 +721,7 @@ fn is_companion(name: &str, copied: &HashSet<String>) -> bool {
 /// ESE database, so that a dirty database is read with its transaction logs and checkpoint.
 fn copied_with(name: &str, copied: &HashSet<String>) -> bool {
     is_companion(name, copied)
+        || (copied.contains("objects.data") && crate::wmi_repository::repository_file(name))
         || (crate::ese_replay::is_log_name(name)
             && copied.iter().any(|copied| {
                 crate::ese_replay::is_database_name(copied) || crate::certlog::is_edb_name(copied)
@@ -2019,6 +2020,20 @@ pub(super) mod tests {
             plan(&image, 0, &entry, false, folder),
             Ok(Some(Plan::Placeholder(_)))
         ));
+    }
+
+    #[test]
+    fn wmi_stages_only_repository_companions_beside_objects_data() {
+        assert!(named_input("ObJeCtS.DaTa"));
+        let with = HashSet::from(["objects.data".to_owned()]);
+        for name in ["Index.btr", "MAPPING1.MAP", "mapping2.map", "MaPpInG3.Map"] {
+            assert!(!named_input(name));
+            assert!(copied_with(name, &with));
+            assert!(!copied_with(name, &HashSet::new()));
+        }
+        for name in ["index.btr.bak", "mapping4.map", "other.map", "secret.txt"] {
+            assert!(!copied_with(name, &with));
+        }
     }
 
     #[test]

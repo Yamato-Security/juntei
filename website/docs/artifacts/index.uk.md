@@ -1,6 +1,6 @@
 # Посібник з артефактів { #artifact-guide }
 
-[**294 окремі артефакти у 71 групі**](../overview/supported-evidence.md#individual-artifacts)
+[**295 окремі артефакти у 72 групі**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows зберігає сліди, що перетинаються, у файловій системі, реєстрі, базах даних сумісності,
 історії інтерфейсу користувача, обліку ресурсів і засобах захисту. Juntei розбирає ці джерела,
@@ -46,6 +46,7 @@ Windows зберігає сліди, що перетинаються, у фай�
 | Чи розгорнув GPO завдання, скрипти або адміністраторів на багатьох комп'ютерах і на яких саме? | [Групові політики в Active Directory](group-policy-ad.md) | Журнали подій групової політики на комп'ютерах, [Кеш планувальника завдань](taskcache.md), [Служби](services.md), [SAM](sam.md) |
 | Чи було налаштовано закріплення? | [Служби](services.md), [TaskCache](taskcache.md), [Реєстр](registry.md) | Журнали подій, Prefetch, `$MFT` |
 | Які заплановані завдання зареєстровано, що вони запускають, від імені якого облікового запису та коли запускаються? Коли востаннє запускалося завдання з файлу `.job`? | [Файли запланованих завдань](scheduled-tasks.md) | [TaskCache](taskcache.md), журнали подій Task Scheduler і Security, [Prefetch](prefetch.md) |
+| Яка подія могла б запустити збережену команду або сценарій і що саме виконалося б? | [Репозиторій WMI](wmi-repository.md) | WMI-Activity, Sysmon 19–21, Security 4688 |
 | Що виявив Defender і що він із цим зробив? | [Історія виявлень Defender](defender-history.md) | [Карантин Defender](defender-quarantine.md), журнали подій |
 | Які програми сканував Defender і про які командні рядки та файли він повідомив? | [Журнали захисту Defender](defender-logs.md) | [Історія виявлень Defender](defender-history.md), [Prefetch](prefetch.md), журнали подій |
 | Що видалив Defender? | [Карантин Defender](defender-quarantine.md) | Журнали подій, `$MFT`, журнал USN |

@@ -29,6 +29,7 @@ Juntei इसलिए अस्तित्व में है क्यों
 
 ## संदर्भ tools और स्वतंत्र सत्यापन { #reference-tools-and-independent-validation }
 
+- [WMI रिपॉज़िटरी](artifacts/wmi-repository.md) — ऑफ़लाइन डिकोडर और उसके परीक्षण बनाने में फ़ॉर्मैट के विवरण और स्वतंत्र नतीजों का उपयोग किया गया। [Joachim Metz, dtformats](https://github.com/libyal/dtformats/blob/main/documentation/WMI%20repository%20file%20format.asciidoc) · [Mandiant FLARE, python-cim](https://github.com/mandiant/flare-wmi/tree/master/python-cim) · [Sootmark WMI](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
 - Hexastrike के [**PyrsistenceSniper**](https://github.com/hexastrike/PyrsistenceSniper) ने native Rust
   `persistence-hunter` command के लिए persistence check catalogue, default allowlist, LOLBAS snapshot और
   संदर्भ व्यवहार प्रदान किया। इसकी MIT license और copyright notice

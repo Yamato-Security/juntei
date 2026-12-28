@@ -36,6 +36,7 @@ Commands:
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
   thumbcache             Parse Windows thumbnail caches (thumbcache_*.db) and save their images
   web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
+  wmi-repository         Inventory WMI repository classes, instances and permanent event subscriptions
 
 Options:
   -h, --help  Print help
@@ -869,3 +870,41 @@ juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
 ```
 
 Common Log Format と Combined Log Format のログから、リクエストごとに 1 つのレコードを `parse-file iis` と同じリクエストの列で出力します。仮想ホストや追加フィールドの有無、プレーン テキストか gzip 圧縮かは問いません。列には、UTC の時刻と記録された UTC オフセット、クライアント、メソッド、パス、クエリに分けたリクエスト、ステータス、サイズ、ユーザー、ユーザーエージェント、参照元 (Referer) が含まれます。エスケープはデコードされ、`Raw` には記録されたとおりの行が残ります。アクセスログの行ではない行もレコードとして残り、その理由が `Problems` に示されます。ディレクトリ入力では、ログを内容で識別します。`--sigma` は、IIS 専用ではない 21 個の同梱 Web サーバー ルールでリクエストをスキャンします。[Web アクセスログ](../artifacts/web-access-logs.md) を参照してください。
+
+## `parse-file wmi-repository` { #parse-file-wmi-repository }
+
+[WMI リポジトリ](../artifacts/wmi-repository.md) · 名前空間、クラス、インスタンス、イベント フィルターとコンシューマーの関連付け
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file wmi-repository <INPUT> [OPTIONS]
+
+Read offline WMI repository files together. Keep OBJECTS.DATA, INDEX.BTR and MAPPING1.MAP to
+MAPPING3.MAP in the same directory. Each binding links to its filter and consumer by record ID
+when both can be identified. A subscription record does not establish execution.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for WMI repositories
+  -f, --file <FILE>      One OBJECTS.DATA file beside its index and mapping files
+      --computer <NAME>  Attribute these repositories to a known computer
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, write the records to stdout
+  -C, --clobber             Overwrite the output file
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file wmi-repository -d evidence/ -o wmi.csv
+juntei parse-file wmi-repository -f Repository/OBJECTS.DATA --computer LAB01 -o wmi.jsonl -t jsonl
+```

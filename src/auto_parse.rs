@@ -90,7 +90,7 @@ fn artifact_category(artifact: &str) -> &'static str {
             "LateralMovement"
         }
         "bcd" | "persistence" | "persistence-hunter" | "scheduled-tasks" | "services"
-        | "taskcache" => "Persistence",
+        | "taskcache" | "wmi-repository" => "Persistence",
         "activities-cache" | "appcompat" | "bam" | "capability-access" | "clr-usage-logs"
         | "featureusage" | "muicache" | "prefetch" | "pca" | "prefetch-timeline" | "userassist" => {
             "ProcessExecution"
@@ -178,6 +178,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "usb" => "Registry-USB",
         "ual" => "UAL",
         "web-access-logs" => "WebAccessLogs",
+        "wmi-repository" => "WMIRepository",
         "usn-journal" => "UsnJournal",
         "userassist" => "Registry-UserAssist",
         "webcache" => "WebCache",
@@ -1596,6 +1597,10 @@ fn build_tasks(
                         crl_output(&primary, opts.output_type).into_os_string(),
                     ]);
                 }
+                if artifact == "wmi-repository" {
+                    args.push(format!("--computer={}", host.computer).into());
+                    args.push(format!("--computer-source={}", host.source).into());
+                }
                 args.extend(extra.iter().map(OsString::from));
                 if opts.no_log_replay && command.first() == Some(&"parse-ese") {
                     args.push("--no-log-replay".into());
@@ -1885,6 +1890,12 @@ fn build_tasks(
             &[],
         );
         add(
+            "wmi-repository",
+            &["parse-file", "wmi-repository"],
+            OutputShape::File,
+            &[],
+        );
+        add(
             "scheduled-tasks",
             &["parse-file", "scheduled-tasks"],
             OutputShape::File,
@@ -2154,6 +2165,7 @@ pub(super) const NAMED_INPUTS: &[(&str, NamePredicate)] = &[
     ),
     ("notifications", crate::notifications::is_database_name),
     ("webcache", crate::webcache::is_database_name),
+    ("wmi-repository", crate::wmi_repository::is_objects_name),
     ("windows-search", crate::windows_search::is_staged_name),
     ("outlook", crate::outlook::is_outlook_name),
     ("lnk", crate::lnk::is_lnk_name),
@@ -3436,6 +3448,8 @@ mod tests {
         assert_eq!(artifact_filename("capability-access"), "CapabilityAccess");
         assert_eq!(artifact_category("event-transcript"), "SystemInformation");
         assert_eq!(artifact_filename("event-transcript"), "EventTranscript");
+        assert_eq!(artifact_category("wmi-repository"), "Persistence");
+        assert_eq!(artifact_filename("wmi-repository"), "WMIRepository");
         assert_eq!(artifact_category("scheduled-tasks"), "Persistence");
         assert_eq!(artifact_filename("scheduled-tasks"), "ScheduledTasks");
         assert_eq!(artifact_category("powershell-history"), "ShellHistory");

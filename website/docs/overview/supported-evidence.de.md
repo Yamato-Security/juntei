@@ -1,6 +1,6 @@
 # Unterstützte Beweisquellen { #supported-evidence }
 
-[**294 einzelne Artefakte in 71 Gruppen**](#individual-artifacts)
+[**295 einzelne Artefakte in 72 Gruppen**](#individual-artifacts)
 
 | Beweisquelle | Juntei-Befehl | Am nützlichsten für | Wichtige Einschränkung |
 |---|---|---|---|
@@ -47,6 +47,7 @@
 | Dialoge zum Öffnen und Speichern unter | `parse-registry open-save-mru` | Über die Standarddialoge geöffnete oder gespeicherte Dateien, nach Erweiterung, sowie die Programme und Ordner, die sie verwendet haben | Nur der jüngste Eintrag jeder Liste ist datiert; Öffnen und Speichern werden nicht unterschieden |
 | TaskCache | `parse-registry taskcache` | Aktionen geplanter Aufgaben, Metadaten, verborgene Aufgaben | Für einen Ausführungsnachweis mit Aufgaben-XML und Ereignisprotokollen korrelieren |
 | Dateien geplanter Aufgaben | `parse-file scheduled-tasks` | Aktionen, Konto, Trigger in Worten mit ihrem Zeitbezug, Einstellungen und Registrierungsangaben jeder Aufgabe; letzte Ausführungszeit, Exit-Code und Status einer `.job`-Datei | Das Registrierungsdatum schreibt, wer die Aufgabe registriert hat, und es kann fehlen oder falsch sein; Trigger sind Zeitpläne, keine Ausführungen; eine `.job`-Datei speichert nur ihre letzte Ausführung, in Ortszeit, und kein Konto |
+| [WMI-Repository](../artifacts/wmi-repository.md) | `parse-file wmi-repository` | Namespaces, Klassen, Instanzen und Verknüpfungen zwischen Ereignisfiltern und Consumern | Ein indiziertes Abonnement belegt weder seine Aktivierung noch eine Ausführung. |
 | Startkonfiguration (BCD) | `parse-registry bcd` | Starteinträge; deaktivierte Wiederherstellung, ignorierte Fehler, Testsignierung, deaktivierte Integritätsprüfungen, abgesicherter Modus, jeweils mit dem Zeitpunkt der Einstellung | Der Speicher wird häufig nicht gesichert (EFI-Systempartition, `\Boot`); Einstellungen werden vererbt |
 | Registry-Autostarts | `parse-registry persistence` | Run-Schlüssel, Winlogon, IFEO, AppInit-/AppCert-DLLs, LSA-Pakete, COM-Hijacks und andere Autostart-Speicherorte | Konfiguration, kein Ausführungsnachweis; die meisten Einträge sind Windows-Standards |
 | Anwendungskompatibilität | `parse-registry app-compat` | Kompatibilitätsebenen, vom Programmkompatibilitäts-Assistenten beobachtete Programmausführungen, CIT-Programm- und Modulnutzung, benutzerdefinierte Shim-Datenbanken | Einträge des Programmkompatibilitäts-Assistenten enthalten keine Ausführungszeit; CIT-Daten stammen überwiegend von Windows 7 und 8 |
@@ -76,7 +77,7 @@
 | Gruppenrichtlinien in der Registrierung | `parse-registry group-policy` | Verknüpfungen, Listen und Verlauf für Computer und Benutzer, Domänencontroller und Verarbeitungszeiten | Ein Registrierungseintrag ohne passende Datei kann auf eine unvollständige Sicherung oder einen erneuerten Cache zurückgehen. Prüfen Sie vor Aussagen zur Ausführung die Prozessstartereignisse auf dem Computer. |
 | Systeminformationen | `parse-registry system-info` | Computer- und Domänennamen, Windows-Version und Installationsdatum, Zeitzone, letztes Herunterfahren, letzter Benutzer, Profile, SIDs | Die Konfiguration zum Zeitpunkt der Sicherung; `InstallDate` ändert sich mit Funktionsupdates, und Windows 11 bezeichnet sich selbst als Windows 10 |
 
-## 294 einzelne Artefakte in 71 Gruppen { #individual-artifacts }
+## 295 einzelne Artefakte in 72 Gruppen { #individual-artifacts }
 
 Jeder Eintrag steht für einen eigenen Dateityp, ein Registry-Artefakt oder eine Gruppe von Datenbankeinträgen. BAM und DAM zählen einzeln. Die ESE- und SQLite-Varianten von Windows Search bilden eine Gruppe. Kopien, rotierte Protokolle, Wiederherstellungsdateien, Datenträgerabbilder und Erkennungsregeln zählen nicht mit.
 

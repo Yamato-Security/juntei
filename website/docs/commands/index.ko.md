@@ -67,6 +67,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix 셸 및 REPL 기록](../artifacts/shell-history.md) |
 | `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [썸네일 캐시](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` 및 순환되었거나 gzip으로 압축된 사본 | [웹 액세스 로그](../artifacts/web-access-logs.md) |
+| `parse-file wmi-repository` | `OBJECTS.DATA`, `INDEX.BTR`, `MAPPING*.MAP` | [WMI 리포지토리](../artifacts/wmi-repository.md) |
 
 ## [NTFS 명령어](filesystem.md) { #ntfs-commands }
 

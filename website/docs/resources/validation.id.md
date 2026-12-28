@@ -616,3 +616,15 @@ Perbandingan yang spesifik untuk artefak mencakup:
 
 Lihat [Ucapan terima kasih](../acknowledgements.md) untuk daftar lengkap alat referensi, riset
 format, spesifikasi, dan sumber bukti publik.
+
+## Repositori WMI { #wmi-repository }
+
+Diuji dengan Windows 7, Windows 10 22H2, serta Windows Server 2016 dan 2019.
+
+Pada tiga repositori publik Windows 7, seluruh 5.936 instans terindeks cocok dengan hasil acuan python-cim yang telah dikoreksi, termasuk ruang nama, kelas, 24.356 nilai properti, dan kedua waktu header hingga mikrodetik. Objek tertanam dibandingkan melalui offset.
+
+[Mandiant FLARE, Windows 7](https://github.com/mandiant/flare-wmi/tree/b0a5a094ff9ca7d7a1c4fc711dc00c74dec4b6b1/python-cim/tests/repos/win7) · [Sootmark WMI, python-cim](https://github.com/Sootmark/wmi/tree/68c85870619a2a081d96857ab4da584858ddf360/tests/oracle)
+
+```bash
+cargo test --locked --test wmi_repository_cli
+```

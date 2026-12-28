@@ -1,6 +1,6 @@
 # دليل الآثار الرقمية { #artifact-guide }
 
-[**294 أثرًا رقميًا ضمن 71 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**295 أثرًا رقميًا ضمن 72 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 يحتفظ Windows بآثار متداخلة في نظام الملفات، وسجل Windows، وقواعد بيانات التوافق، وسجل واجهة
 المستخدم، ومحاسبة الموارد، ومنتجات الأمان. يحلل Juntei هذه المصادر، لكن يبقى على المحقق أن يفسّر ما
@@ -46,6 +46,7 @@
 | هل دفع GPO مهامّ مجدولة أو برامج نصية أو مسؤولين إلى أجهزة كمبيوتر كثيرة، وإلى أيها؟ | [نهج المجموعة في Active Directory](group-policy-ad.md) | سجلات أحداث نهج المجموعة على أجهزة الكمبيوتر، [ذاكرة التخزين المؤقت لجدولة المهام](taskcache.md)، [الخدمات](services.md)، [SAM](sam.md) |
 | هل جرى تكوين آلية استمرارية؟ | [الخدمات](services.md)، [TaskCache](taskcache.md)، [سجل Windows](registry.md) | سجلات الأحداث، Prefetch، `$MFT` |
 | ما المهام المجدولة المسجّلة، وماذا تشغّل، وبأي حساب، ومتى تبدأ؟ ومتى عملت مهمة `.job` آخر مرة؟ | [ملفات المهام المجدولة](scheduled-tasks.md) | [TaskCache](taskcache.md)، سجلات أحداث Task Scheduler وSecurity، [Prefetch](prefetch.md) |
+| ما الحدث الذي سيؤدي إلى تشغيل أمر أو نص برمجي محفوظ، وماذا سيشغّل؟ | [مستودع WMI](wmi-repository.md) | WMI-Activity, Sysmon 19–21, Security 4688 |
 | ما الذي اكتشفه Defender، وماذا فعل حياله؟ | [سجل اكتشافات Defender](defender-history.md) | [حجر Defender](defender-quarantine.md)، سجلات الأحداث |
 | ما البرامج التي فحصها Defender، وما أسطر الأوامر والملفات التي أبلغ عنها؟ | [سجلات حماية Defender](defender-logs.md) | [سجل اكتشافات Defender](defender-history.md)، [Prefetch](prefetch.md)، سجلات الأحداث |
 | ما الذي أزاله Defender؟ | [حجر Defender](defender-quarantine.md) | سجلات الأحداث، `$MFT`، دفتر يومية USN |
