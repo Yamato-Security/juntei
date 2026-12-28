@@ -16,8 +16,10 @@
 use super::{DpapiOptions, Input, Kind, Records};
 use crate::{registry, util};
 use std::collections::HashSet;
+use std::fs::File;
 use std::io::{self, BufWriter, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use tempfile::{NamedTempFile, TempPath};
 
 fn parent(path: &Path) -> &Path {
@@ -85,19 +87,57 @@ fn check_destination(
     registry::check_not_read(path, || reads)
 }
 
-/// A report created in place (without -C), removed again unless the run finishes.
-struct Partial(Option<PathBuf>);
+/// The name alone no longer identifies our file after an external rename or a
+/// concurrent replacement with -C. Keep the original file open through the last
+/// check so its file ID cannot be recycled between closing and checking.
+struct Partial<'a> {
+    path: &'a Path,
+    file: Arc<File>,
+    cleanup: bool,
+}
 
-impl Partial {
-    fn keep(mut self) {
-        self.0 = None;
+impl Partial<'_> {
+    fn still_ours(&self) -> io::Result<bool> {
+        let named = self.path.symlink_metadata()?;
+        if !named.is_file() {
+            return Ok(false);
+        }
+        #[cfg(unix)]
+        {
+            // A metadata check works even when the output is write-only.
+            use std::os::unix::fs::MetadataExt;
+            let opened = self.file.metadata()?;
+            Ok((named.dev(), named.ino()) == (opened.dev(), opened.ino()))
+        }
+        #[cfg(not(unix))]
+        {
+            let opened = same_file::Handle::from_file(self.file.try_clone()?)?;
+            Ok(same_file::Handle::from_path(self.path)? == opened)
+        }
+    }
+
+    fn finish(mut self) -> io::Result<()> {
+        // The bytes were flushed. If the name changed or identity is uncertain,
+        // report the error and leave both the completed file and its replacement alone.
+        self.cleanup = false;
+        match self.still_ours() {
+            Ok(true) => Ok(()),
+            Ok(false) => Err(io::Error::other(format!(
+                "Output file was replaced: {}",
+                self.path.display()
+            ))),
+            Err(e) => Err(io::Error::new(
+                e.kind(),
+                format!("Could not verify output file {}: {e}", self.path.display()),
+            )),
+        }
     }
 }
 
-impl Drop for Partial {
+impl Drop for Partial<'_> {
     fn drop(&mut self) {
-        if let Some(path) = self.0.take() {
-            let _ = std::fs::remove_file(path);
+        if self.cleanup && self.still_ours().unwrap_or(false) {
+            let _ = std::fs::remove_file(self.path);
         }
     }
 }
@@ -108,12 +148,11 @@ enum Pending<'a> {
     /// Without -C: created only if the name is free, so nothing is ever replaced. No
     /// rename is needed, which some file systems (FUSE mounts, VirtualBox shared folders)
     /// can't do without replacing.
-    New(Partial),
+    New(Partial<'a>),
 }
 
 pub(super) struct Report<'a> {
-    // Declared before `pending`, so that the file is closed before a partial report is
-    // removed (Windows can't remove an open file).
+    // Drop the buffered writer before deciding what to do with an unfinished report.
     pub(super) records: Records,
     pending: Option<Pending<'a>>,
 }
@@ -131,14 +170,14 @@ impl<'a> Report<'a> {
             let dir = parent(path);
             std::fs::create_dir_all(dir)
                 .map_err(|e| format!("Could not create a report in {}: {e}", dir.display()))?;
-            let file = if opts.clobber {
+            if opts.clobber {
                 // Stage beside the destination. tempfile creates owner-only files on Unix
                 // even with a permissive umask. Never truncate an old inode.
                 let (file, temp) = NamedTempFile::new_in(dir)
                     .map_err(|e| format!("Could not create a report in {}: {e}", dir.display()))?
                     .into_parts();
                 pending = Some(Pending::Replace(temp, path));
-                file
+                Box::new(BufWriter::new(file))
             } else {
                 // create_new fails if the name exists, also as a link, even if another
                 // writer created it after the check above.
@@ -155,10 +194,14 @@ impl<'a> Report<'a> {
                         format!("Could not create {}: {e}", path.display())
                     }
                 })?;
-                pending = Some(Pending::New(Partial(Some(path.to_path_buf()))));
-                file
-            };
-            Box::new(BufWriter::new(file))
+                let file = Arc::new(file);
+                pending = Some(Pending::New(Partial {
+                    path,
+                    file: Arc::clone(&file),
+                    cleanup: true,
+                }));
+                Box::new(BufWriter::new(file))
+            }
         } else if opts.data_on_stdout() {
             Box::new(BufWriter::new(io::stdout()))
         } else {
@@ -178,7 +221,7 @@ impl<'a> Report<'a> {
                 temp.persist(dest)
                     .map_err(|e| io::Error::other(format!("{}: {}", dest.display(), e.error)))?;
             }
-            Some(Pending::New(partial)) => partial.keep(),
+            Some(Pending::New(partial)) => partial.finish()?,
             None => {}
         }
         Ok(())
@@ -291,6 +334,93 @@ mod tests {
         drop(report);
         assert!(!out.exists());
         assert_eq!(dir.path().read_dir().unwrap().count(), 0);
+    }
+
+    #[test]
+    fn replacing_a_partial_report_does_not_let_its_old_writer_remove_the_replacement() {
+        for abort in [true, false] {
+            let dir = tempfile::tempdir().unwrap();
+            let out = dir.path().join("out.csv");
+            let opts = DpapiOptions {
+                output: Some(out.clone()),
+                ..Default::default()
+            };
+            let report = Report::start(&opts, &[], &HashSet::new(), &[])
+                .unwrap()
+                .unwrap();
+            // Simulate an operator archiving an open file and starting a new export.
+            fs::rename(&out, dir.path().join("archived.csv")).unwrap();
+            fs::write(&out, b"completed replacement").unwrap();
+            if abort {
+                drop(report);
+            } else {
+                assert!(report.finish().is_err());
+            }
+            assert_eq!(fs::read(&out).unwrap(), b"completed replacement");
+        }
+    }
+
+    #[test]
+    fn a_moved_report_cannot_succeed_at_the_missing_destination() {
+        let dir = tempfile::tempdir().unwrap();
+        let out = dir.path().join("out.csv");
+        let opts = DpapiOptions {
+            output: Some(out.clone()),
+            ..Default::default()
+        };
+        let report = Report::start(&opts, &[], &HashSet::new(), &[])
+            .unwrap()
+            .unwrap();
+        fs::rename(&out, dir.path().join("moved.csv")).unwrap();
+        let error = report.finish().unwrap_err();
+        assert!(error.to_string().contains("out.csv"));
+        assert!(!out.exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn failed_writer_leaves_a_completed_concurrent_clobber_in_place() {
+        let dir = tempfile::tempdir().unwrap();
+        let out = dir.path().join("out.csv");
+        let opts = DpapiOptions {
+            output: Some(out.clone()),
+            ..Default::default()
+        };
+        let first = Report::start(&opts, &[], &HashSet::new(), &[])
+            .unwrap()
+            .unwrap();
+        let replace = DpapiOptions {
+            output: Some(out.clone()),
+            clobber: true,
+            ..Default::default()
+        };
+        Report::start(&replace, &[], &HashSet::new(), &[])
+            .unwrap()
+            .unwrap()
+            .finish()
+            .unwrap();
+        let expected = fs::read(&out).unwrap();
+        drop(first);
+        assert_eq!(fs::read(&out).unwrap(), expected);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_back_to_the_open_file_is_not_a_regular_report() {
+        let dir = tempfile::tempdir().unwrap();
+        let out = dir.path().join("out.csv");
+        let opts = DpapiOptions {
+            output: Some(out.clone()),
+            ..Default::default()
+        };
+        let report = Report::start(&opts, &[], &HashSet::new(), &[])
+            .unwrap()
+            .unwrap();
+        let moved = dir.path().join("moved.csv");
+        fs::rename(&out, &moved).unwrap();
+        std::os::unix::fs::symlink(&moved, &out).unwrap();
+        assert!(report.finish().is_err());
+        assert_eq!(fs::read_link(&out).unwrap(), moved);
     }
 
     #[test]
