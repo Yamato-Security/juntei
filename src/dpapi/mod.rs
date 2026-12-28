@@ -1778,7 +1778,7 @@ pub fn run(opts: &DpapiOptions) -> i32 {
         b.finish_with_message(progress::finished_message(no_color));
     }
     if let Some(report) = report
-        && let Err(e) = report.finish(opts.clobber)
+        && let Err(e) = report.finish()
     {
         report_error(None, &format!("Could not write the records: {e}"));
         return 1;

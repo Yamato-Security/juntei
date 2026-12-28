@@ -85,9 +85,37 @@ fn check_destination(
     registry::check_not_read(path, || reads)
 }
 
+/// A report created in place (without -C), removed again unless the run finishes.
+struct Partial(Option<PathBuf>);
+
+impl Partial {
+    fn keep(mut self) {
+        self.0 = None;
+    }
+}
+
+impl Drop for Partial {
+    fn drop(&mut self) {
+        if let Some(path) = self.0.take() {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
+enum Pending<'a> {
+    /// With -C: written beside the destination, which it replaces only when complete.
+    Replace(TempPath, &'a Path),
+    /// Without -C: created only if the name is free, so nothing is ever replaced. No
+    /// rename is needed, which some file systems (FUSE mounts, VirtualBox shared folders)
+    /// can't do without replacing.
+    New(Partial),
+}
+
 pub(super) struct Report<'a> {
+    // Declared before `pending`, so that the file is closed before a partial report is
+    // removed (Windows can't remove an open file).
     pub(super) records: Records,
-    pending: Option<(TempPath, &'a Path)>,
+    pending: Option<Pending<'a>>,
 }
 
 impl<'a> Report<'a> {
@@ -101,13 +129,35 @@ impl<'a> Report<'a> {
         let sink: Box<dyn Write> = if let Some(path) = opts.output.as_deref() {
             check_destination(path, opts, inputs, auxiliary, walked)?;
             let dir = parent(path);
-            // Stage beside the destination. tempfile creates owner-only files
-            // on Unix even with a permissive umask. Never truncate an old inode.
-            let (file, temp) = std::fs::create_dir_all(dir)
-                .and_then(|_| NamedTempFile::new_in(dir))
-                .map_err(|e| format!("Could not create a report in {}: {e}", dir.display()))?
-                .into_parts();
-            pending = Some((temp, path));
+            std::fs::create_dir_all(dir)
+                .map_err(|e| format!("Could not create a report in {}: {e}", dir.display()))?;
+            let file = if opts.clobber {
+                // Stage beside the destination. tempfile creates owner-only files on Unix
+                // even with a permissive umask. Never truncate an old inode.
+                let (file, temp) = NamedTempFile::new_in(dir)
+                    .map_err(|e| format!("Could not create a report in {}: {e}", dir.display()))?
+                    .into_parts();
+                pending = Some(Pending::Replace(temp, path));
+                file
+            } else {
+                // create_new fails if the name exists, also as a link, even if another
+                // writer created it after the check above.
+                let mut options = std::fs::OpenOptions::new();
+                options.write(true).create_new(true);
+                #[cfg(unix)]
+                std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+                let file = options.open(path).map_err(|e| {
+                    if e.kind() == io::ErrorKind::AlreadyExists {
+                        util::check_output(path, false, false)
+                            .err()
+                            .unwrap_or_else(|| e.to_string())
+                    } else {
+                        format!("Could not create {}: {e}", path.display())
+                    }
+                })?;
+                pending = Some(Pending::New(Partial(Some(path.to_path_buf()))));
+                file
+            };
             Box::new(BufWriter::new(file))
         } else if opts.data_on_stdout() {
             Box::new(BufWriter::new(io::stdout()))
@@ -119,15 +169,17 @@ impl<'a> Report<'a> {
         Ok(Some(Self { records, pending }))
     }
 
-    pub(super) fn finish(self, clobber: bool) -> io::Result<()> {
-        self.records.finish()?;
-        if let Some((temp, dest)) = self.pending {
-            let saved = if clobber {
+    pub(super) fn finish(self) -> io::Result<()> {
+        let Self { records, pending } = self;
+        // On an error, `pending` removes the temporary or partial file.
+        records.finish()?;
+        match pending {
+            Some(Pending::Replace(temp, dest)) => {
                 temp.persist(dest)
-            } else {
-                temp.persist_noclobber(dest)
-            };
-            saved.map_err(|e| io::Error::other(format!("{}: {}", dest.display(), e.error)))?;
+                    .map_err(|e| io::Error::other(format!("{}: {}", dest.display(), e.error)))?;
+            }
+            Some(Pending::New(partial)) => partial.keep(),
+            None => {}
         }
         Ok(())
     }
@@ -178,8 +230,18 @@ mod tests {
         }
     }
 
+    struct FlushFailure;
+    impl Write for FlushFailure {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Err(io::Error::other("simulated flush failure"))
+        }
+    }
+
     #[test]
-    fn no_clobber_still_applies_if_another_writer_finishes_first() {
+    fn without_clobber_the_report_claims_its_name_and_never_replaces_a_file() {
         let dir = tempfile::tempdir().unwrap();
         let out = dir.path().join("out.csv");
         let opts = DpapiOptions {
@@ -189,24 +251,50 @@ mod tests {
         let report = Report::start(&opts, &[], &HashSet::new(), &[])
             .unwrap()
             .unwrap();
-        assert!(!out.exists());
-        fs::write(&out, b"other report").unwrap();
-        assert!(report.finish(false).is_err());
-        assert_eq!(fs::read(out).unwrap(), b"other report");
+        // Written in place, so no rename or hard link is needed to publish it.
+        assert!(out.exists());
+        let second = Report::start(&opts, &[], &HashSet::new(), &[]);
+        assert!(second.err().unwrap().contains("already exists"));
+        report.finish().unwrap();
+        assert!(fs::read_to_string(&out).unwrap().starts_with("RecordType,"));
         assert_eq!(dir.path().read_dir().unwrap().count(), 1);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(out.metadata().unwrap().permissions().mode() & 0o077, 0);
+        }
+    }
+
+    #[test]
+    fn without_clobber_a_failed_report_is_removed() {
+        let dir = tempfile::tempdir().unwrap();
+        let out = dir.path().join("out.csv");
+        let opts = DpapiOptions {
+            output: Some(out.clone()),
+            ..Default::default()
+        };
+        // A failed flush when finishing.
+        let mut report = Report::start(&opts, &[], &HashSet::new(), &[])
+            .unwrap()
+            .unwrap();
+        report.records = Records::new(Box::new(FlushFailure), opts.output_type()).unwrap();
+        assert_eq!(
+            report.finish().unwrap_err().to_string(),
+            "simulated flush failure"
+        );
+        assert!(!out.exists());
+        // A run that stops early, after a failed write.
+        let report = Report::start(&opts, &[], &HashSet::new(), &[])
+            .unwrap()
+            .unwrap();
+        assert!(out.exists());
+        drop(report);
+        assert!(!out.exists());
+        assert_eq!(dir.path().read_dir().unwrap().count(), 0);
     }
 
     #[test]
     fn failed_flush_keeps_the_previous_report_and_removes_the_temporary_file() {
-        struct FlushFailure;
-        impl Write for FlushFailure {
-            fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
-                Ok(bytes.len())
-            }
-            fn flush(&mut self) -> io::Result<()> {
-                Err(io::Error::other("simulated flush failure"))
-            }
-        }
         let dir = tempfile::tempdir().unwrap();
         let out = dir.path().join("out.csv");
         fs::write(&out, b"previous report").unwrap();
@@ -220,7 +308,7 @@ mod tests {
             .unwrap();
         report.records = Records::new(Box::new(FlushFailure), opts.output_type()).unwrap();
         assert_eq!(
-            report.finish(true).unwrap_err().to_string(),
+            report.finish().unwrap_err().to_string(),
             "simulated flush failure"
         );
         assert_eq!(fs::read(out).unwrap(), b"previous report");
