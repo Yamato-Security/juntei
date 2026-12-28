@@ -14,10 +14,13 @@
 //! Resolve definitions before their instances, and namespace paths before bindings.
 //! All lookups and memory budgets are confined to one repository.
 
+use super::links::Links;
+use super::metadata::Metadata;
 use super::schema::{Classes, Definition, Instance, Layout, hash};
 use super::store::{Key, Mapping, Store};
 use super::{Input, Issues};
 use serde_json::Value;
+use std::cmp::Reverse;
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -97,19 +100,89 @@ impl Record {
 
 pub(super) struct Inventory {
     pub records: Vec<Record>,
-    pub classes: Classes,
+    classes: Classes,
     pub names: HashMap<String, String>,
     pub localized: HashSet<String>,
     remaining: usize,
     system: String,
 }
 
+#[derive(Clone, Copy, Default)]
+struct Quality {
+    decoded: usize,
+    problems: usize,
+    bindings: usize,
+    endpoints: usize,
+}
+
+impl Quality {
+    // An unresolved path may be genuine. Only use links to break a tie in
+    // coverage and validation, never to promote a stale or damaged copy.
+    fn rank(self) -> (bool, usize, Reverse<usize>, usize, usize) {
+        (
+            self.problems == 0,
+            self.decoded,
+            Reverse(self.problems),
+            self.bindings,
+            self.endpoints,
+        )
+    }
+
+    fn assess(inventory: &Inventory, store: &mut Store, issues: &Issues) -> Self {
+        let mut score = Self {
+            problems: issues.messages.len() + issues.omitted,
+            ..Self::default()
+        };
+        let links = Links::new(&inventory.records);
+        // Use the same checks as export, including ordinary instances, without
+        // retaining their data or charging the selected copy's read budget twice.
+        store.probe(|store| {
+            for record in &inventory.records {
+                let expanded;
+                let record = if record.deferred {
+                    expanded = inventory.expand(record, store);
+                    &expanded
+                } else {
+                    record
+                };
+                if record.kind == Kind::Problem {
+                    score.problems += 1;
+                    continue;
+                }
+                score.decoded += 1;
+                if !Metadata::read(record, inventory.definition(record))
+                    .problems
+                    .is_empty()
+                {
+                    score.problems += 1;
+                }
+                if record.kind == Kind::Binding {
+                    let endpoints = links.endpoints(record);
+                    let count = endpoints.iter().filter(|e| e.target.is_some()).count();
+                    score.bindings += usize::from(count == endpoints.len());
+                    score.endpoints += count;
+                }
+            }
+        });
+        score
+    }
+}
+
+impl std::fmt::Display for Quality {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "records={}, problems={}, resolved bindings={}, resolved endpoints={}",
+            self.decoded, self.problems, self.bindings, self.endpoints
+        )
+    }
+}
+
 struct Candidate {
     store: Store,
     inventory: Inventory,
     issues: Issues,
-    decoded: usize,
-    problems: usize,
+    quality: Quality,
 }
 
 impl Candidate {
@@ -117,46 +190,26 @@ impl Candidate {
         let mut issues = Issues::default();
         let (mut store, keys) = Store::open(input, mapping, &mut issues)?;
         let inventory = Inventory::read(&mut store, keys, &mut issues);
-        let mut problems = issues.messages.len() + issues.omitted;
-        let mut decoded = 0;
-        // A page can be readable yet belong to a completely different object.
-        // Only decode ordinary instances ahead of export when two maps disagree.
-        // A deferred record always has a decoded class, sufficient on its own
-        // to keep a newer, partially readable generation over a stale one.
-        store.probe(|store| {
-            for record in &inventory.records {
-                let expanded;
-                let record = if tied && record.deferred {
-                    expanded = inventory.expand(record, store);
-                    &expanded
-                } else {
-                    record
-                };
-                if record.kind == Kind::Problem {
-                    problems += 1;
-                } else {
-                    decoded += 1;
-                    if record.data.as_ref().is_some_and(|d| !d.issues.is_empty()) {
-                        problems += 1;
-                    }
-                }
+        let quality = if tied {
+            Quality::assess(&inventory, &mut store, &issues)
+        } else {
+            // With no competing copy only the presence of a decoded record
+            // matters. Every deferred instance already has a decoded class.
+            Quality {
+                decoded: inventory
+                    .records
+                    .iter()
+                    .filter(|r| r.kind != Kind::Problem)
+                    .count(),
+                ..Quality::default()
             }
-        });
+        };
         Ok(Self {
             store,
             inventory,
             issues,
-            decoded,
-            problems,
+            quality,
         })
-    }
-
-    fn rank(&self) -> (bool, usize, std::cmp::Reverse<usize>) {
-        (
-            self.problems == 0,
-            self.decoded,
-            std::cmp::Reverse(self.problems),
-        )
     }
 }
 
@@ -165,6 +218,7 @@ impl Inventory {
         let generations = Mapping::generations(input, issues)?;
         let newest = generations.keys().next_back().copied();
         let mut best: Option<Candidate> = None;
+        let mut copies = Vec::new();
         for pairs in generations.into_values().rev() {
             let tied = pairs.len() > 1;
             for mapping in pairs {
@@ -176,26 +230,46 @@ impl Inventory {
                         continue;
                     }
                 };
-                if let Some(prev) = &best {
-                    if current.decoded == 0 || (prev.decoded > 0 && current.rank() <= prev.rank()) {
-                        continue;
-                    }
-                    issues.warn(format!(
-                        "{} yielded {} records with {} index or decoding problem(s). Selected {name} instead.",
-                        prev.store.mapping, prev.decoded, prev.problems
-                    ));
+                copies.push((name, current.store.generation, current.quality));
+                if let Some(prev) = &best
+                    && (current.quality.decoded == 0
+                        || (prev.quality.decoded > 0
+                            && current.quality.rank() <= prev.quality.rank()))
+                {
+                    continue;
                 }
-                // Even a well-formed index can omit records present in a tied copy.
                 best = Some(current);
             }
             // Even a damaged newer generation may contain recent subscriptions absent
             // from an older one. Go back only if no object can be decoded at this generation.
-            if best.as_ref().is_some_and(|c| c.decoded > 0) {
+            if best.as_ref().is_some_and(|c| c.quality.decoded > 0) {
                 break;
             }
         }
         let best =
             best.ok_or("no usable map/index pair (requires Vista or later repository format 2.2)")?;
+        // Report the disagreement even if the first copy won. Never combine
+        // objects or endpoints across mappings.
+        for (name, generation, quality) in copies {
+            if name == best.store.mapping {
+                continue;
+            }
+            if generation != best.store.generation {
+                issues.warn(format!(
+                    "{name}: no objects could be decoded in generation {generation}"
+                ));
+            } else if quality.rank() == best.quality.rank() {
+                issues.warn(format!(
+                    "Conflicting maps in generation {generation} scored equally ({quality}). Kept {} before {name} in filename order.",
+                    best.store.mapping
+                ));
+            } else {
+                issues.warn(format!(
+                    "Conflicting maps in generation {generation}. Selected {} ({}) over {name} ({quality}).",
+                    best.store.mapping, best.quality
+                ));
+            }
+        }
         if Some(best.store.generation) != newest {
             issues.add(format!(
                 "using older mapping generation {}",
@@ -207,6 +281,11 @@ impl Inventory {
         }
         issues.omitted += best.issues.omitted;
         Ok((best.store, best.inventory))
+    }
+
+    pub fn definition(&self, record: &Record) -> Option<&Definition> {
+        let key = &record.key;
+        (record.kind == Kind::Class).then(|| &self.classes[&(key.ns().into(), key.class().into())])
     }
 
     fn store_bytes(&mut self, bytes: usize) -> Result<(), String> {

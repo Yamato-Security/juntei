@@ -87,6 +87,8 @@ The header times are not the times an object was created or changed. In tests on
 
 Juntei keeps each object map with its own index map. If copies of the same generation disagree, it prefers a complete pair, then the pair with the most decoded records. It tries an older generation only if it cannot decode any object in the newer one. A mapping file that cannot be read also makes the inventory incomplete, because its generation is unknown and it may be the newest. Check `MappingFile` and `Problems` to see which copy was used and why.
 
+Juntei checks timestamps, creator SIDs and namespace permissions when comparing copies. With the same record count and number of problems, it prefers the copy with more fully resolved bindings, then more resolved endpoints. If the scores still match, it uses the first filename in sort order and reports the tie.
+
 `Indexed` means reachable through the selected index. `IndexWithWarnings` signals a repository problem. `Partial` retains usable fields. `Undecoded` identifies a problem with an input or object. These states do not distinguish currently active from deleted subscriptions.
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) separately searches raw data for selected strings that may survive deletion. A repository rebuild or page reuse may remove old evidence. Neither approach enumerates live WMI providers.

@@ -27,6 +27,8 @@ const FT: u64 = 132_223_104_001_234_567; // 2020-01-01 00:00:00.1234567 UTC
 const NS: &str = r"root\Lab";
 const SCRIPT: &str = "Fixture only, \"sample\"\r\nテスト";
 const SID: &[u8] = &[1, 1, 0, 0, 0, 0, 0, 5, 18, 0, 0, 0];
+// Self-relative descriptor with a present, null DACL.
+const NULL_DACL: &[u8] = &[1, 0, 4, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 const CLASSES: [&str; 5] = [
     "__NAMESPACE",
     "__EventFilter",
@@ -97,7 +99,7 @@ fn definition(class: &str, parent: &str, inherited: usize, names: &[&str]) -> Ve
         word(&mut result, string(&mut data, field));
         word(&mut result, data.len() as u32);
         let ty = match field {
-            "CreatorSID" => 0x2011,
+            "CreatorSID" | "SECURITY_DESCRIPTOR" => 0x2011,
             "Filter" | "Consumer" => 102,
             _ => 8,
         };
@@ -128,10 +130,11 @@ fn instance(class: &str, values: &[&str], timed: bool) -> Vec<u8> {
     buf.push(0);
     buf.extend(vec![0; values.len().div_ceil(4)]);
     for &value in values {
-        if value == "(sid)" {
+        if matches!(value, "(sid)" | "(descriptor)") {
+            let bytes = if value == "(sid)" { SID } else { NULL_DACL };
             word(&mut buf, data.len() as u32);
-            word(&mut data, SID.len() as u32);
-            data.extend(SID);
+            word(&mut data, bytes.len() as u32);
+            data.extend(bytes);
         } else {
             word(&mut buf, string(&mut data, value));
         }
@@ -294,14 +297,18 @@ fn repository(
     if duplicate_filter {
         objects.push(objects[6].clone());
     }
-    let mut extra_classes = Vec::new();
+    let mut classes: Vec<_> = (0..CLASSES.len()).collect();
     if !settings.is_empty() {
-        extra_classes.push(objects.len());
+        classes.push(objects.len());
         objects.push((NS, SETTING, definition(SETTING, "", 0, &["Name", "Value"])));
         for pair in settings {
             objects.push((NS, SETTING, instance(SETTING, pair, true)));
         }
     }
+    write_repository(path, objects, &classes);
+}
+
+fn write_repository(path: &Path, objects: Vec<(&str, &str, Vec<u8>)>, classes: &[usize]) {
     let mut keys = Vec::new();
     let mut pages = Vec::new();
     for (i, (ns, class, raw)) in objects.into_iter().enumerate() {
@@ -322,7 +329,7 @@ fn repository(
             continuation[..raw.len() - n].copy_from_slice(&raw[n..]);
             pages.push(continuation);
         }
-        let suffix = if i < CLASSES.len() || extra_classes.contains(&i) {
+        let suffix = if classes.contains(&i) {
             format!("CD_{}", id(class))
         } else {
             format!("CI_{}/IL_{}", id(class), id(&i.to_string()))
@@ -663,11 +670,18 @@ fn auto_parse_distinguishes_a_recovered_tie_from_an_older_snapshot() {
     let repo = evidence.join("HOST1/C/Windows/System32/wbem/Repository");
     for (name, expected, rc) in [
         ("tie", "succeeded", 0),
+        ("sid", "succeeded", 0),
+        ("both-damaged", "partial", 1),
         ("older", "partial", 1),
         ("failed", "failed", 1),
     ] {
         fixture(&repo, CONSUMER);
-        if name == "tie" {
+        if matches!(name, "sid" | "both-damaged") {
+            disagree_on_page(&repo, 6, SID, 0);
+            if name == "both-damaged" {
+                tie_mappings(&repo);
+            }
+        } else if name == "tie" {
             tie_mappings(&repo);
             remap_object(&repo, 9, 2);
         } else {
@@ -708,7 +722,12 @@ fn auto_parse_distinguishes_a_recovered_tie_from_an_older_snapshot() {
             &fs::read_to_string(parsed.join("HOST1/Persistence/WMIRepository.jsonl")).unwrap(),
         );
         let binding = kind(&items, "Binding");
-        assert_eq!(binding["State"], "IndexWithWarnings");
+        if name == "both-damaged" {
+            assert_eq!(kind(&items, "Filter")["State"], "Partial");
+        } else {
+            assert_eq!(binding["State"], "IndexWithWarnings");
+            assert_eq!(kind(&items, "Filter")["CreatorSID"], "S-1-5-18");
+        }
         assert_eq!(binding["ConsumerStatus"], "Resolved");
         assert_eq!(binding["Artifact"], "wmi-repository");
     }
@@ -1136,4 +1155,168 @@ fn a_broken_namespace_name_is_retained_but_cannot_supply_a_path() {
     assert!(namespace["ChildNamespace"].is_null());
     assert!(kind(&data, "Consumer")["Namespace"].is_null());
     assert_eq!(kind(&data, "Consumer")["State"], "IndexWithWarnings");
+}
+
+// Duplicate a page and flip one bit in only the first map's copy. Both
+// maps have the same generation, index, record locators and object sizes.
+fn disagree_on_page(repo: &Path, logical: usize, needle: &[u8], bit: usize) {
+    let file = repo.join("ObJeCtS.DaTa");
+    let mut bytes = fs::read(&file).unwrap();
+    let pages = bytes.len() / PAGE;
+    let start = (pages - 1 - logical) * PAGE; // reversed physical order
+    let mut copy = bytes[start..start + PAGE].to_vec();
+    let pos = copy
+        .windows(needle.len())
+        .position(|v| v == needle)
+        .unwrap();
+    copy[pos + bit / 8] ^= 1 << (bit % 8);
+    bytes.extend(copy);
+    fs::write(file, bytes).unwrap();
+    let mut map = fs::read(repo.join("MAPPING1.MAP")).unwrap();
+    put(&mut map, 16, (pages + 1) as u32);
+    fs::write(repo.join("MAPPING1.MAP"), map).unwrap();
+    tie_mappings(repo);
+    remap_object(repo, logical, pages as u32);
+}
+
+fn check_both_orders(repo: &Path, check: impl Fn(&[Value])) {
+    let a = repo.join("MAPPING1.MAP");
+    let b = repo.join("Mapping3.map");
+    for expected in ["Mapping3.map", "MAPPING1.MAP"] {
+        if expected == "MAPPING1.MAP" {
+            let first = fs::read(&a).unwrap();
+            fs::copy(&b, &a).unwrap();
+            fs::write(&b, first).unwrap();
+        }
+        let items = rows(&good(parse(repo, "jsonl")));
+        assert!(
+            items
+                .iter()
+                .all(|r| r["MappingFile"] == expected && r["MappingGeneration"] == 12)
+        );
+        let warning = kind(&items, "Problem")["Problems"].as_str().unwrap();
+        assert!(warning.contains("MAPPING1.MAP") && warning.contains("Mapping3.map"));
+        assert!(
+            items
+                .iter()
+                .filter(|r| r["RecordType"] != "Problem")
+                .all(|r| r["State"] == "IndexWithWarnings")
+        );
+        check(&items);
+    }
+}
+
+#[test]
+fn tied_maps_prefer_the_copy_with_a_valid_creator_sid() {
+    let t = tempfile::tempdir().unwrap();
+    fixture(t.path(), CONSUMER);
+    disagree_on_page(t.path(), 6, SID, 0);
+    check_both_orders(t.path(), |items| {
+        assert_eq!(kind(items, "Filter")["CreatorSID"], "S-1-5-18");
+    });
+}
+
+#[test]
+fn tied_maps_validate_class_subscription_and_deferred_instance_times() {
+    for page in [0, 6, 11] {
+        let t = tempfile::tempdir().unwrap();
+        repository(t.path(), CONSUMER, "Lab", false, &[["Key", "Value"]]);
+        disagree_on_page(t.path(), page, &FT.to_le_bytes(), 63);
+        check_both_orders(t.path(), |items| {
+            let row = items.iter().find(|v| v["LogicalPage"] == page).unwrap();
+            let field = if page == 0 {
+                "ClassTimeUTC"
+            } else {
+                "InstanceTime1UTC"
+            };
+            assert_eq!(row[field], "2020-01-01T00:00:00.123456700Z");
+        });
+    }
+}
+
+#[test]
+fn tied_maps_validate_namespace_permissions_in_deferred_instances() {
+    let t = tempfile::tempdir().unwrap();
+    let class = "__thisNAMESPACE";
+    write_repository(
+        t.path(),
+        vec![
+            (
+                "root",
+                class,
+                definition(class, "", 0, &["SECURITY_DESCRIPTOR"]),
+            ),
+            ("root", class, instance(class, &["(descriptor)"], true)),
+        ],
+        &[0],
+    );
+    disagree_on_page(t.path(), 1, NULL_DACL, 0);
+    check_both_orders(t.path(), |items| {
+        assert_eq!(kind(items, "Instance")["NamespaceDACL"], "Null");
+    });
+}
+
+#[test]
+fn tied_maps_prefer_resolved_bindings_without_inventing_missing_endpoints() {
+    for (consumer, expected) in [
+        (CONSUMER, "Resolved"),
+        (r#"ActiveScriptEventConsumer.Name="Absent""#, "Unresolved"),
+    ] {
+        let t = tempfile::tempdir().unwrap();
+        fixture(t.path(), consumer);
+        disagree_on_page(t.path(), 6, b"Heartbeat", 0);
+        check_both_orders(t.path(), |items| {
+            let binding = kind(items, "Binding");
+            assert_eq!(binding["FilterStatus"], "Resolved");
+            assert_eq!(binding["FilterRecordID"], kind(items, "Filter")["RecordID"]);
+            assert_eq!(binding["ConsumerStatus"], expected);
+            assert_eq!(
+                binding["ConsumerRecordID"].is_null(),
+                expected == "Unresolved"
+            );
+            assert!(
+                kind(items, "Problem")["Problems"]
+                    .as_str()
+                    .unwrap()
+                    .contains("resolved endpoints")
+            );
+        });
+    }
+}
+
+#[test]
+fn a_resolved_binding_cannot_outweigh_a_corrupt_creator_sid() {
+    let t = tempfile::tempdir().unwrap();
+    fixture(t.path(), CONSUMER);
+    disagree_on_page(t.path(), 6, SID, 0);
+    // The other filter page has a valid SID and a different name. Its
+    // unresolved reference must stay visible, not be joined across copies.
+    let path = t.path().join("ObJeCtS.DaTa");
+    let mut bytes = fs::read(&path).unwrap();
+    let page = &mut bytes[3 * PAGE..4 * PAGE];
+    let pos = page.windows(9).position(|v| v == b"Heartbeat").unwrap();
+    page[pos] ^= 1;
+    fs::write(path, bytes).unwrap();
+    check_both_orders(t.path(), |items| {
+        assert_eq!(kind(items, "Filter")["CreatorSID"], "S-1-5-18");
+        let binding = kind(items, "Binding");
+        assert_eq!(binding["FilterStatus"], "Unresolved");
+        assert!(binding["FilterRecordID"].is_null());
+    });
+}
+
+#[test]
+fn tied_maps_with_equal_scores_report_the_disagreement() {
+    let t = tempfile::tempdir().unwrap();
+    fixture(t.path(), CONSUMER);
+    // A different, still valid query cannot be distinguished by reference resolution.
+    disagree_on_page(t.path(), 6, b"Example", 0);
+    let items = rows(&good(parse(t.path(), "jsonl")));
+    assert_eq!(kind(&items, "Binding")["MappingFile"], "MAPPING1.MAP");
+    assert!(
+        kind(&items, "Problem")["Problems"]
+            .as_str()
+            .unwrap()
+            .contains("scored equally")
+    );
 }

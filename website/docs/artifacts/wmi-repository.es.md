@@ -87,6 +87,8 @@ Las horas de encabezado no indican cuándo se creó o modificó un objeto. En pr
 
 Juntei usa juntos los mapas de objetos y de índice de un mismo archivo. Cuando difieren las copias de una misma generación, da prioridad a un par completo y después al que permita decodificar más registros. Solo prueba una generación anterior si no logra decodificar ningún objeto en la más reciente. Un archivo de mapa que no se puede leer también deja el inventario incompleto, porque se desconoce su generación y podría ser la más reciente. Consulte `MappingFile` y `Problems` para saber qué copia se usó y por qué.
 
+Juntei comprueba las marcas de tiempo, los SID de los creadores y los permisos de los espacios de nombres. Si coinciden el número de registros y el de problemas, elige la copia con más vínculos resueltos por completo y, en segundo lugar, con más extremos resueltos. Si persiste el empate, elige el primer archivo por orden de nombre e informa del empate.
+
 `Indexed` indica acceso desde el índice elegido. `IndexWithWarnings` indica un problema del repositorio. `Partial` conserva los campos legibles. `Undecoded` señala un problema con la entrada o el objeto. Estos estados no distinguen las suscripciones activas de las eliminadas.
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) busca por separado cadenas que pueden persistir en los datos tras un borrado. Reconstruir el repositorio o reutilizar páginas puede eliminar rastros. Ninguno de los métodos enumera proveedores WMI en vivo.

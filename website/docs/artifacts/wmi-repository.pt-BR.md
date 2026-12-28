@@ -87,6 +87,8 @@ As horas de cabeçalho não indicam quando um objeto foi criado ou alterado. Em 
 
 O Juntei mantém os mapas de objetos e de índice do mesmo arquivo juntos. Se as cópias de uma geração forem diferentes, ele prefere um par completo e depois o par com mais registros decodificados. Só tenta uma geração anterior quando não consegue decodificar nenhum objeto da mais recente. Um arquivo de mapa que não pode ser lido também deixa o inventário incompleto, porque sua geração é desconhecida e pode ser a mais recente. Consulte `MappingFile` e `Problems` para ver qual cópia foi usada e por quê.
 
+Ao comparar as cópias, o Juntei verifica os carimbos de data e hora, os SIDs dos criadores e as permissões dos namespaces. Se as quantidades de registros e de problemas forem iguais, ele prefere a cópia com mais associações totalmente resolvidas e, em seguida, com mais pontos de extremidade resolvidos. Se o empate persistir, ele escolhe o primeiro arquivo em ordem de nome e informa o empate.
+
 `Indexed` indica acesso pelo índice selecionado. `IndexWithWarnings` sinaliza um problema no repositório. `Partial` mantém os campos legíveis. `Undecoded` identifica um problema na entrada ou no objeto. Os estados não distinguem assinaturas ativas e excluídas.
 
 O [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) pesquisa separadamente cadeias nos dados brutos que podem resistir à exclusão. Reconstruir o repositório ou reutilizar páginas pode eliminar vestígios. Nenhum dos métodos lista provedores WMI ao vivo.

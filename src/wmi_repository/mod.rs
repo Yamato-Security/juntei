@@ -16,6 +16,7 @@
 
 mod inventory;
 mod links;
+mod metadata;
 mod output;
 mod schema;
 mod store;

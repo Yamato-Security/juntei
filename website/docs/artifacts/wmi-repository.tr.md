@@ -87,6 +87,8 @@ Başlık saatleri bir nesnenin ne zaman oluşturulduğunu veya değiştirildiği
 
 Juntei aynı dosyadaki nesne ve dizin eşleme tablolarını birlikte kullanır. Aynı neslin kopyaları farklıysa önce eksiksiz çifti, ardından en çok kaydın çözülebildiği çifti seçer. Yalnızca yeni nesilde hiçbir nesne çözülemezse eski bir nesli dener. Okunamayan bir eşleme dosyası olduğunda da envanter eksik sayılır, çünkü dosyanın nesli bilinmez ve en yeni nesil olabilir. Hangi kopyanın neden seçildiğini görmek için `MappingFile` ve `Problems` alanlarına bakın.
 
+Juntei kopyaları karşılaştırırken zaman damgalarını, oluşturucuların SID değerlerini ve ad alanı izinlerini denetler. Kayıt ve sorun sayıları eşitse önce her iki ucu da çözümlenmiş bağlama sayısı, ardından çözümlenmiş uç noktaların toplam sayısı daha yüksek olan kopyayı tercih eder. Eşitlik sürerse dosya adına göre sıralamada ilk dosyayı seçer ve eşitliği bildirir.
+
 `Indexed` seçilen dizinden erişilebildiğini, `IndexWithWarnings` depoda sorun olduğunu belirtir. `Partial` okunabilen alanları korur. `Undecoded` girdi veya nesne sorununu gösterir. Bu durumlar etkin ve silinmiş abonelikleri ayırmaz.
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) silme sonrasında kalmış olabilecek dizeleri ham veride ayrıca arar. Yeniden yapılandırma veya sayfaların tekrar kullanılması eski kanıtları silebilir. Bu yöntemler canlı WMI sağlayıcılarını listelemez.

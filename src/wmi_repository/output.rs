@@ -16,9 +16,10 @@
 
 use super::inventory::{Inventory, Kind, Record};
 use super::links::Links;
+use super::metadata::Metadata;
 use super::{Input, Issues, Options, basename};
-use crate::registry::{RecordWriter, filetime};
-use crate::security_descriptor::{binary_sid, well_known_name};
+use crate::registry::RecordWriter;
+use crate::security_descriptor::{Parsed, ParsedAcl, well_known_name};
 use crate::util::{fmt_num, p, p_label};
 use serde_json::{Map, Value};
 use std::io;
@@ -181,36 +182,10 @@ fn base(input: &Input, opts: &Options) -> Row {
     row
 }
 
-fn byte_array(value: &Value) -> Option<Vec<u8>> {
-    value
-        .as_array()?
-        .iter()
-        .map(|v| u8::try_from(v.as_u64()?).ok())
-        .collect()
-}
-
-fn creator(value: &Value) -> Option<String> {
-    if value.as_array()?.len() > 68 {
-        return None;
-    }
-    binary_sid(&byte_array(value)?)
-}
-
-fn timestamp(row: &mut Row, label: &str, raw: u64, problems: &mut Vec<String>) {
-    if let Some(time) = filetime(raw) {
-        row.insert(label.into(), time.into());
-    } else if raw != 0 {
-        problems.push(format!("{label}: invalid FILETIME {raw}"));
-    }
-}
-
 /// Namespace ACLs use WMI access masks. Retain their numeric values without
 /// substituting filesystem permission names. The original descriptor stays in
 /// Properties, including the SACL and any opaque ACEs.
-fn namespace_security(value: &Value, row: &mut Row) -> Result<(), String> {
-    use crate::security_descriptor::{self, ParsedAcl};
-    let bytes = byte_array(value).ok_or("invalid security descriptor byte array")?;
-    let descriptor = security_descriptor::parse(&bytes)?;
+fn namespace_security(descriptor: Parsed, row: &mut Row) {
     if let Some(owner) = descriptor.owner {
         row.insert("NamespaceOwnerSID".into(), owner.into());
     }
@@ -230,22 +205,12 @@ fn namespace_security(value: &Value, row: &mut Row) -> Result<(), String> {
         ),
     };
     row.insert("NamespaceDACL".into(), dacl);
-    Ok(())
 }
 
-fn instance_fields(record: &Record, row: &mut Row, problems: &mut Vec<String>) {
+fn instance_fields(record: &Record, row: &mut Row) {
     let Some(instance) = &record.data else {
         return;
     };
-    problems.extend(instance.issues.iter().cloned());
-    if record.class.eq_ignore_ascii_case("__thisNAMESPACE")
-        && let Some(value) = record.field("SECURITY_DESCRIPTOR")
-        && let Err(e) = namespace_security(value, row)
-    {
-        problems.push(format!("SECURITY_DESCRIPTOR: {e}"));
-    }
-    timestamp(row, "InstanceTime1UTC", instance.times[0], problems);
-    timestamp(row, "InstanceTime2UTC", instance.times[1], problems);
     for field in [
         "Name",
         "EventNamespace",
@@ -265,28 +230,13 @@ fn instance_fields(record: &Record, row: &mut Row, problems: &mut Vec<String>) {
             row.insert(field.into(), value.clone());
         }
     }
-    if let Some(value) = record.field("CreatorSID") {
-        if let Some(sid) = creator(value) {
-            // This principal can be a group. Never substitute the acquiring user.
-            row.insert("User".into(), well_known_name(&sid).unwrap_or(&sid).into());
-            row.insert("UserSource".into(), "CreatorSID".into());
-            row.insert("CreatorSID".into(), sid.into());
-        } else {
-            problems.push("invalid CreatorSID (see Properties)".into());
-        }
-    }
     row.insert(
         "Properties".into(),
         Value::Object(instance.properties.clone()),
     );
 }
 
-fn object_fields(
-    record: &Record,
-    inventory: &Inventory,
-    row: &mut Row,
-    problems: &mut Vec<String>,
-) {
+fn object_fields(record: &Record, inventory: &Inventory, row: &mut Row) -> Vec<String> {
     let key = &record.key;
     row.insert("RecordType".into(), format!("{:?}", record.kind).into());
     row.insert("IndexKey".into(), key.path.clone().into());
@@ -319,15 +269,32 @@ fn object_fields(
             row.insert("ChildNamespace".into(), format!(r"{name}\{child}").into());
         }
     }
-    if record.kind == Kind::Class {
-        let class = &inventory.classes[&(key.ns().into(), key.class().into())];
-        timestamp(row, "ClassTimeUTC", class.written, problems);
+    let definition = inventory.definition(record);
+    let metadata = Metadata::read(record, definition);
+    let [first, second] = metadata.instance_times;
+    for (name, time) in [
+        ("ClassTimeUTC", metadata.class_time),
+        ("InstanceTime1UTC", first),
+        ("InstanceTime2UTC", second),
+    ] {
+        if let Some(time) = time {
+            row.insert(name.into(), time.into());
+        }
+    }
+    if let Some(descriptor) = metadata.namespace_security {
+        namespace_security(descriptor, row);
+    }
+    if let Some(sid) = metadata.creator_sid {
+        // This principal can be a group. Never substitute the acquiring user.
+        row.insert("User".into(), well_known_name(&sid).unwrap_or(&sid).into());
+        row.insert("UserSource".into(), "CreatorSID".into());
+        row.insert("CreatorSID".into(), sid.into());
+    }
+    if let Some(class) = definition {
         row.insert("Properties".into(), class.declared());
     }
-    if let Some(error) = &record.error {
-        problems.push(error.clone());
-    }
-    instance_fields(record, row, problems);
+    instance_fields(record, row);
+    metadata.problems
 }
 
 pub(super) fn export(
@@ -364,16 +331,16 @@ pub(super) fn export(
                 };
                 stats.count(record.kind);
                 let mut row = common.clone();
-                let mut problems = Vec::new();
-                object_fields(record, &inventory, &mut row, &mut problems);
+                let problems = object_fields(record, &inventory, &mut row);
                 if record.kind == Kind::Binding {
                     let mut resolved = true;
-                    for (field, kind) in [("Filter", Kind::Filter), ("Consumer", Kind::Consumer)] {
-                        let (status, id) = links.resolve(record, kind);
-                        row.insert(format!("{field}Status"), status.into());
-                        resolved &= id.is_some();
-                        if let Some(id) = id {
-                            row.insert(format!("{field}RecordID"), id.into());
+                    for endpoint in links.endpoints(record) {
+                        let field = endpoint.field;
+                        row.insert(format!("{field}Status"), endpoint.status.into());
+                        if let Some(target) = endpoint.target {
+                            row.insert(format!("{field}RecordID"), target.key.record_id().into());
+                        } else {
+                            resolved = false;
                         }
                     }
                     if !resolved {
@@ -414,6 +381,7 @@ pub(super) fn export(
 
 #[cfg(test)]
 mod tests {
+    use super::super::metadata::{creator, descriptor};
     use super::*;
 
     #[test]
@@ -428,12 +396,12 @@ mod tests {
         bytes.extend([2, 0, 28, 0, 1, 0, 0, 0, 0, 0, 20, 0, 33, 0, 0, 0]);
         bytes.extend(sid);
         let mut row = Row::new();
-        namespace_security(&serde_json::json!(bytes), &mut row).unwrap();
+        namespace_security(descriptor(&serde_json::json!(bytes)).unwrap(), &mut row);
         assert_eq!(row["NamespaceOwnerSID"], "S-1-5-18");
         assert_eq!(row["NamespaceDACL"][0]["Mask"], 33);
         assert_eq!(row["NamespaceDACL"][0]["SID"], "S-1-5-18");
         bytes.pop();
-        assert!(namespace_security(&serde_json::json!(bytes), &mut Row::new()).is_err());
+        assert!(descriptor(&serde_json::json!(bytes)).is_err());
         let mut trailing = sid.to_vec();
         trailing.push(0);
         assert!(creator(&serde_json::json!(trailing)).is_none());

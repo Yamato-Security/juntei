@@ -87,6 +87,8 @@ Die Kopfzeiten geben nicht an, wann ein Objekt erstellt oder geändert wurde. In
 
 Juntei verwendet die Objekt- und Indexzuordnung stets als Paar aus derselben Datei. Weichen Kopien derselben Generation voneinander ab, bevorzugt Juntei ein vollständiges Paar und danach das Paar mit den meisten dekodierten Datensätzen. Erst wenn sich kein Objekt der neueren Generation dekodieren lässt, prüft Juntei eine ältere. Eine nicht lesbare Zuordnungsdatei macht das Inventar ebenfalls unvollständig, da ihre Generation unbekannt ist und sie die neueste sein kann. `MappingFile` und `Problems` zeigen die Auswahl und den Grund.
 
+Juntei prüft beim Vergleich die Zeitstempel, die SIDs der Ersteller und die Berechtigungen der Namespaces. Bei gleicher Anzahl von Datensätzen und Problemen bevorzugt Juntei die Kopie mit mehr vollständig aufgelösten Bindungen und danach die mit mehr aufgelösten Endpunkten. Bei weiterem Gleichstand wählt Juntei die erste Datei in der Sortierung nach Dateinamen und meldet den Gleichstand.
+
 `Indexed` steht für über den gewählten Index erreichbare Objekte. `IndexWithWarnings` weist auf Probleme im Repository hin. `Partial` enthält noch auswertbare Felder. `Undecoded` kennzeichnet Probleme mit einer Eingabe oder einem Objekt. Der Status unterscheidet aktive und gelöschte Abonnements nicht.
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) sucht separat in den Rohdaten nach Zeichenfolgen, die nach einer Löschung erhalten sein können. Neuaufbau und Wiederverwendung von Seiten können Spuren beseitigen. Beide Verfahren arbeiten ohne Abfrage laufender WMI-Anbieter.

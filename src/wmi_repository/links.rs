@@ -75,6 +75,12 @@ impl Target {
     }
 }
 
+pub(super) struct Endpoint<'a> {
+    pub field: &'static str,
+    pub status: &'static str,
+    pub target: Option<&'a Record>,
+}
+
 pub(super) struct Links<'a>(HashMap<Target, Option<&'a Record>>);
 
 impl<'a> Links<'a> {
@@ -95,12 +101,23 @@ impl<'a> Links<'a> {
         Self(entries)
     }
 
-    pub fn resolve(&self, record: &Record, kind: Kind) -> (&'static str, Option<String>) {
-        let field = if kind == Kind::Filter {
-            "Filter"
-        } else {
-            "Consumer"
-        };
+    pub fn endpoints(&self, record: &Record) -> [Endpoint<'a>; 2] {
+        [("Filter", Kind::Filter), ("Consumer", Kind::Consumer)].map(|(field, kind)| {
+            let (status, target) = self.resolve(record, field, kind);
+            Endpoint {
+                field,
+                status,
+                target,
+            }
+        })
+    }
+
+    fn resolve(
+        &self,
+        record: &Record,
+        field: &str,
+        kind: Kind,
+    ) -> (&'static str, Option<&'a Record>) {
         let Some(path) = record.text(field) else {
             return ("MissingReference", None);
         };
@@ -108,7 +125,7 @@ impl<'a> Links<'a> {
             return ("UnsupportedReference", None);
         };
         match self.0.get(&target) {
-            Some(Some(r)) if kind == r.kind => ("Resolved", Some(r.key.record_id())),
+            Some(Some(r)) if kind == r.kind => ("Resolved", Some(r)),
             Some(None) => ("Ambiguous", None),
             _ => ("Unresolved", None),
         }

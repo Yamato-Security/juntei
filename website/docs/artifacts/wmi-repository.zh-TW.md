@@ -87,6 +87,8 @@ jq -c 'select(.RecordType == "Binding") | {SourceFile, RecordID, FilterRecordID,
 
 Juntei 會將同一檔案中的物件對應表和索引對應表配對使用。若同一世代的副本有差異，會優先選擇完整的一組，其次選擇能解碼最多記錄的一組。只有在較新的世代中連一個物件都無法解碼時，才會嘗試較舊的世代。若有無法讀取的對應檔案，結果同樣視為不完整，因為無法得知其世代，而它可能是最新的世代。請查看 `MappingFile` 和 `Problems`，確認使用的檔案及原因。
 
+Juntei 比較副本時也會檢查時間戳記、建立者 SID 和命名空間權限。若記錄數與問題數都相同，會優先選擇能解析兩端的繫結較多的副本，再比較已解析的端點總數。若仍無差異，則依檔名排序選擇第一份副本，並註明評分相同。
+
 `Indexed` 表示可從選定的索引找到。`IndexWithWarnings` 表示存放庫有問題。`Partial` 保留可用欄位。`Undecoded` 表示輸入或物件有問題。這些狀態無法判定訂閱是否仍有效或已刪除。
 
 [Persistence Hunter](../persistence-hunter/index.md#wmi_event_subscription) 另行搜尋原始資料中刪除後可能殘留的字串。重建存放庫或重複使用頁面可能清除舊證據。兩種方法都不會列舉即時 WMI 提供者。
