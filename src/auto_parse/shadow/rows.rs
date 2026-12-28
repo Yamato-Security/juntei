@@ -95,9 +95,61 @@ fn link_hashes(source: &Source, artifact: &str) -> Result<HashMap<String, Hash>>
     Ok(files)
 }
 
-/// Only strip the known export prefix in parser provenance. A value, command,
-/// original file name or other observed path containing the same text is data.
+fn normalize_path(value: &mut Value, prefix: &str) {
+    if let Value::String(text) = value {
+        let path = text.replace('\\', "/");
+        let rel = relative(&path, prefix);
+        if rel != path {
+            *text = rel.to_owned();
+        }
+    }
+}
+
+impl Parsed {
+    /// Only normalize fields that Juntei itself fills with evidence or
+    /// extraction paths. An observed file name, registry value, or task
+    /// Source that contains the same prefix is part of the record.
+    fn comparison_bytes(&self, field: &str, value: &Value, prefix: &str) -> Result<Vec<u8>> {
+        let output_folder = || {
+            self.path
+                .parent()
+                .and_then(|p| p.parent())
+                .and_then(|p| p.file_name()?.to_str())
+                .unwrap_or("")
+        };
+        let path_prefix = match (self.artifact, field) {
+            (_, "SourceFile" | "SourcePath")
+            | ("amcache" | "gpo-analysis", "Source")
+            | ("logfile", "MFT-Source")
+            | ("recycle-bin", "RecycledFile")
+            | ("cryptnet-url-cache", "ContentFile")
+            | (
+                "defender-quarantine",
+                "QuarantineFolder" | "EntryFile" | "ResourceRecordFile" | "ContentFile",
+            ) => prefix,
+            ("defender-quarantine", "ExtractedFile") | ("rdp-cache", "TileImage" | "Collage") => {
+                output_folder()
+            }
+            ("defender-quarantine", "Content") if value.is_object() => {
+                let mut content = value.clone();
+                if let Some(file) = content.get_mut("File") {
+                    normalize_path(file, prefix);
+                }
+                if let Some(file) = content.get_mut("ExtractedFile") {
+                    normalize_path(file, output_folder());
+                }
+                return Ok(serde_json::to_vec(&content)?);
+            }
+            _ => return Ok(serde_json::to_vec(value)?),
+        };
+        let mut path = value.clone();
+        normalize_path(&mut path, path_prefix);
+        Ok(serde_json::to_vec(&path)?)
+    }
+}
+
 fn fingerprint(
+    file: &Parsed,
     base: &Sha256,
     row: &Value,
     prefix: &str,
@@ -125,25 +177,7 @@ fn fingerprint(
         }
         hash.update((k.len() as u64).to_le_bytes());
         hash.update(k.as_bytes());
-        let bytes = if matches!(
-            k.as_str(),
-            "SourceFile"
-                | "SourcePath"
-                | "Source"
-                | "EntryFile"
-                | "HivePath"
-                | "LogFile"
-                | "DatabasePath"
-                | "EvidencePath"
-                | "ComparedWith"
-        ) && let Some(text) = v.as_str()
-        {
-            let path = text.replace('\\', "/");
-            let rel = relative(&path, prefix);
-            serde_json::to_vec(if rel == path { text } else { rel })?
-        } else {
-            serde_json::to_vec(v)?
-        };
+        let bytes = file.comparison_bytes(k, v, prefix)?;
         hash.update((bytes.len() as u64).to_le_bytes());
         hash.update(bytes);
     }
@@ -219,7 +253,7 @@ pub(super) fn annotate(
                 );
                 if compare {
                     let hash =
-                        fingerprint(&base, row, &prefixes[i], links.get(&i).unwrap_or(&empty))?;
+                        fingerprint(f, &base, row, &prefixes[i], links.get(&i).unwrap_or(&empty))?;
                     if !write {
                         let n = index.get((&hash, f.source))?.map_or(0, |v| v.value().0);
                         index.insert((&hash, f.source), (n + 1, 0))?;

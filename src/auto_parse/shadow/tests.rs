@@ -181,3 +181,69 @@ fn same_source_multiplicity_paths_and_payload_text_survive_pairing() {
     assert!(rows[6]["DuplicateOf"].is_null());
     assert_eq!(rows[9]["DuplicateOf"], "C");
 }
+
+#[test]
+fn normalize_secondary_evidence_and_extraction_paths_but_not_observed_values() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let db = redb::Database::create(root.join("comparison")).unwrap();
+    let live = Source::new(root, &root.join("C"), "C", "C");
+    let mut copy = Source::new(root, &root.join(COPY), COPY, "C");
+    copy.kind = Kind::Historical;
+    let prefixes = ["export/C".to_string(), format!("export/{COPY}")];
+    for artifact in [
+        "logfile",
+        "recycle-bin",
+        "defender-quarantine",
+        "rdp-cache",
+        "scheduled-tasks",
+    ] {
+        let mut files = Vec::new();
+        for (i, prefix) in prefixes.iter().enumerate() {
+            let computer = if i == 0 { "PC" } else { "PC__copy" };
+            let path = root
+                .join(computer)
+                .join("category")
+                .join(format!("{artifact}.jsonl"));
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            let source = format!("./{prefix}/input");
+            let out = format!("./{computer}/category/out");
+            let data = match artifact {
+                "logfile" => {
+                    json!({"MFT-Source":source, "SourceFile":format!("./{prefix}/$LogFile")})
+                }
+                "recycle-bin" => json!({"RecycledFile":source}),
+                "defender-quarantine" => json!({
+                    "QuarantineFolder":source, "EntryFile":source, "ContentFile":source,
+                    "ResourceRecordFile":source, "ExtractedFile":out,
+                    "Content":{"File":source, "ExtractedFile":out, "SHA256":"same"}
+                }),
+                "rdp-cache" => json!({"TileImage":out,"Collage":out}),
+                _ => json!({"Source":source}), // A task author's text is not a parser path.
+            };
+            fs::write(&path, data.to_string()).unwrap();
+            files.push(rows::Parsed {
+                source: i as u32,
+                path,
+                format: AutoOutputType::Jsonl,
+                table: artifact.to_owned(),
+                artifact,
+            });
+        }
+        rows::annotate(&db, &files, &[&live, &copy], &prefixes).unwrap();
+        let raw = fs::read_to_string(&files[1].path).unwrap();
+        let linked: Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(
+            super::duplicate(&linked),
+            artifact != "scheduled-tasks",
+            "{artifact}"
+        );
+        if artifact == "defender-quarantine" {
+            assert_eq!(linked["Content"]["File"], format!("./export/{COPY}/input"));
+            assert_eq!(
+                linked["Content"]["ExtractedFile"],
+                "./PC__copy/category/out"
+            );
+        }
+    }
+}
