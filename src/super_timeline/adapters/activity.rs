@@ -690,6 +690,77 @@ pub(super) fn pca(b: &mut Builder<'_, '_>) {
     b.named(&["Time"], label, role, true);
 }
 
+/// DPAPI (`parse-dpapi`): a Credential Manager or vault credential at its last write (UTC, set
+/// when the credential was saved or changed), and a Preferred file at its master key's expiry
+/// (UTC, about 90 days after Windows made the key). Master keys, CREDHIST, Wi-Fi profiles and
+/// browser keys have no time of their own. The event ID and Details are built here from named
+/// fields only, so no event ever holds the Secret column, even from output written with
+/// `--reveal`.
+pub(super) fn dpapi(b: &mut Builder<'_, '_>) {
+    let kind = text(b.value, &["RecordType"]);
+    b.id = format!("DPAPI:{kind}:{}", b.source);
+    b.extra.clear();
+    for key in [
+        "Decrypted",
+        "KeySource",
+        "Reason",
+        "MasterKeyGUID",
+        "UserSID",
+        "Target",
+        "TargetAlias",
+        "Identity",
+        "CredentialType",
+        "Persist",
+        "Comment",
+        "Schema",
+        "Name",
+        "Description",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    // Without the key, a credential's target is still encrypted: the file stands for it.
+    let target = Some(text(b.value, &["Target"]))
+        .filter(|t| !t.is_empty())
+        .unwrap_or_else(|| text(b.value, &["SourceFile"]));
+    match kind.as_str() {
+        "Credential" => {
+            b.path = target;
+            b.named(
+                &["LastWritten"],
+                "Credential Manager credential last written",
+                "credential_write",
+                true,
+            );
+        }
+        "VaultCredential" => {
+            b.path = target;
+            b.named(
+                &["LastWritten"],
+                "Vault credential last written",
+                "credential_write",
+                true,
+            );
+        }
+        "MasterKey" => {
+            b.path = text(b.value, &["MasterKeyGUID"]);
+            b.named(
+                &["PreferredExpiryTime"],
+                "DPAPI preferred master key expires",
+                "master_key_expiry",
+                true,
+            );
+        }
+        _ => {}
+    }
+}
+
 /// CryptoAPI's URL cache (`parse-file cryptnet-url-cache`): each entry at its last sync time,
 /// when Windows last downloaded or revalidated the URL (UTC). The other times describe the
 /// server's file (Last-Modified) or the CRL or OCSP response (this and next update), not activity

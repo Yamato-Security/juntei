@@ -188,6 +188,7 @@ attack. The adapters intentionally keep these distinctions:
 | BAM, UserAssist, FeatureUsage | Recorded activity fields where present, with key last-write context kept distinct. A counter without a time does not create an event. |
 | RecentDocs, MRU, Open/Save MRU, ShellBags, Office | Recorded use/trust/shell-item times and key context. A list's key time is not the individual last-use time of every item in the list. |
 | SAM and LSA secrets | Recorded account logon/password/expiration or secret-set metadata and related key times. These do not replace authentication event logs. |
+| [DPAPI](../artifacts/dpapi.md#timeline-behavior) | A Credential Manager credential's last write (only once opened: its time is encrypted), a vault credential's last write and the preferred master key's expiry, with the target or file as the path. No event holds a secret, even from an output made with `--reveal`. Master keys and CREDHIST entries hold no times of their own. |
 | Services, TaskCache, registry persistence, BCD | Key/configuration metadata and explicitly recorded task times. Service-key writes alone do not prove service execution. |
 | Networks and USB | Network profile/lease and device-install/arrival/removal fields, with registry key context. Native USB user MountPoints2 times retain the corresponding user-hive source. |
 | System Info, installed programs, AppCompat, application history | Explicit install, shutdown, inventory/activity and key metadata fields. Native System Info profile/version arrays retain their nested times. |

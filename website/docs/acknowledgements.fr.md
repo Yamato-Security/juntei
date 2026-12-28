@@ -92,6 +92,10 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 - **dissect.database** de Fox-IT a servi de lecture indépendante des comptes Active Directory de `ntds.dit`, avec
   le lecteur ESE d'**impacket** de Fortra comme seconde lecture de `link_table`. Les tests de dissect.database ont
   fourni les bases de données du contrôleur de domaine du laboratoire GOAD et d'AD LDS.
+- **impacket** de Fortra (son module `dpapi` et `secretsdump`) a servi de lecture indépendante des clés maîtresses
+  DPAPI, de CREDHIST, des identifiants, des coffres, des clés Wi-Fi et de `DPAPI_SYSTEM`, avec, pour les formats, la
+  documentation de Microsoft sur DPAPI et sur les structures du Gestionnaire d'identification. Les recherches
+  publiées sur le chiffrement lié à l'application de Chromium ont servi de référence pour ses indicateurs de clé.
 - L'outil `certlog` de **dissect.database** de Fox-IT et la base de données d'AC publique de William Billaud qui
   figure dans ses tests, [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) de
   Microsoft, ainsi que les lecteurs de la base de données de l'AC de **Velociraptor** et d'**artemis** ont servi de

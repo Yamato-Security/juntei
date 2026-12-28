@@ -98,6 +98,10 @@ cada projeto para conhecer sua licença.
   `ntds.dit`, com o leitor ESE do **impacket**, da Fortra, como segunda leitura da `link_table`. Os
   testes do dissect.database forneceram os bancos de dados do controlador de domínio do laboratório GOAD
   e do AD LDS.
+- O **impacket** da Fortra (o seu módulo `dpapi` e o `secretsdump`) foi a leitura independente das chaves mestras do
+  DPAPI, do CREDHIST, das credenciais, dos cofres, das chaves de Wi-Fi e do `DPAPI_SYSTEM`, com a documentação da
+  Microsoft sobre o DPAPI e as estruturas do Gerenciador de Credenciais como referência para os formatos. A pesquisa
+  publicada sobre a criptografia vinculada ao aplicativo do Chromium foi a referência para os seus flags de chave.
 - A ferramenta `certlog` do **dissect.database**, da Fox-IT, e o banco de dados público de AC de William
   Billaud incluído nos testes do projeto, a
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) da Microsoft e os leitores

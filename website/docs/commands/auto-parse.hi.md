@@ -161,7 +161,7 @@ terminal के default text color का उपयोग करती है।
 
 ## यह कौन-से parsers चलाता है { #parsers-it-runs }
 
-[**70 समूहों में 286 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**71 समूहों में 294 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 एक parser का विफल होना अन्य को नहीं रोकता। `auto-parse` हर खोजे गए
 computer के लिए ये jobs चलाता है। Jobs manual parsing जैसे ही source-grouped commands का उपयोग करते हैं, जैसे
@@ -226,6 +226,9 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - boot configuration (BCD और BCD-Template)
 - network profiles, interfaces, shares, port proxies और routes
 - LSA secrets के नाम और times, और उपयोग में cached domain logons (कुछ भी decrypt नहीं किया जाता)
+- [DPAPI क्रेडेंशियल और कुंजियाँ](../artifacts/dpapi.md): master keys, CREDHIST, Credential Manager files,
+  vaults, Wi-Fi profiles और Chromium browser keys, साथ में वह जो computer का अपना `DPAPI_SYSTEM` खोलता है
+  (कोई password नहीं लिया जाता और कोई secret reveal नहीं किया जाता)
 - [प्रोग्राम संगतता सहायक लॉग](../artifacts/pca.md)
 - [.NET CLR उपयोग लॉग](../artifacts/clr-usage-logs.md)
 - [PowerShell इतिहास](../artifacts/powershell-history.md), [PowerShell ट्रांसक्रिप्ट](../artifacts/powershell-transcripts.md), [Unix शेल और REPL इतिहास](../artifacts/shell-history.md)
@@ -272,6 +275,8 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── CertLog.csv
 │   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
+│   │   ├── DPAPI.csv
+│   │   ├── DPAPI-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -464,7 +469,7 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 
 | श्रेणी | आर्टिफ़ैक्ट |
 |---|---|
-| `Accounts` | SAM स्थानीय खाते, LSA secrets के नाम और times, AD CS certificate requests |
+| `Accounts` | SAM स्थानीय खाते, LSA secrets के नाम और times, DPAPI master keys, credentials, vaults, Wi-Fi profiles और browser keys, AD CS certificate requests |
 | `Applications` | ऐप्लिकेशन इतिहास (third-party tools के निशान) |
 | `Applications` | इंस्टॉल किए गए प्रोग्राम |
 | `BrowserActivity` | Web browser का history, downloads, cookies और form history, recover की गई deleted entries सहित; Internet Explorer और legacy Edge का WebCache |
@@ -508,6 +513,7 @@ Default CSV filenames `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-LsaSecrets.csv`,
+`DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`, `CapabilityAccess.csv` और `EventTranscript.csv` हैं। Registry से प्राप्त tables `Registry-` prefix का उपयोग करती हैं, जिनमें
@@ -530,6 +536,9 @@ User Access Logging tables `LateralMovement` में होती हैं, �
 [समूह नीति विश्लेषण](gpo-analysis.md#in-auto-parse-and-super-timeline) देखें।
 Active Directory accounts समूह नीति tables के पास `LateralMovement/NTDS.csv` में होते हैं, साथ में
 `NTDS-logs.txt`; [Active Directory खाते](../artifacts/ntds.md#automatic-parsing) देखें।
+DPAPI records `Accounts/DPAPI.csv` में होते हैं, साथ में `DPAPI-logs.txt`। इनमें metadata और वह होता है जो
+computer का अपना `DPAPI_SYSTEM` खोलता है, secrets की केवल lengths के साथ;
+[DPAPI क्रेडेंशियल और कुंजियाँ](../artifacts/dpapi.md#automatic-parsing) देखें।
 RDP bitmap cache records `LateralMovement/RdpCache.csv` में होते हैं, और हर cache file का collage
 `LateralMovement/RdpCache/<user>/<cache file>/` में होता है, और `--extract-rdp-tiles` दिए जाने पर उसके पास
 हर tile भी; [RDP बिटमैप कैश](../artifacts/rdp-cache.md#automatic-parsing) देखें।

@@ -22,6 +22,19 @@ Windows 自身の ESE で作成したダーティなキュー (コミット済�
 
 `parse-file cryptnet-url-cache` は、Microsoft が `wincrypt.h` で文書化している構造体に従って、ファイルを独自に読み取ります。これらのファイルを含む公開コレクションはないため、テストには合成キャッシュを使用しています。AbdulRhman Alfaifi の [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) は、読み取れるすべてのエントリから同じ URL、最終同期時刻、Last-Modified 時刻、コンテンツのサイズ、ETag、Content の MD5 を読み取ります。レイアウトは、公開されていない実際のキャッシュでも確認しました。
 
+## DPAPI { #dpapi }
+
+`parse-dpapi` は、ファイルの読み取りと暗号処理を独自に行います。ハッシュと暗号には RustCrypto のクレートを、ドメインのバックアップキーの RSA の処理には `num-bigint` を使っています (`rsa` クレートは、未解決のタイミング攻撃に関するアドバイザリ RUSTSEC-2023-0071 があるため使っていません)。すべてのシークレットを Fortra の impacket 0.13.1 と比較しました。マスターキー、CREDHIST、資格情報、Vault、Wi-Fi のキーは `dpapi` モジュールと、`SYSTEM` と `SECURITY` のハイブから得る `DPAPI_SYSTEM` は `secretsdump` と比較し、アプリバインド暗号化されたブラウザのキーの処理 (AES-GCM と ChaCha20-Poly1305) は pycryptodome で別に行いました。比較では impacket を実行しただけで、そのコードは Juntei には一切含まれていません。
+
+| テスト ファイル | キー | 比較したシークレット | 相違 |
+|---|---|---:|---:|
+| 合成の収集データ (`synthetic/C`) | ローカルのパスワード、2 つの NT ハッシュ、ハイブから得た `DPAPI_SYSTEM` | 29 個と、`DPAPI_SYSTEM` の 2 つの値 | 0 |
+| 合成のドメイン アカウント (`synthetic/C/Users`) | ドメインのバックアップキー (`.pvk`) | 3 | 0 |
+| パスワード変更後の Windows 11 26H2 のアカウント (`lab/after`) | 新しいパスワードと CREDHIST のチェーン | 15 | 0 |
+| 変更前の同じアカウント (`lab/before`) | 古いパスワード | 1 | 0 |
+
+合成データで比較したシークレットは、暗号化されずに保存された Wi-Fi のキー 1 つを除く、収集データ内のすべてのシークレットです。これには、Windows Vista 形式の HMAC-SHA-1 と 3DES のマスターキー、CREDHIST を通じてのみ復号できるキー、ドメイン アカウントの NT ハッシュの両方の形式、現在と以前の `DPAPI_SYSTEM` で保護されたマシンキーと SYSTEM のユーザーキーが含まれます。ラボのコンピューターでは、そのコンピューター自身の `SYSTEM` と `SECURITY` のハイブとマシンキーを使った実行で、さらに次のものも復号できました。Windows がそのアカウントのために保存したスケジュールされたタスクの資格情報、マシンキーで保護された Wi-Fi のキー、そしてアプリバインド暗号化されたブラウザのキーです。このブラウザのキーは、テスト用に作った内容 (フラグ 1、2、3 と、追加の処理がないキー) を、Windows が SYSTEM として、またそのアカウントとして、2 つの DPAPI の層で包んだものです。impacket でも同じ 24 個のシークレットが得られました。これらのファイルにはコンピューターのキーが含まれるため、公開していません。Juntei のテストでは、`--reveal` を指定しない限り、CSV、JSON、JSONL の出力、概要、ログ、統合タイムラインのいずれにもシークレットが出ないこと、および破損したファイルや途中で切れたファイルが、実行を止めずに報告されることも確認しています。詳細とチェックサムは `test_files/dpapi/README.md` にあります。
+
 ## マスターファイルテーブル { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の mft クレートは、Omer Ben-Amram の [mft](https://github.com/omerbenamram/mft) クレートの保守フォークです。8 つの `$MFT` ファイル (クレートのサンプル、NIST のハッキング事例、DFIR Artifact Museum の 6 ファイル) で、CSV の 1,048,733 行が、列も含めて順序どおりに参照パーサーと一致しました。比較の対象は、デフォルトの出力、`--all-times`、`--short-names`、`--cutoff` です。タイムスタンプの表示形式だけは意図的に異なります。

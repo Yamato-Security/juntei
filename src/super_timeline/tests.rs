@@ -305,6 +305,62 @@ fn srum_buckets_preserve_counters_and_intervals_without_inventing_a_duration_tim
 }
 
 #[test]
+fn dpapi_events_are_credential_writes_and_key_expiry_without_secrets() {
+    let secret = "Hunter2-Revealed";
+    let rows = [
+        (
+            json!({"RecordType":"Credential","Decrypted":"Yes","KeySource":"Password",
+                "MasterKeyGUID":"6b1e0cce-34ed-42e2-8b0f-477cf8150c6f","User":"sample",
+                "Target":"Domain:target=fileserver.example.test","Identity":"EXAMPLE\\sample",
+                "LastWritten":DATE,"Secret":secret,"SecretLength":16,"SecretFormat":"UTF-8",
+                "SourceFile":"C/Users/sample/AppData/Roaming/Microsoft/Credentials/AA"}),
+            Some((
+                "Credential Manager credential last written",
+                "credential_write",
+            )),
+        ),
+        (
+            json!({"RecordType":"VaultCredential","Decrypted":"Yes","Target":"https://portal.example.test/",
+                "LastWritten":DATE,"Secret":secret,"SourceFile":"C/v.vcrd"}),
+            Some(("Vault credential last written", "credential_write")),
+        ),
+        (
+            json!({"RecordType":"MasterKey","Decrypted":"Yes","Preferred":"Yes",
+                "MasterKeyGUID":"6b1e0cce-34ed-42e2-8b0f-477cf8150c6f","PreferredExpiryTime":DATE,
+                "Secret":secret,"SourceFile":"C/Protect/S-1-5-21-1-2-3-1001/6b1e0cce"}),
+            Some(("DPAPI preferred master key expires", "master_key_expiry")),
+        ),
+        (
+            json!({"RecordType":"CredHist","Decrypted":"Yes","Secret":secret,"LastWritten":DATE,
+                "SourceFile":"C/Protect/CREDHIST"}),
+            None,
+        ),
+        (
+            json!({"RecordType":"WifiProfile","Decrypted":"Yes","SSID":"Lab-WiFi","Secret":secret,
+                "SourceFile":"C/w.xml"}),
+            None,
+        ),
+    ];
+    for (value, expected) in rows {
+        let p = project(&value, &ctx("dpapi"), &policy());
+        let text =
+            serde_json::to_string(&p.events.iter().map(|e| &e.event).collect::<Vec<_>>()).unwrap();
+        assert!(!text.contains(secret), "{text}");
+        assert!(!text.contains("Secret"), "{text}");
+        match expected {
+            Some((label, role)) => {
+                assert_eq!(p.events.len(), 1, "{value}");
+                let event = &p.events[0].event;
+                assert_eq!(event.timestamp_type, label);
+                assert_eq!(event.details["TimeRole"], role);
+                assert!(event.record_id.starts_with("DPAPI:"), "{}", event.record_id);
+            }
+            None => assert!(p.events.is_empty(), "{value}"),
+        }
+    }
+}
+
+#[test]
 fn bits_transfer_roles_distinguish_uploads_from_downloads() {
     for (job_type, role) in [
         ("Download", "download_activity"),

@@ -87,6 +87,16 @@ pub enum Commands {
     )]
     Mount(MountOptions),
 
+    /// Parse and decrypt DPAPI master keys, credentials, vaults, Wi-Fi profiles and browser keys
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-dpapi <-d <DIR>|-f <FILE>> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    ParseDpapi(DpapiOptions),
+
     /// Parse ESE databases
     #[command(
         author = AUTHOR,
@@ -565,6 +575,101 @@ pub struct GpoAnalysisOptions {
 
     #[clap(flatten)]
     pub common: CommonOptions,
+}
+
+/// What `parse-dpapi` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DpapiOutputType {
+    /// One row per master key, CREDHIST entry, credential, vault file, Wi-Fi profile and browser key
+    Csv,
+    /// One pretty-printed JSON object per record
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+/// A password, hash or key given on the command line: never shown by `Debug`.
+#[derive(Clone, Default)]
+pub struct SecretArg(pub String);
+
+impl std::str::FromStr for SecretArg {
+    type Err = std::convert::Infallible;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Ok(SecretArg(s.to_owned()))
+    }
+}
+
+impl std::fmt::Debug for SecretArg {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("SecretArg(hidden)")
+    }
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct DpapiOptions {
+    /// Directory to search recursively for master keys, CREDHIST, credentials, vaults, Wi-Fi profiles, Chromium Local State files and SYSTEM and SECURITY hives
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one master key, Preferred, CREDHIST, credential, vault (.vpol, .vcrd), Wi-Fi profile (.xml) or Local State file
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Directory to search for master keys as well (repeatable)
+    #[arg(help_heading = Some("Input"), long = "master-keys", value_name = "DIR", action = ArgAction::Append, display_order = 102)]
+    pub master_keys: Vec<PathBuf>,
+
+    /// A user's password: [USER=]PASSWORD, USER a profile folder name or SID; without USER= it is tried for every user, and *=PASSWORD tries a password containing = for every user (repeatable)
+    #[arg(help_heading = Some("Keys"), long, value_name = "[USER=]PASSWORD", action = ArgAction::Append, display_order = 200)]
+    pub password: Vec<SecretArg>,
+
+    /// A user's NT hash: [USER=]HASH, 32 hexadecimal digits (repeatable)
+    #[arg(help_heading = Some("Keys"), long = "ntlm-hash", value_name = "[USER=]HASH", action = ArgAction::Append, display_order = 201)]
+    pub ntlm_hash: Vec<SecretArg>,
+
+    /// Domain backup key: an unencrypted .pvk file, for domain users' master keys (repeatable)
+    #[arg(help_heading = Some("Keys"), long, value_name = "FILE", action = ArgAction::Append, display_order = 202)]
+    pub pvk: Vec<PathBuf>,
+
+    /// A decrypted master key: GUID:HEX, the 64-byte key or its 20-byte SHA-1 (repeatable)
+    #[arg(help_heading = Some("Keys"), long = "master-key", value_name = "GUID:HEX", action = ArgAction::Append, display_order = 203)]
+    pub master_key: Vec<SecretArg>,
+
+    /// DPAPI_SYSTEM: the machine key then the user key in hexadecimal (repeatable). Read from SYSTEM and SECURITY hives that -d finds
+    #[arg(help_heading = Some("Keys"), long = "dpapi-system", value_name = "HEX", action = ArgAction::Append, display_order = 204)]
+    pub dpapi_system: Vec<SecretArg>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<DpapiOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    /// Write decrypted passwords and keys to the Secret column (otherwise only their length)
+    #[arg(help_heading = Some("Output"), long, display_order = 303)]
+    pub reveal: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl DpapiOptions {
+    pub fn output_type(&self) -> DpapiOutputType {
+        self.output_type.unwrap_or(DpapiOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
 }
 
 #[derive(Args)]

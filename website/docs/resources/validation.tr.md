@@ -67,6 +67,36 @@ aracı, okuyabildiği her girdiden aynı URL'yi, son eşitleme zamanını, Last-
 boyutunu, ETag değerini ve Content MD5 karmasını okur. Düzen ayrıca herkese açık olmayan gerçek
 önbelleklerle de karşılaştırılmıştır.
 
+## DPAPI { #dpapi }
+
+`parse-dpapi` dosyaları okur ve kriptografik işlemleri kendisi yapar: karmalar ve şifreleme algoritmaları için
+RustCrypto'nun crate'lerini, etki alanı yedekleme anahtarlarının RSA adımı için `num-bigint` kullanır (`rsa`
+crate'i, hâlâ açık olan zamanlama güvenlik bildirimi RUSTSEC-2023-0071 nedeniyle kullanılmadı). Her sır,
+Fortra'nın impacket 0.13.1 sürümüyle karşılaştırıldı: ana anahtarlar, CREDHIST, kimlik bilgileri, kasalar ve
+Wi-Fi anahtarları için `dpapi` modülü, `SYSTEM` ve `SECURITY` kovanlarındaki `DPAPI_SYSTEM` için
+`secretsdump`; uygulamaya bağlı tarayıcı adımları (AES-GCM ve ChaCha20-Poly1305) ise ayrıca pycryptodome ile
+yapıldı. Karşılaştırmada impacket yalnızca çalıştırıldı; Juntei'de impacket'e ait hiçbir kod yoktur.
+
+| Test dosyaları | Anahtar malzemesi | Karşılaştırılan sırlar | Farklı |
+|---|---|---:|---:|
+| Sentetik toplama (`synthetic/C`) | Yerel parola, iki NT karması, kovanlardan alınan `DPAPI_SYSTEM` | 29 ve iki `DPAPI_SYSTEM` değeri | 0 |
+| Sentetik etki alanı hesapları (`synthetic/C/Users`) | Etki alanı yedekleme anahtarı (`.pvk`) | 3 | 0 |
+| Parola değişikliğinden sonra bir Windows 11 26H2 hesabı (`lab/after`) | CREDHIST zinciriyle birlikte yeni parola | 15 | 0 |
+| Aynı hesabın değişiklikten önceki hali (`lab/before`) | Eski parola | 1 | 0 |
+
+Sentetik sırlar, açıkta saklanan bir Wi-Fi anahtarı dışında toplamadaki sırların tamamıdır. Bunlar arasında
+Windows Vista tarzı HMAC-SHA-1 ve 3DES ana anahtarı, yalnızca CREDHIST üzerinden açılan anahtarlar, etki alanı
+hesaplarının iki NT karması biçimi ve geçerli ile eski `DPAPI_SYSTEM` altındaki makine ve SYSTEM kullanıcı
+anahtarları bulunur. Laboratuvar bilgisayarında, bilgisayarın kendi `SYSTEM` ve `SECURITY` kovanları ve makine
+anahtarlarıyla yapılan bir çalıştırma şunları da açtı: Windows'un hesap için sakladığı bir zamanlanmış görev
+kimlik bilgisi, makine anahtarıyla korunan bir Wi-Fi anahtarı ve uygulamaya bağlı tarayıcı anahtarları. Bu
+anahtarlarda iki DPAPI katmanını Windows (SYSTEM olarak ve hesap olarak) test için hazırlanmış içeriklerin
+etrafına yazdı (1, 2 ve 3 bayrakları ve düz bir anahtar): impacket aynı 24 sırrı verdi. Bu dosyalar
+bilgisayarın anahtarlarını içerdiğinden yayımlanmaz. Juntei'nin testleri ayrıca `--reveal` olmadan hiçbir
+sırrın CSV, JSON veya JSONL çıktısına, özete, günlüğe veya birleşik zaman çizelgesine ulaşmadığını ve hasarlı
+ya da kısa kesilmiş dosyaların çalışmayı durdurmadan bildirildiğini denetler. Ayrıntılar ve sağlama toplamları
+`test_files/dpapi/README.md` içindedir.
+
 ## Ana Dosya Tablosu { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) içindeki mft crate'i, Omer

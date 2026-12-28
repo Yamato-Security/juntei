@@ -89,6 +89,7 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
 - **dissect.database** ของ Fox-IT เป็นการอ่านผลอย่างเป็นอิสระสำหรับบัญชี Active Directory ใน `ntds.dit`
   โดยมีตัวอ่าน ESE ของ **impacket** จาก Fortra เป็นการอ่าน `link_table` อีกชุดหนึ่ง
   ชุดทดสอบของ dissect.database ให้ฐานข้อมูลของ domain controller ในแล็บ GOAD และฐานข้อมูล AD LDS
+- **impacket** ของ Fortra (โมดูล `dpapi` และ `secretsdump`) เป็นการอ่านผลอย่างเป็นอิสระสำหรับมาสเตอร์คีย์ของ DPAPI, CREDHIST, ข้อมูลรับรอง, vault, คีย์ Wi-Fi และ `DPAPI_SYSTEM` โดยมีเอกสารของ Microsoft เกี่ยวกับ DPAPI และโครงสร้างของ Credential Manager เป็นข้อมูลอ้างอิงสำหรับรูปแบบไฟล์ ส่วนงานวิจัยที่เผยแพร่เกี่ยวกับการเข้ารหัสแบบ app-bound ของ Chromium เป็นข้อมูลอ้างอิงสำหรับแฟล็กของคีย์แบบ app-bound
 - เครื่องมือ `certlog` ของ **dissect.database** จาก Fox-IT และฐานข้อมูล CA สาธารณะของ William Billaud ในชุดทดสอบ
   ของเครื่องมือนั้น
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) ของ Microsoft และตัวอ่านฐานข้อมูล CA

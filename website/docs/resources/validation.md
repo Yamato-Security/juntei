@@ -65,6 +65,35 @@ AbdulRhman Alfaifi's [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfai
 reads the same URL, last sync time, Last-Modified time, content size, ETag and Content MD5 from
 every entry it can read. The layout was also checked against real caches that are not public.
 
+## DPAPI
+
+`parse-dpapi` reads the files and does the cryptography itself, with RustCrypto's crates for the
+hashes and ciphers and `num-bigint` for the RSA step of domain backup keys (the `rsa` crate was
+avoided because of its open timing advisory, RUSTSEC-2023-0071). Every secret was compared with
+Fortra's impacket 0.13.1: its `dpapi` module for master keys, CREDHIST, credentials, vaults and
+Wi-Fi keys, and `secretsdump` for `DPAPI_SYSTEM` from the `SYSTEM` and `SECURITY` hives, with the
+app-bound browser steps (AES-GCM and ChaCha20-Poly1305) done separately with pycryptodome. The
+comparison only ran impacket; none of its code is in Juntei.
+
+| Test files | Key material | Secrets compared | Different |
+|---|---|---:|---:|
+| Synthetic collection (`synthetic/C`) | Local password, two NT hashes, `DPAPI_SYSTEM` from the hives | 29, and both `DPAPI_SYSTEM` values | 0 |
+| Synthetic domain accounts (`synthetic/C/Users`) | Domain backup key (`.pvk`) | 3 | 0 |
+| Windows 11 26H2 account after a password change (`lab/after`) | The new password, with the CREDHIST chain | 15 | 0 |
+| The same account before the change (`lab/before`) | The old password | 1 | 0 |
+
+The synthetic secrets are every one in the collection except a Wi-Fi key stored in clear. They
+include a Windows Vista style HMAC-SHA-1 and 3DES master key, keys opened only through CREDHIST,
+both NT hash forms of domain accounts and the machine and SYSTEM user keys under the current and
+the old `DPAPI_SYSTEM`. On the lab computer, a run with its own `SYSTEM` and `SECURITY` hives and
+machine keys also opened a scheduled task credential Windows stored for the account, a Wi-Fi key
+protected with the machine key and app-bound browser keys whose two DPAPI layers Windows wrote, as
+SYSTEM and as the account, around contents made for the test (flags 1, 2 and 3 and a plain key):
+impacket gave the same 24 secrets. Those files hold the computer's keys and are not published.
+Juntei's tests also check that no secret reaches the CSV, JSON or JSONL output, the summary, the
+log or the super timeline without `--reveal`, and that damaged and cut-short files are reported
+without stopping the run. Details and checksums are in `test_files/dpapi/README.md`.
+
 ## Master File Table
 
 The mft crate of [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) is a maintained fork of Omer

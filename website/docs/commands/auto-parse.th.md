@@ -162,7 +162,7 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 
 ## พาร์เซอร์ที่เรียกใช้ { #parsers-it-runs }
 
-[**อาร์ติแฟกต์ 286 ชนิดใน 70 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 294 ชนิดใน 71 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 พาร์เซอร์หนึ่งตัวที่ล้มเหลวจะไม่หยุดพาร์เซอร์ตัวอื่น `auto-parse` เรียกใช้งานเหล่านี้กับคอมพิวเตอร์ทุกเครื่อง
 ที่ค้นพบ งานแต่ละงานใช้คำสั่งที่จัดกลุ่มตามแหล่งที่มาเดียวกับการพาร์สด้วยตนเอง เช่น
@@ -226,6 +226,7 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 - การกำหนดค่าบูต (BCD และ BCD-Template)
 - โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง
 - ชื่อและเวลาของ LSA secrets และการเข้าสู่ระบบโดเมนที่แคชไว้ซึ่งใช้งานอยู่ (ไม่มีการถอดรหัสใด ๆ)
+- [ข้อมูลรับรองและคีย์ของ DPAPI](../artifacts/dpapi.md): มาสเตอร์คีย์, CREDHIST, ไฟล์ของ Credential Manager, vault, โปรไฟล์ Wi-Fi และคีย์ของเบราว์เซอร์ Chromium พร้อมสิ่งที่ `DPAPI_SYSTEM` ของคอมพิวเตอร์เครื่องนั้นเองเปิดได้ (ไม่รับรหัสผ่านใด ๆ และไม่เปิดเผยความลับใด ๆ)
 - [บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม](../artifacts/pca.md)
 - [บันทึกการใช้งาน .NET CLR](../artifacts/clr-usage-logs.md)
 - [ประวัติ PowerShell](../artifacts/powershell-history.md), [ทรานสคริปต์ PowerShell](../artifacts/powershell-transcripts.md), [ประวัติเชลล์ Unix และ REPL](../artifacts/shell-history.md)
@@ -272,6 +273,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── CertLog.csv
 │   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
+│   │   ├── DPAPI.csv
+│   │   ├── DPAPI-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -465,7 +468,7 @@ CSV แยกตารางออกจากกันเพราะแต่�
 
 | หมวดหมู่ | อาร์ติแฟกต์ |
 |---|---|
-| `Accounts` | บัญชีภายในเครื่อง SAM, ชื่อและเวลาของ LSA secrets, คำขอใบรับรองของ AD CS |
+| `Accounts` | บัญชีภายในเครื่อง SAM, ชื่อและเวลาของ LSA secrets, มาสเตอร์คีย์ของ DPAPI ข้อมูลรับรอง vault โปรไฟล์ Wi-Fi และคีย์ของเบราว์เซอร์, คำขอใบรับรองของ AD CS |
 | `Applications` | ประวัติแอปพลิเคชัน (ร่องรอยของเครื่องมือจากบุคคลที่สาม) |
 | `Applications` | โปรแกรมที่ติดตั้ง |
 | `BrowserActivity` | ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเว็บเบราว์เซอร์ พร้อมรายการที่ถูกลบซึ่งกู้คืนได้ รวมถึง WebCache ของ Internet Explorer และ Edge รุ่นเก่า |
@@ -509,6 +512,7 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-LsaSecrets.csv`,
+`DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`, `CapabilityAccess.csv` และ
 `EventTranscript.csv` ตารางที่ได้จากรีจิสทรีใช้คำนำหน้า `Registry-` รวมถึง
@@ -531,6 +535,7 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 [การวิเคราะห์นโยบายกลุ่ม](gpo-analysis.md#in-auto-parse-and-super-timeline)
 บัญชี Active Directory อยู่ใน `LateralMovement/NTDS.csv` ข้างตารางของนโยบายกลุ่ม พร้อม
 `NTDS-logs.txt` ดู [บัญชี Active Directory](../artifacts/ntds.md#automatic-parsing)
+เรคคอร์ดของ DPAPI อยู่ใน `Accounts/DPAPI.csv` พร้อม `DPAPI-logs.txt` ซึ่งมีเมทาดาทาและสิ่งที่ `DPAPI_SYSTEM` ของคอมพิวเตอร์เครื่องนั้นเองเปิดได้ โดยแสดงเพียงความยาวของความลับ ดู [ข้อมูลรับรองและคีย์ของ DPAPI](../artifacts/dpapi.md#automatic-parsing)
 เรคคอร์ดของแคชบิตแมปของ RDP อยู่ใน `LateralMovement/RdpCache.csv` และภาพคอลลาจของแคชแต่ละไฟล์อยู่ใน
 `LateralMovement/RdpCache/<user>/<cache file>/` โดยมีไทล์ทุกไทล์อยู่ข้างกันเมื่อระบุ
 `--extract-rdp-tiles` ดู [แคชบิตแมปของ RDP](../artifacts/rdp-cache.md#automatic-parsing)

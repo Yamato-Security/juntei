@@ -143,6 +143,10 @@ command. It complements the full configuration inventory from `parse-registry pe
 
 `juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` reconstructs Group Policy offline from a domain controller's database, with SYSVOL and collected computers when they are available: the GPOs and their changes, links, permissions and WMI filters, who each GPO applies to, the settings in its SYSVOL folder and what each computer says it applied.
 
+## [DPAPI](../artifacts/dpapi.md)
+
+`juntei parse-dpapi -d <DIR>` reads DPAPI master keys, CREDHIST, Credential Manager files, vaults, Wi-Fi profiles and the keys in Chromium browsers' `Local State` files together, as a single command, because each protected item needs its master key. Without key material it reports what is stored in clear and what the collected `DPAPI_SYSTEM` opens; `--password`, `--ntlm-hash`, `--pvk`, `--master-key` and `--dpapi-system` open the rest. Secrets are written only with `--reveal`.
+
 ## [Event Log Carving](carve-evtx.md)
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` recovers event-log chunks that remain after a log was cleared or deleted, from a disk image, free space, a pagefile or a memory image, and writes one `.evtx` log per channel for Hayabusa. On NTFS disk images it leaves out the chunks of the live logs and rebuilds deleted logs from `$MFT`.
@@ -163,6 +167,7 @@ Commands:
   gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
+  parse-dpapi         Parse and decrypt DPAPI master keys, credentials, vaults, Wi-Fi profiles and browser keys
   parse-ese           Parse ESE databases
   parse-file          Parse file artifacts
   parse-ntfs          Parse NTFS artifacts

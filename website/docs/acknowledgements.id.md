@@ -91,6 +91,10 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
 - **dissect.database** dari Fox-IT menjadi pembacaan independen atas akun Active Directory di
   `ntds.dit`, dengan pembaca ESE **impacket** milik Fortra sebagai pembacaan kedua atas `link_table`.
   Pengujian dissect.database menyediakan database domain controller lab GOAD dan AD LDS.
+- **impacket** dari Fortra (modul `dpapi`-nya dan `secretsdump`) menjadi pembacaan independen atas master key DPAPI,
+  CREDHIST, kredensial, vault, kunci Wi-Fi, dan `DPAPI_SYSTEM`, dengan dokumentasi Microsoft tentang DPAPI dan
+  struktur Credential Manager sebagai acuan format. Riset yang telah dipublikasikan tentang enkripsi terikat aplikasi
+  milik Chromium menjadi acuan untuk flag kuncinya.
 - Alat `certlog` **dissect.database** dari Fox-IT dan database CA publik karya William Billaud dalam pengujiannya,
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) dari Microsoft, serta pembaca database CA
   milik **Velociraptor** dan **artemis** menjadi referensi untuk database otoritas sertifikasi AD CS;

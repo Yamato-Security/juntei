@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **286 individual Windows forensic artifacts in 70 families**.
+Juntei supports **294 individual Windows forensic artifacts in 71 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -160,6 +160,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[Local accounts](https://yamato-security.github.io/juntei/artifacts/sam/)** (`SAM`) — Local usernames, RIDs, account flags, and recorded logon and password metadata. | Registry | 1 |
 | **[LSA secrets](https://yamato-security.github.io/juntei/artifacts/lsa-secrets/)** (`SECURITY`) — Which secrets LSA holds (autologon, service account and machine account passwords) and when they were set, and cached domain logons in use; names and times only, nothing decrypted. | Registry | 2 |
 | **[AD CS certification authority database](https://yamato-security.github.io/juntei/artifacts/certlog/)** (`<CA name>.edb`) — Certificate requests, issued certificates, identity notes and published certificate revocation lists (CRLs). | ESE | 2 |
+| **[DPAPI credentials and keys](https://yamato-security.github.io/juntei/artifacts/dpapi/)** (`Protect\<SID>`, `Preferred`, `CREDHIST`, `Credentials`, `Policy.vpol`, `*.vcrd`, Wi-Fi profiles, `Local State`) — Each account's DPAPI master keys and password history, Credential Manager and vault credentials, Wi-Fi keys and Chromium browser keys: targets, user names and times, and with a password, NT hash or domain backup key the secrets themselves (only with `--reveal`). | File | 8 |
 
 ### Applications
 

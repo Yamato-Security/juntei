@@ -1,6 +1,6 @@
 # Sources de preuve prises en charge { #supported-evidence }
 
-[**286 artefacts répartis en 70 familles**](#individual-artifacts)
+[**294 artefacts répartis en 71 familles**](#individual-artifacts)
 
 | Source de preuve | Commande Juntei | Particulièrement utile pour | Limitation importante |
 |---|---|---|---|
@@ -68,6 +68,7 @@
 | Base de données de l'autorité de certification AD CS · [Listes de révocation de certificats](../artifacts/certlog.md#crls) | `parse-ese certlog` | Chaque demande de certificat reçue par une AC : qui l'a faite et quand, son issue (certificat délivré ou révoqué, demande refusée), et les noms, usages et SID du certificat ; des notes lorsqu'un certificat désigne une identité autre que celle du demandeur | Une note est une piste, pas un verdict ; les noms ne sont comparés qu'au sein de la base de données ; une base de données « dirty » lue sans ses journaux ne contient pas ses demandes les plus récentes |
 | SAM | `parse-registry sam` | Comptes locaux, indicateurs, RID, métadonnées d'ouverture de session/de mot de passe | Comptes locaux uniquement ; les valeurs de dernière ouverture de session ne constituent pas un historique complet des ouvertures de session |
 | Secrets LSA | `parse-registry lsa-secrets` | Secrets détenus par LSA (ouverture de session automatique, comptes de service, compte d'ordinateur) et date de leur définition ; ouvertures de session de domaine mises en cache utilisées | Noms et heures uniquement, rien n'est déchiffré ; `DefaultPassword` peut exister sans ouverture de session automatique |
+| [Identifiants et clés DPAPI](../artifacts/dpapi.md) (clés maîtresses, `CREDHIST`, Gestionnaire d'identification, coffres, profils Wi-Fi, `Local State` de Chromium) | `parse-dpapi` | Identifiants Windows enregistrés avec leurs cibles, leurs noms d'utilisateur et leurs dernières écritures, entrées des coffres, réseaux Wi-Fi, changements de mot de passe et expiration de la clé préférée ; avec un mot de passe, un hachage NT, une clé de sauvegarde du domaine ou `DPAPI_SYSTEM`, les secrets eux-mêmes (uniquement avec `--reveal`) | Un identifiant enregistré ne prouve pas qu'il a été utilisé ; les identifiants des utilisateurs nécessitent les éléments de clé du compte ; les mots de passe et les cookies des navigateurs ne sont pas déchiffrés |
 | Stratégie d’audit | `parse-registry auditpol` | Événements de sécurité que le système était configuré pour journaliser, et donc événements qui n'auraient de toute façon pas été enregistrés | Stratégie en vigueur lors de la dernière écriture de la ruche ; les modifications sont journalisées par l'événement 4719 |
 | [Comptes Active Directory](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | Utilisateurs, ordinateurs, groupes, comptes de service administrés et comptes d'approbation, y compris supprimés : indicateurs de compte, SPN et délégation ; heures de création, de définition du mot de passe, d'ouverture de session et de suppression ; appartenances aux groupes avec leurs heures d'ajout et de retrait | `lastLogon` et `badPasswordTime` sont propres à un seul contrôleur de domaine ; `lastLogonTimestamp` peut avoir jusqu'à 14 jours de retard ; la copie d'un autre domaine détenue par un catalogue global n'a pas beaucoup d'attributs de compte ; les tombstones conservent peu d'attributs |
 | [Stratégie de groupe dans Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPO, liens, autorisations et étendue sur un contrôleur de domaine | Un lien ne prouve pas que la machine a appliqué la stratégie. Recoupez avec le Registre et les fichiers de stratégie en cache sur le poste. |
@@ -75,7 +76,7 @@
 | État des stratégies dans le registre | `parse-registry group-policy` | Liens, listes et historique par ordinateur et par utilisateur, contrôleurs de domaine et heures de traitement | Une trace dans le registre sans fichier correspondant peut résulter d’une collecte incomplète ou d’une actualisation du cache. Cherchez des événements de création de processus sur l’hôte avant de conclure à une exécution. |
 | Informations système | `parse-registry system-info` | Noms de l'ordinateur et du domaine, version et date d'installation de Windows, fuseau horaire, dernier arrêt, dernier utilisateur, profils, SID | Configuration au moment de la collecte ; `InstallDate` change avec les mises à niveau de fonctionnalités, et Windows 11 se présente comme Windows 10 |
 
-## 286 artefacts répartis en 70 familles { #individual-artifacts }
+## 294 artefacts répartis en 71 familles { #individual-artifacts }
 
 Chaque entrée désigne un type de fichier, un artefact du Registre ou un ensemble d’enregistrements de base de données. BAM et DAM comptent séparément. Les versions ESE et SQLite de Windows Search forment une seule famille. Les copies, les rotations de journaux, les fichiers de récupération, les images disque et les règles de détection ne sont pas comptés en plus.
 

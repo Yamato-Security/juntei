@@ -14,7 +14,7 @@ qui ne sont <em>pas</em> des journaux d'événements. Il convertit les preuves c
 cohérents, tout en préservant le contexte dont un enquêteur a besoin pour éviter les conclusions erronées.
 </p>
 
-[**286 artefacts répartis en 70 familles**](overview/supported-evidence.md#individual-artifacts)
+[**294 artefacts répartis en 71 familles**](overview/supported-evidence.md#individual-artifacts)
 
 <div class="jt-cta" markdown>
 [Commencer ici :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }

@@ -63,6 +63,34 @@ synthetic caches का उपयोग करते हैं। AbdulRhman Alf
 वह पढ़ सकता है, वही URL, last sync time, Last-Modified time, content size, ETag और Content MD5 पढ़ता है।
 Layout को ऐसे वास्तविक caches पर भी जाँचा गया जो सार्वजनिक नहीं हैं।
 
+## DPAPI { #dpapi }
+
+`parse-dpapi` files को स्वयं पढ़ता है और cryptography भी स्वयं करता है: hashes और ciphers के लिए RustCrypto
+के crates, और domain backup keys के RSA step के लिए `num-bigint` (`rsa` crate का उपयोग नहीं किया गया,
+क्योंकि उस पर timing से जुड़ी एक advisory, RUSTSEC-2023-0071, अब भी खुली है)। हर secret की तुलना Fortra के
+impacket 0.13.1 से की गई: master keys, CREDHIST, credentials, vaults और Wi-Fi keys के लिए उसका `dpapi`
+module, और `SYSTEM` तथा `SECURITY` hives से `DPAPI_SYSTEM` के लिए `secretsdump`; app-bound browser steps
+(AES-GCM और ChaCha20-Poly1305) अलग से pycryptodome से किए गए। तुलना में impacket को केवल चलाया गया; उसका
+कोई code Juntei में नहीं है।
+
+| Test files | Key material | तुलना किए गए secrets | अलग |
+|---|---|---:|---:|
+| Synthetic collection (`synthetic/C`) | Local password, दो NT hashes, hives से `DPAPI_SYSTEM` | 29, और दोनों `DPAPI_SYSTEM` values | 0 |
+| Synthetic domain accounts (`synthetic/C/Users`) | Domain backup key (`.pvk`) | 3 | 0 |
+| Password बदलने के बाद Windows 11 26H2 का account (`lab/after`) | नया password, CREDHIST chain के साथ | 15 | 0 |
+| वही account बदलाव से पहले (`lab/before`) | पुराना password | 1 | 0 |
+
+Synthetic secrets collection के सभी secrets हैं, clear में रखी एक Wi-Fi key को छोड़कर। इनमें Windows Vista
+style की HMAC-SHA-1 और 3DES master key, केवल CREDHIST के ज़रिए खुलने वाली keys, domain accounts के दोनों NT
+hash रूप, और current तथा old `DPAPI_SYSTEM` के तहत machine और SYSTEM user keys शामिल हैं। Lab computer पर,
+उसकी अपनी `SYSTEM` और `SECURITY` hives और machine keys के साथ किए गए run ने ये भी खोले: Windows द्वारा account
+के लिए संग्रहित एक scheduled task credential, machine key से protected एक Wi-Fi key, और app-bound browser
+keys, जिनकी दो DPAPI layers Windows ने, SYSTEM के रूप में और account के रूप में, test के लिए बनाए गए contents
+के चारों ओर लिखीं (flags 1, 2 और 3 और एक plain key): impacket ने वही 24 secrets दिए। इन files में computer
+की keys हैं, इसलिए ये प्रकाशित नहीं की गईं। Juntei के tests यह भी जाँचते हैं कि `--reveal` के बिना कोई secret
+CSV, JSON या JSONL output, summary, log या super timeline तक नहीं पहुँचता, और क्षतिग्रस्त तथा अधूरी files
+run रोके बिना report की जाती हैं। विवरण और checksums `test_files/dpapi/README.md` में हैं।
+
 ## मास्टर फ़ाइल टेबल { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) का mft crate Omer

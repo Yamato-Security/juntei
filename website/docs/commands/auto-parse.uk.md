@@ -162,7 +162,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## Парсери, які вона запускає { #parsers-it-runs }
 
-[**286 окремих артефактів у 70 групах**](../overview/supported-evidence.md#individual-artifacts)
+[**294 окремі артефакти у 71 групі**](../overview/supported-evidence.md#individual-artifacts)
 
 Збій одного парсера не зупиняє інші. `auto-parse` запускає ці завдання для кожного виявленого
 комп'ютера. Завдання використовують ті самі згруповані за джерелом команди, що й ручний аналіз, як-от
@@ -227,6 +227,9 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - конфігурація завантаження (BCD і BCD-Template)
 - мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути
 - імена та час секретів LSA, а також кешовані доменні входи, що використовуються (нічого не розшифровується)
+- [Облікові дані та ключі DPAPI](../artifacts/dpapi.md): майстер-ключі, CREDHIST, файли Диспетчера облікових
+  даних, сховища, профілі Wi-Fi і ключі браузерів на основі Chromium, а також те, що відкриває власний
+  `DPAPI_SYSTEM` комп'ютера (паролі не використовуються, і жоден секрет не розкривається)
 - [Журнали помічника із сумісності програм](../artifacts/pca.md)
 - [Журнали використання .NET CLR](../artifacts/clr-usage-logs.md)
 - [Історія PowerShell](../artifacts/powershell-history.md), [Транскрипти PowerShell](../artifacts/powershell-transcripts.md), [Історія оболонок Unix і REPL](../artifacts/shell-history.md)
@@ -273,6 +276,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── CertLog.csv
 │   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
+│   │   ├── DPAPI.csv
+│   │   ├── DPAPI-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -465,7 +470,7 @@ CSV зберігає окремі таблиці, оскільки кожен а
 
 | Категорія | Артефакти |
 |---|---|
-| `Accounts` | Локальні облікові записи SAM, імена та час секретів LSA, запити на сертифікати AD CS |
+| `Accounts` | Локальні облікові записи SAM, імена та час секретів LSA, майстер-ключі DPAPI, облікові дані, сховища, профілі Wi-Fi і ключі браузерів, запити на сертифікати AD CS |
 | `Applications` | Історія програм (сліди сторонніх інструментів) |
 | `Applications` | Встановлені програми |
 | `BrowserActivity` | Історія, завантаження, файли cookie та історія форм веб-браузерів разом із відновленими видаленими записами; WebCache Internet Explorer і застарілого Edge |
@@ -509,6 +514,7 @@ Amcache і Jump Lists мають по одному спільному журна
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-LsaSecrets.csv`,
+`DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`, `CapabilityAccess.csv` і `EventTranscript.csv`. Таблиці, отримані з реєстру, мають префікс `Registry-`, зокрема
@@ -531,6 +537,9 @@ Amcache і Jump Lists мають по одному спільному журна
 [Аналіз групової політики](gpo-analysis.md#in-auto-parse-and-super-timeline).
 Облікові записи Active Directory розміщуються в `LateralMovement/NTDS.csv`, поруч із таблицями групової політики,
 разом із `NTDS-logs.txt`; див. [Облікові записи Active Directory](../artifacts/ntds.md#automatic-parsing).
+Записи DPAPI розміщуються в `Accounts/DPAPI.csv` разом із `DPAPI-logs.txt`. Вони містять метадані та те, що
+відкриває власний `DPAPI_SYSTEM` комп'ютера, а від секретів — лише їхню довжину; див.
+[Облікові дані та ключі DPAPI](../artifacts/dpapi.md#automatic-parsing).
 Записи кешу растрових зображень RDP розміщуються в `LateralMovement/RdpCache.csv`, а колаж кожного файлу кешу —
 у `LateralMovement/RdpCache/<user>/<cache file>/`, поруч з усіма плитками, якщо задано
 `--extract-rdp-tiles`; див. [Кеш растрових зображень RDP](../artifacts/rdp-cache.md#automatic-parsing).

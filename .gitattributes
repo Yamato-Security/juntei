@@ -35,6 +35,10 @@ test_files/firewall/**/*.log -text
 test_files/firewall/**/*.old -text
 # Web server access logs: CR LF, a byte order mark, invalid UTF-8 and gzip, kept byte for byte
 test_files/web_access_logs/** -text
+# DPAPI master keys, CREDHIST, credentials, vaults, hives and keys: binary files without an
+# extension, and Wi-Fi XML and Local State files kept byte for byte
+test_files/dpapi/synthetic/** binary
+test_files/dpapi/lab/** binary
 # Windows 11 Notepad tab and window files copied under other names
 test_files/notepad_tabs/synthetic/exported/** binary
 # Thumbnail caches and indexes, kept byte for byte (one damaged test file is text named like a cache)

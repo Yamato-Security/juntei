@@ -23,7 +23,7 @@ Juntei という名前は、深い慈悲の心を持つ仏教の尊格「准胝�
 
 ## 対応アーティファクト
 
-Juntei は **70 分類、計 286 種類**の Windows フォレンジックアーティファクトに対応しています。
+Juntei は **71 分類、計 294 種類**の Windows フォレンジックアーティファクトに対応しています。
 各表の「対応数」は解析できるアーティファクトの種類数です。たとえば BAM と DAM は同じ分類に含まれますが、別々に数えます。
 [解析コマンド別の内訳と集計方法](https://yamato-security.github.io/juntei/ja/overview/supported-evidence/#individual-artifacts)をご覧ください。
 
@@ -157,6 +157,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **[ローカルアカウント](https://yamato-security.github.io/juntei/ja/artifacts/sam/)** (`SAM`) — ローカルユーザー名、RID、アカウントフラグ、記録されたログオンとパスワードのメタデータ。 | Registry | 1 |
 | **[LSA シークレット](https://yamato-security.github.io/juntei/ja/artifacts/lsa-secrets/)** (`SECURITY`) — LSA が保持するシークレット（自動ログオン、サービスアカウント、コンピュータアカウントのパスワードなど）の種類と設定時刻、使用中のキャッシュ済みドメインログオン。名前と時刻のみを扱い、復号は行いません。 | Registry | 2 |
 | **[AD CS 証明機関のデータベース](https://yamato-security.github.io/juntei/ja/artifacts/certlog/)** (`<CA name>.edb`) — 証明書要求とその処理結果、発行された証明書、要求者と証明書の名前の差異に関する注記、公開された証明書失効リスト（CRL）。 | ESE | 2 |
+| **[DPAPI の資格情報とキー](https://yamato-security.github.io/juntei/ja/artifacts/dpapi/)** (`Protect\<SID>`、`Preferred`、`CREDHIST`、`Credentials`、`Policy.vpol`、`*.vcrd`、Wi-Fi プロファイル、`Local State`) — アカウントごとの DPAPI マスターキーとパスワード履歴、資格情報マネージャーと Vault の資格情報、Wi-Fi のキー、Chromium 系ブラウザのキーです。ターゲット、ユーザー名、時刻を示し、パスワード、NT ハッシュ、ドメインのバックアップキーのいずれかがあれば、シークレットそのものも復号します（出力するのは `--reveal` を指定した場合だけです）。 | File | 8 |
 
 ### アプリケーション
 

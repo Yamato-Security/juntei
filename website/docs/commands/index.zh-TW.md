@@ -137,6 +137,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 `juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` 會從網域控制站的資料庫離線重建群組原則，並在有 SYSVOL 與已收集的電腦時一併使用：包括 GPO 及其變更、連結、權限與 WMI 篩選器、每個 GPO 套用的對象、其 SYSVOL 資料夾中的設定，以及每台電腦表示自己已套用的內容。
 
+## [DPAPI](../artifacts/dpapi.md) { #dpapi }
+
+`juntei parse-dpapi -d <DIR>` 會以單一命令一併讀取 DPAPI 主金鑰、CREDHIST、認證管理員檔案、保存庫、Wi-Fi 設定檔，以及 Chromium 瀏覽器 `Local State` 檔案中的金鑰，因為每個受保護的項目都需要它的主金鑰。沒有金鑰資料時，它會回報以明文儲存的內容，以及所收集的 `DPAPI_SYSTEM` 能開啟的內容；`--password`、`--ntlm-hash`、`--pvk`、`--master-key` 與 `--dpapi-system` 則能開啟其餘項目。只有指定 `--reveal` 時才會寫出機密資訊。
+
 ## [事件記錄擷取](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` 會從磁碟映像檔、未配置空間、分頁檔或記憶體映像檔中，還原記錄檔遭清除或刪除後仍殘留的事件記錄區塊，並為每個通道寫出一份 `.evtx` 記錄檔供 Hayabusa 使用。在 NTFS 磁碟映像檔上，它會排除使用中記錄檔的區塊，並從 `$MFT` 重建已刪除的記錄檔。
@@ -157,6 +161,7 @@ Commands:
   gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
+  parse-dpapi         Parse and decrypt DPAPI master keys, credentials, vaults, Wi-Fi profiles and browser keys
   parse-ese           Parse ESE databases
   parse-file          Parse file artifacts
   parse-ntfs          Parse NTFS artifacts

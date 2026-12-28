@@ -107,7 +107,8 @@ def check_inventory(failures):
     totals = sorted([len(counts), sum(counts.values())])
     commands = (DOCS / "commands/index.md").read_text()
     listed = Counter(re.findall(r'^\| `(parse-[\w-]+ [\w-]+)`', commands, re.M))
-    listed["gpo-analysis"] += 1
+    # The top-level commands have a section of their own, which starts with the command.
+    listed.update(re.findall(r'^`juntei (gpo-analysis|parse-dpapi) ', commands, re.M))
     if parsers != listed:
         failures.append(f"Inventory commands: missing {listed - parsers}, extra {parsers - listed}")
 
@@ -129,7 +130,7 @@ def check_inventory(failures):
         title = re.search(r"^## (.+?) \{ #individual-artifacts \}$", source, re.M)
         if not title or sorted(map(int, re.findall(r"\d+", title[1]))) != totals:
             failures.append(f"{overview.name}: check the inventory heading totals")
-        table = Counter(re.findall(r'`((?:parse-[\w-]+ [\w-]+|gpo-analysis))`', source))
+        table = Counter(re.findall(r'`((?:parse-[\w-]+ [\w-]+|gpo-analysis|parse-dpapi))`', source))
         if table != parsers:
             failures.append(f"{overview.name}: missing {parsers - table}, extra {table - parsers}")
         for page in ("index", "overview/supported-evidence", "commands/auto-parse", "artifacts/index"):

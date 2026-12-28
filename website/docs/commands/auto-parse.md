@@ -184,7 +184,7 @@ Collected systems' time-zone configuration is available in the
 
 ## Parsers it runs
 
-[**286 individual artifacts in 70 families**](../overview/supported-evidence.md#individual-artifacts)
+[**294 individual artifacts in 71 families**](../overview/supported-evidence.md#individual-artifacts)
 
 One parser failing does not stop the others. `auto-parse` runs these jobs for every discovered
 computer. Jobs use the same source-grouped commands as manual parsing, such as
@@ -251,6 +251,9 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
 - boot configuration (BCD and BCD-Template)
 - network profiles, interfaces, shares, port proxies and routes
 - LSA secrets' names and times, and cached domain logons in use (nothing is decrypted)
+- [DPAPI Credentials and Keys](../artifacts/dpapi.md): master keys, CREDHIST, Credential Manager
+  files, vaults, Wi-Fi profiles and Chromium browser keys, with what the computer's own
+  `DPAPI_SYSTEM` opens (no passwords are taken and no secret is revealed)
 - [Program Compatibility Assistant Logs](../artifacts/pca.md)
 - [.NET CLR Usage Logs](../artifacts/clr-usage-logs.md)
 - [PowerShell History](../artifacts/powershell-history.md), [PowerShell Transcripts](../artifacts/powershell-transcripts.md), [Unix Shell and REPL History](../artifacts/shell-history.md)
@@ -300,6 +303,8 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── CertLog.csv
 │   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
+│   │   ├── DPAPI.csv
+│   │   ├── DPAPI-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -492,7 +497,7 @@ CSV keeps separate tables because each artifact has different columns:
 
 | Category | Artifacts |
 |---|---|
-| `Accounts` | SAM local accounts, LSA secrets' names and times, AD CS certificate requests |
+| `Accounts` | SAM local accounts, LSA secrets' names and times, DPAPI master keys, credentials, vaults, Wi-Fi profiles and browser keys, AD CS certificate requests |
 | `Applications` | Application history (third-party tools' traces) |
 | `Applications` | Installed programs |
 | `BrowserActivity` | Web browser history, downloads, cookies and form history, with recovered deleted entries; Internet Explorer and legacy Edge's WebCache |
@@ -536,6 +541,7 @@ Default CSV filenames are `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpC
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-LsaSecrets.csv`,
+`DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`, `CapabilityAccess.csv` and `EventTranscript.csv`. Registry-derived tables use the `Registry-` prefix, including
@@ -558,6 +564,9 @@ Group Policy tables are in `LateralMovement`, one file per table, such as `GPO-G
 [Group Policy Analysis](gpo-analysis.md#in-auto-parse-and-super-timeline).
 Active Directory accounts are in `LateralMovement/NTDS.csv`, beside the Group Policy tables, with
 `NTDS-logs.txt`; see [Active Directory Accounts](../artifacts/ntds.md#automatic-parsing).
+DPAPI records are in `Accounts/DPAPI.csv`, with `DPAPI-logs.txt`. They hold metadata and what the
+computer's own `DPAPI_SYSTEM` opens, with secret lengths only; see
+[DPAPI Credentials and Keys](../artifacts/dpapi.md#automatic-parsing).
 RDP bitmap cache records are in `LateralMovement/RdpCache.csv`, and each cache file's collage is in
 `LateralMovement/RdpCache/<user>/<cache file>/`, with every tile beside it when
 `--extract-rdp-tiles` is given; see [RDP Bitmap Cache](../artifacts/rdp-cache.md#automatic-parsing).

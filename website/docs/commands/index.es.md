@@ -144,6 +144,10 @@ de nivel superior. Complementa el inventario completo de la configuración de `p
 
 `juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` reconstruye la directiva de grupo sin conexión a partir de la base de datos de un controlador de dominio, junto con SYSVOL y los equipos recopilados cuando están disponibles: los GPO y sus cambios, vínculos, permisos y filtros WMI, a quién se aplica cada GPO, la configuración de su carpeta de SYSVOL y lo que cada equipo indica que aplicó.
 
+## [DPAPI](../artifacts/dpapi.md) { #dpapi }
+
+`juntei parse-dpapi -d <DIR>` lee en conjunto, con un solo comando, las claves maestras de DPAPI, CREDHIST, los archivos del Administrador de credenciales, las bóvedas, los perfiles Wi-Fi y las claves de los archivos `Local State` de los navegadores Chromium, porque cada elemento protegido necesita su clave maestra. Sin material de claves, informa de lo que se almacena en claro y de lo que abre el `DPAPI_SYSTEM` recopilado; `--password`, `--ntlm-hash`, `--pvk`, `--master-key` y `--dpapi-system` abren el resto. Los secretos solo se escriben con `--reveal`.
+
 ## [Carving de registros de eventos](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` recupera los bloques (chunks) de registros de eventos que quedan después de vaciar o eliminar un registro, a partir de una imagen de disco, del espacio libre, de un archivo de paginación o de una imagen de memoria, y escribe un registro `.evtx` por canal para Hayabusa. En imágenes de disco NTFS, omite los bloques de los registros de eventos activos y reconstruye los archivos EVTX eliminados a partir de la `$MFT`.
@@ -164,6 +168,7 @@ Commands:
   gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
+  parse-dpapi         Parse and decrypt DPAPI master keys, credentials, vaults, Wi-Fi profiles and browser keys
   parse-ese           Parse ESE databases
   parse-file          Parse file artifacts
   parse-ntfs          Parse NTFS artifacts

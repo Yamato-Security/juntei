@@ -89,6 +89,10 @@
 - كانت **dissect.database** من Fox-IT القراءةَ المستقلة لحسابات Active Directory في `ntds.dit`، مع قارئ ESE
   في **impacket** من Fortra قراءةً ثانية لـ `link_table`. وقدّمت اختبارات dissect.database قاعدة بيانات
   وحدة التحكم بالمجال في مختبر GOAD وقاعدة بيانات AD LDS.
+- كانت **impacket** من Fortra (وحدتها `dpapi` و`secretsdump`) القراءةَ المستقلة للمفاتيح الرئيسية لـ DPAPI
+  وCREDHIST وبيانات الاعتماد والخزائن ومفاتيح Wi-Fi و`DPAPI_SYSTEM`، مع وثائق Microsoft عن DPAPI وبنى إدارة
+  بيانات الاعتماد مرجعًا للتنسيقات. وكانت الأبحاث المنشورة عن التشفير المرتبط بالتطبيق في Chromium المرجعَ
+  لعلامات مفاتيحه.
 - كانت أداة `certlog` في **dissect.database** من Fox-IT وقاعدة بيانات المرجع المصدق العامة من William Billaud في
   اختباراتها، ووثيقة
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) من Microsoft، وقارئا قاعدة بيانات

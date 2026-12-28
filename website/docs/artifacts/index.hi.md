@@ -1,6 +1,6 @@
 # आर्टिफ़ैक्ट मार्गदर्शिका { #artifact-guide }
 
-[**70 समूहों में 286 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**71 समूहों में 294 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows file system, registry, compatibility databases,
 user-interface history, resource accounting और सुरक्षा उत्पादों में एक-दूसरे से जुड़े (overlapping) निशान सुरक्षित रखता है। Juntei इन स्रोतों को parse करता है,
@@ -50,6 +50,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 | Defender ने किन programs को scan किया, और उसने कौन-सी command lines और files report कीं? | [Defender सुरक्षा लॉग](defender-logs.md) | [Defender पहचान इतिहास](defender-history.md), [Prefetch](prefetch.md), event logs |
 | Defender ने क्या हटाया? | [Defender क्वारंटीन](defender-quarantine.md) | Event logs, `$MFT`, USN Journal |
 | क्या local accounts जोड़े या बदले गए? | [SAM](sam.md) | Security event logs और registry transaction history |
+| किसी उपयोगकर्ता ने किन servers और sites के लिए कौन-से credentials save किए, और computer किन Wi-Fi networks को जानता था? | [DPAPI क्रेडेंशियल और कुंजियाँ](dpapi.md) | Logon events (4624, और explicit credentials वाला 4648), [रिमोट एक्सेस (उपयोगकर्ता पक्ष)](remote-access.md), [नेटवर्क](networks.md), [LSA सीक्रेट](lsa-secrets.md) |
 | CA से किसे certificate मिला, और किस identity के लिए? क्या उससे किसी और के रूप में log on किया जा सकता है? | [AD CS प्रमाणन प्राधिकरण डेटाबेस](certlog.md) | Domain controllers के Security logs (certificate fields वाला event 4768), CA audit events, [UAL](ual.md) |
 
 ## Fields से पहले चेतावनियाँ पढ़ें { #read-warnings-before-fields }

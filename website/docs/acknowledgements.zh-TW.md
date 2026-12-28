@@ -83,6 +83,7 @@ Juntei 中；授權條款請參閱各專案。
 - Fox-IT 的 **dissect.database** 是 `ntds.dit` 中 Active Directory 帳戶的獨立讀取依據，Fortra 的 **impacket**
   ESE 讀取器則是 `link_table` 的第二個讀取依據。dissect.database 的測試提供了 GOAD 實驗室網域控制站與 AD LDS
   資料庫。
+- Fortra 的 **impacket**（其 `dpapi` 模組與 `secretsdump`）是 DPAPI 主金鑰、CREDHIST、認證資訊、保存庫、Wi-Fi 金鑰與 `DPAPI_SYSTEM` 的獨立讀取依據，格式方面則參考了 Microsoft 關於 DPAPI 與認證管理員結構的說明文件。已發表的 Chromium 應用程式繫結加密研究，則是其金鑰旗標的參考依據。
 - Fox-IT **dissect.database** 的 `certlog` 工具及其測試中 William Billaud 的公開 CA 資料庫、Microsoft 的
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/)，以及 **Velociraptor** 與
   **artemis** 的 CA 資料庫讀取器，是 AD CS 憑證授權單位資料庫的參考依據，dissect.database 搭配 Python 的

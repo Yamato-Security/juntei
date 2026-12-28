@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1">
+	<name>Bad-Hex-WiFi</name>
+	<SSIDConfig>
+		<SSID>
+			<hex>4261642D4865782D57694669</hex>
+			<name>Bad-Hex-WiFi</name>
+		</SSID>
+	</SSIDConfig>
+	<connectionType>ESS</connectionType>
+	<connectionMode>auto</connectionMode>
+	<MSM>
+		<security>
+			<authEncryption>
+				<authentication>WPA2PSK</authentication>
+				<encryption>AES</encryption>
+				<useOneX>false</useOneX>
+			</authEncryption>
+			<sharedKey>
+				<keyType>passPhrase</keyType>
+				<protected>true</protected>
+				<keyMaterial>XYZ</keyMaterial>
+			</sharedKey>
+		</security>
+	</MSM>
+</WLANProfile>

@@ -1,6 +1,6 @@
 # アーティファクトガイド { #artifact-guide }
 
-[**70 分類、計 286 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**71 分類、計 294 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows は、ファイル システム、レジストリ、互換性データベース、ユーザー インターフェイスの履歴、リソース使用量の記録、セキュリティ製品に、互いに重なり合う痕跡を残します。Juntei はこれらのソースを解析しますが、それぞれのソースが何を意味するかは調査者が解釈する必要があります。
 
@@ -48,6 +48,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | Defender はどのプログラムをスキャンし、どのコマンドラインとファイルを報告しましたか? | [Defender の保護ログ](defender-logs.md) | [Defender の検出履歴](defender-history.md)、[Prefetch](prefetch.md)、イベント ログ |
 | Defender は何を削除しましたか? | [Defender 隔離](defender-quarantine.md) | イベント ログ、`$MFT`、USN ジャーナル |
 | ローカルアカウントは追加または変更されましたか? | [SAM](sam.md) | セキュリティ イベント ログとレジストリ トランザクション履歴 |
+| ユーザーはどのサーバーやサイトの資格情報を保存しましたか? コンピューターはどの Wi-Fi ネットワークを知っていましたか? | [DPAPI の資格情報とキー](dpapi.md) | ログオン イベント (4624 と、明示的な資格情報を使ったログオンの 4648)、[リモートアクセス (ユーザー側)](remote-access.md)、[ネットワーク](networks.md)、[LSA シークレット](lsa-secrets.md) |
 | CA から証明書を取得したのは誰で、どの ID の証明書ですか? その証明書で別のユーザーとしてログオンできますか? | [AD CS 証明機関データベース](certlog.md) | ドメイン コントローラーのセキュリティ イベント ログ (証明書のフィールドを含むイベント 4768)、CA の監査イベント、[UAL](ual.md) |
 
 ## フィールドより先に注意点を読む { #read-warnings-before-fields }

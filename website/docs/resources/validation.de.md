@@ -67,6 +67,36 @@ Alfaifi liest aus jedem Eintrag, den er lesen kann, dieselben Werte für URL, le
 Last-Modified-Zeit, Inhaltsgröße, ETag und Content-MD5. Das Layout wurde außerdem an realen, nicht öffentlichen
 Caches überprüft.
 
+## DPAPI { #dpapi }
+
+`parse-dpapi` liest die Dateien und führt die Kryptografie selbst aus, mit den Crates von RustCrypto für die Hashes
+und Chiffren und `num-bigint` für den RSA-Schritt bei Domänen-Sicherungsschlüsseln (auf das Crate `rsa` wurde wegen
+seines offenen Timing-Advisorys RUSTSEC-2023-0071 verzichtet). Jedes Geheimnis wurde mit impacket 0.13.1 von Fortra
+verglichen: mit dessen `dpapi`-Modul für Masterschlüssel, CREDHIST, Anmeldeinformationen, Tresore und WLAN-Schlüssel
+und mit `secretsdump` für `DPAPI_SYSTEM` aus den Hives `SYSTEM` und `SECURITY`. Die Schritte der App-gebundenen
+Browserschlüssel (AES-GCM und ChaCha20-Poly1305) wurden separat mit pycryptodome nachvollzogen. Für den Vergleich
+wurde impacket nur ausgeführt; nichts von seinem Code ist in Juntei enthalten.
+
+| Testdateien | Schlüsselmaterial | Verglichene Geheimnisse | Abweichend |
+|---|---|---:|---:|
+| Synthetische Sammlung (`synthetic/C`) | Lokales Kennwort, zwei NT-Hashes, `DPAPI_SYSTEM` aus den Hives | 29 sowie beide `DPAPI_SYSTEM`-Werte | 0 |
+| Synthetische Domänenkonten (`synthetic/C/Users`) | Domänen-Sicherungsschlüssel (`.pvk`) | 3 | 0 |
+| Konto unter Windows 11 26H2 nach einer Kennwortänderung (`lab/after`) | Das neue Kennwort, mit der CREDHIST-Kette | 15 | 0 |
+| Dasselbe Konto vor der Änderung (`lab/before`) | Das alte Kennwort | 1 | 0 |
+
+Die synthetischen Geheimnisse umfassen alle Geheimnisse der Sammlung außer einem WLAN-Schlüssel, der im Klartext
+gespeichert ist. Darunter sind ein Masterschlüssel im Stil von Windows Vista mit HMAC-SHA-1 und 3DES, Schlüssel, die
+sich nur über CREDHIST öffnen lassen, beide NT-Hash-Formen von Domänenkonten sowie die Maschinen- und
+SYSTEM-Benutzerschlüssel unter dem aktuellen und dem alten `DPAPI_SYSTEM`. Auf dem Laborcomputer öffnete ein Lauf mit
+dessen eigenen Hives `SYSTEM` und `SECURITY` und Maschinenschlüsseln außerdem die Anmeldeinformation einer geplanten
+Aufgabe, die Windows für das Konto gespeichert hatte, einen mit dem Maschinenschlüssel geschützten WLAN-Schlüssel und
+App-gebundene Browserschlüssel, deren zwei DPAPI-Schichten Windows als SYSTEM und als das Konto um eigens für den
+Test erstellte Inhalte geschrieben hat (Flags 1, 2 und 3 und ein einfacher Schlüssel): impacket lieferte dieselben
+24 Geheimnisse. Diese Dateien enthalten die Schlüssel des Computers und werden nicht veröffentlicht. Die Tests von
+Juntei prüfen außerdem, dass ohne `--reveal` kein Geheimnis in die CSV-, JSON- oder JSONL-Ausgabe, die
+Zusammenfassung, das Protokoll oder die Gesamttimeline gelangt und dass beschädigte und abgeschnittene Dateien
+gemeldet werden, ohne den Lauf abzubrechen. Details und Prüfsummen stehen in `test_files/dpapi/README.md`.
+
 ## Master File Table { #master-file-table }
 
 Das Crate mft von [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ist ein gepflegter Fork des Crates

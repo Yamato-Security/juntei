@@ -140,6 +140,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 `juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` офлайн відтворює групову політику з бази даних контролера домену, а також із SYSVOL і зібраних комп'ютерів, якщо вони доступні: GPO та їхні зміни, посилання, дозволи й фільтри WMI, до кого застосовується кожен GPO, параметри в його папці SYSVOL і те, що, за даними кожного комп'ютера, на ньому було застосовано.
 
+## [DPAPI](../artifacts/dpapi.md) { #dpapi }
+
+`juntei parse-dpapi -d <DIR>` читає майстер-ключі DPAPI, CREDHIST, файли Диспетчера облікових даних, сховища, профілі Wi-Fi і ключі з файлів `Local State` браузерів на основі Chromium разом, однією командою, бо кожному захищеному елементу потрібен його майстер-ключ. Без ключового матеріалу команда повідомляє те, що зберігається відкрито, і те, що відкриває зібраний `DPAPI_SYSTEM`; решту відкривають `--password`, `--ntlm-hash`, `--pvk`, `--master-key` і `--dpapi-system`. Секрети записуються лише з `--reveal`.
+
 ## [Вирізання журналів подій](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` відновлює блоки журналів подій, що залишилися після очищення або видалення журналу, з образу диска, вільного простору, файлу підкачки або образу пам'яті й записує для Hayabusa по одному журналу `.evtx` на канал. В образах дисків NTFS команда пропускає блоки активних журналів і відновлює видалені журнали за даними `$MFT`.
@@ -160,6 +164,7 @@ Commands:
   gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
+  parse-dpapi         Parse and decrypt DPAPI master keys, credentials, vaults, Wi-Fi profiles and browser keys
   parse-ese           Parse ESE databases
   parse-file          Parse file artifacts
   parse-ntfs          Parse NTFS artifacts

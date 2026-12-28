@@ -90,6 +90,10 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
 - **dissect.database** від Fox-IT був незалежним прочитанням облікових записів Active Directory у
   `ntds.dit`, а зчитувач ESE з **impacket** від Fortra — другим прочитанням `link_table`. Тести
   dissect.database надали бази даних контролера домену лабораторії GOAD і AD LDS.
+- **impacket** від Fortra (його модуль `dpapi` і `secretsdump`) був незалежним прочитанням майстер-ключів
+  DPAPI, CREDHIST, облікових даних, сховищ, ключів Wi-Fi і `DPAPI_SYSTEM`; для форматів використано також
+  документацію Microsoft щодо DPAPI та структур Диспетчера облікових даних. Опубліковані дослідження шифрування з
+  прив'язкою до застосунку в Chromium слугували еталоном для прапорців його ключів.
 - Інструмент `certlog` з **dissect.database** від Fox-IT і публічна база даних ЦС Вільяма Бійо з його тестів,
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) від Microsoft, а також
   читачі бази даних ЦС у **Velociraptor** і **artemis** слугували еталоном для баз даних центрів сертифікації

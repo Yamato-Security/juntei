@@ -1,6 +1,6 @@
 # Supported Evidence
 
-[**286 individual artifacts in 70 families**](#individual-artifacts)
+[**294 individual artifacts in 71 families**](#individual-artifacts)
 
 | Evidence source | Juntei command | Most useful for | Important limitation |
 |---|---|---|---|
@@ -68,6 +68,7 @@
 | AD CS certification authority database · [Certificate revocation lists](../artifacts/certlog.md#crls) | `parse-ese certlog` | Every certificate request a CA received: who asked for it and when, whether it was issued, denied or revoked, and the certificate's names, purposes and SID; notes where a certificate names an identity other than the requester | A note is a lead, not a verdict; names are compared within the database only; a dirty database read without its logs misses its newest requests |
 | SAM | `parse-registry sam` | Local accounts, flags, RIDs, logon/password metadata | Local accounts only; last-logon values are not a complete logon history |
 | LSA secrets | `parse-registry lsa-secrets` | Which secrets LSA holds (autologon, service accounts, machine account) and when they were set; cached domain logons in use | Names and times only, nothing decrypted; `DefaultPassword` can exist without autologon |
+| [DPAPI credentials and keys](../artifacts/dpapi.md) (master keys, `CREDHIST`, Credential Manager, vaults, Wi-Fi profiles, Chromium `Local State`) | `parse-dpapi` | Saved Windows credentials with their targets, user names and last write times, vault entries, Wi-Fi networks, password changes and preferred key expiry; with a password, NT hash, domain backup key or `DPAPI_SYSTEM` the secrets themselves (only with `--reveal`) | A saved credential is not proof it was used; user credentials need the account's key material; browser passwords and cookies are not decrypted |
 | Audit policy | `parse-registry auditpol` | Which security events the system was set to log, and so which events would not have been recorded anyway | The policy when the hive was last written; changes are logged by event 4719 |
 | [Active Directory accounts](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | Users, computers, groups, managed service and trust accounts, deleted ones included: account flags, SPNs and delegation; created, password, logon and deletion times; group memberships with the times they were added and removed | `lastLogon` and `badPasswordTime` are one domain controller's; `lastLogonTimestamp` lags by up to 14 days; a global catalog's copy of another domain lacks many account attributes; tombstones keep few attributes |
 | [Group Policy in Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPOs, links, permissions and scope on a domain controller | A link does not prove a computer applied the policy. Compare the endpoint's registry and cached policy files. |
@@ -75,7 +76,7 @@
 | Group Policy registry state | `parse-registry group-policy` | Machine and user links, policy lists, history, domain controllers and processing times | A trace in the registry and no matching file can be consistent with a partial collection or a cache refresh. Look for process creation events on that host before reporting execution. |
 | System information | `parse-registry system-info` | Computer and domain names, Windows version and install date, time zone, last shutdown, last user, profiles, SIDs | The configuration when collected; `InstallDate` moves with feature upgrades, and Windows 11 calls itself Windows 10 |
 
-## 286 individual artifacts in 70 families { #individual-artifacts }
+## 294 individual artifacts in 71 families { #individual-artifacts }
 
 Each entry below is a distinct file type, registry artifact or database record set. BAM and DAM count separately. The ESE and SQLite versions of Windows Search share one family. Copies, rotated logs, recovery files, disk images and detection rules do not add to the count.
 

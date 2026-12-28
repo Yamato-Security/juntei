@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1">
+	<name>Cut-WiFi</name>
+	<SSIDConfig>
+		<SSID>
+			<hex>4375742D57694669</hex>
+			<name>Cut-WiFi</name>
+		</SSID>
+	</SSIDConfig>
+	<connectionType>ESS</connectionType>
+	<connectionMode>auto</connectionMode>
