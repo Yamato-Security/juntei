@@ -53,25 +53,29 @@ pub(super) struct Report<'a> {
     pub path: PathBuf,
     pub count: usize,
     pub gaps: usize,
+}
+
+struct ReportWriter<'a> {
+    report: Report<'a>,
     writer: BufWriter<File>,
     compared_with: &'a str,
 }
 
-impl<'a> Report<'a> {
+impl ReportWriter<'_> {
     fn add(&mut self, file: &str, finding: &str, mut row: Value) -> Result<()> {
-        row["Comp"] = self.host.computer.as_str().into();
+        row["Comp"] = self.report.host.computer.as_str().into();
         row["Artifact"] = ARTIFACT.into();
         row["Finding"] = finding.into();
         row["SourceFile"] = file.into();
         row["ComparedWith"] = self.compared_with.into();
         serde_json::to_writer(&mut self.writer, &row)?;
         self.writer.write_all(b"\n")?;
-        self.count += 1;
+        self.report.count += 1;
         Ok(())
     }
 
     fn gap(&mut self, file: &str, reason: &str) -> Result<()> {
-        self.gaps += 1;
+        self.report.gaps += 1;
         self.add(file, "ComparisonUnavailable", json!({"Note":reason}))
     }
 }
@@ -91,11 +95,13 @@ pub(super) fn compare<'a>(
         if src.kind == Kind::Historical {
             let path = scratch.join(format!("{i}.jsonl"));
             let writer = BufWriter::new(File::create_new(&path)?);
-            let mut report = Report {
-                host: hosts[i],
-                path,
-                count: 0,
-                gaps: 0,
+            let mut report = ReportWriter {
+                report: Report {
+                    host: hosts[i],
+                    path,
+                    count: 0,
+                    gaps: 0,
+                },
                 writer,
                 compared_with: if current { &sources[0].id } else { "" },
             };
@@ -112,10 +118,15 @@ pub(super) fn compare<'a>(
         compare_registry(db, registry, prefixes, &mut reports)?;
         compare_events(db, sources, prefixes, &mut reports, timezone)?;
     }
-    for report in reports.values_mut() {
-        report.writer.flush()?;
-    }
-    Ok(reports)
+    // Consume the writers before the linking pass replaces these files.
+    // Flushing alone leaves open handles that prevent replacement on Windows.
+    reports
+        .into_iter()
+        .map(|(i, mut out)| {
+            out.writer.flush()?;
+            Ok((i, out.report))
+        })
+        .collect()
 }
 
 fn text<'a>(v: &'a Value, key: &str) -> &'a str {
@@ -133,7 +144,7 @@ fn compare_registry(
     db: &Database,
     files: &[Parsed],
     prefixes: &[String],
-    reports: &mut BTreeMap<u32, Report<'_>>,
+    reports: &mut BTreeMap<u32, ReportWriter<'_>>,
 ) -> Result<()> {
     const LIVE: TableDefinition<&Hash, &Hash> = TableDefinition::new("registry");
     let tx = db.begin_write()?;
@@ -304,7 +315,7 @@ fn compare_events(
     db: &Database,
     sources: &[&Source],
     prefixes: &[String],
-    reports: &mut BTreeMap<u32, Report<'_>>,
+    reports: &mut BTreeMap<u32, ReportWriter<'_>>,
     timezone: OutputOffset,
 ) -> Result<()> {
     const EVENTS: TableDefinition<&Hash, ()> = TableDefinition::new("events");
